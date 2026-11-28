@@ -203,6 +203,7 @@ pub fn run(a: TrainArgs) -> Result<()> {
         strict: None,
         early_exit: None,
         second_opinion: None,
+        jpeg_rule: None,
         review: None,
         // Empty for twelve blocks, as before; a shallower network is named by its depth.
         arch: VitConfig::small_name(depth),

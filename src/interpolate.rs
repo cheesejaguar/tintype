@@ -158,6 +158,7 @@ pub fn unfitted_spec(source: &ModelSpec) -> ModelSpec {
         strict: None,
         early_exit: None,
         second_opinion: None,
+        jpeg_rule: None,
         review: None,
         arch: source.arch.clone(),
         uncalibrated: Some(unfitted),

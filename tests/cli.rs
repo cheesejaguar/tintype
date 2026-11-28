@@ -1560,7 +1560,8 @@ fn face_check_needs_both_of_its_files_and_refuses_unreadable_ones() {
 }
 
 /// Without `--face-check` nothing of the face check shows: a photo's JSON
-/// row has exactly the keys it had before the flag existed, the text line
+/// row has exactly the keys it had before the flag existed (and, from
+/// v0.6.0, its JPEG quality), the text line
 /// is the verdict, the score and the path, and `detect` and `batch` write
 /// the same row twice over.
 #[test]
@@ -1573,7 +1574,8 @@ fn without_the_face_check_the_output_is_what_it_was() {
     assert_eq!(stdout(&first), stdout(&detect(&[&png], &["--json"])), "two runs differ");
     let row = &json_lines(&first)[0];
     let keys: Vec<&str> = row.as_object().unwrap().keys().map(String::as_str).collect();
-    assert_eq!(keys, ["kind", "logit", "path", "profile", "score", "second_opinion", "threshold_logit", "verdict", "views"]);
+    assert_eq!(keys, ["jpeg_quality", "kind", "logit", "path", "profile", "score", "second_opinion", "threshold_logit", "verdict", "views"]);
+    assert!(row["jpeg_quality"].is_null(), "a PNG has no JPEG quality: {row}");
     let text = stdout(&detect(&[&png], &[]));
     let verdict = if score_of(row).unwrap() > 0.5 { "AI-GENERATED" } else { "likely real" };
     assert_eq!(text, format!("{verdict:<14} {:>5.3}  {}\n", score_of(row).unwrap(), png.display()));

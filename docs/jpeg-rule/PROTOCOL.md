@@ -111,3 +111,20 @@ ignores the new spec field, so B behaves exactly as released.
 None of these is read: `data/dev8/confirm1[0-7]*`, `fresh11`, OpenSDI,
 megalith, any `blind.frozen` file, and blind-2's files. `site/` and the
 website figures are not touched.
+
+## Amendment 1 (before gates 2 to 6 were read; gate 1 had been read and passed)
+
+**Δ is 0.454089, not 0.454102 as written above.** ln(0.611611 / 0.388389)
+= 0.4540890. The 0.454102 in the hand-over was a slip in its last digits,
+and corresponds to a cutoff of 0.388386. The code computes Δ from the
+cutoff with the formula, so nothing in the rule changes. Gate 3's tolerance
+is checked against the formula.
+
+**The release manifest changes.** `models/tintype.json` gains the
+`jpeg_rule` entry, so its pinned size and SHA-256 change:
+- in `src/integrity.rs` (`MODEL_FILES`, checked by `tintype verify-models`);
+- in `docs/DATA.md`;
+- to 3,516 bytes and SHA-256 d9eab690….
+
+The weights files are unchanged. `tests/cli.rs` pins a photo row's JSON
+keys, and now lists `jpeg_quality`.

@@ -990,12 +990,21 @@ fn score_uploads(
         }
         for (k, ((i, file), scores)) in images.into_iter().zip(scores).enumerate() {
             if let Some(scores) = scores {
-                let score = blended[k].unwrap_or_else(|| photo.probability(&scores));
+                // The JPEG-quality rule, on the final score, as `batch` applies it.
+                let quality = crate::jpeg_quality::quality_of_bytes(&file.bytes);
+                let rule = photo.spec.jpeg_rule.filter(|r| r.applies(quality));
+                let mut score = blended[k].unwrap_or_else(|| photo.probability(&scores));
+                let mut calibrated = blended[k].map_or_else(|| photo.calibrated_logit(&scores), review::logit_of);
+                if let Some(rule) = rule {
+                    calibrated = rule.adjust(calibrated, quality);
+                    score = crate::metrics::sigmoid(calibrated);
+                }
                 if score.is_finite() {
                     results[i] = json!({
                         "name": file.name, "kind": "image", "profile": "default", "score": score,
                         "verdict": verdict(score), "views": scores.len(),
-                        "logit": video::aggregate(&scores), "threshold_logit": photo.threshold_logit()
+                        "logit": video::aggregate(&scores), "threshold_logit": photo.threshold_logit(),
+                        "jpeg_quality": quality
                     });
                     if second.is_some() {
                         results[i]["second_opinion"] = blended[k].is_some().into();
@@ -1004,7 +1013,7 @@ fn score_uploads(
                         // From the view logits already scored: no further inference.
                         // With a second opinion the margin is on the blended score.
                         let reason = band.reason(
-                            blended[k].map_or_else(|| photo.calibrated_logit(&scores), review::logit_of),
+                            calibrated,
                             &scores,
                             photo.threshold_logit(),
                         );

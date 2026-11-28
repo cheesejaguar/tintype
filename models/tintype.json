@@ -226,5 +226,9 @@
     "weight": 4.3,
     "threshold": 0.94
   },
+  "jpeg_rule": {
+    "max_quality": 95,
+    "cutoff": 0.388389
+  },
   "arch": ""
 }

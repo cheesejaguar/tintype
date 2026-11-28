@@ -397,6 +397,14 @@ impl Scan {
         }
         let det = self.photo.as_ref().unwrap();
         let threshold = det.threshold_logit();
+        // The JPEG-quality rule belongs to the default profile, as the
+        // second-opinion band does. The files' qualities are read from their
+        // headers on a thread of their own while the photos are scored.
+        let jpeg_rule = det.spec.jpeg_rule.filter(|_| matches!(self.profile, Profile::Default));
+        let qualities = {
+            let paths = paths.to_vec();
+            std::thread::spawn(move || paths.iter().map(tintype::jpeg_quality::quality).collect::<Vec<_>>())
+        };
         let exit = det.spec.early_exit.as_ref().filter(|e| {
             !self.options.fast && !self.options.all_views && e.covers(det.spec.views.len())
         });
@@ -460,6 +468,20 @@ impl Scan {
                     rows[i].calibrated = review::logit_of(score);
                     rows[i].second_opinion = true;
                 }
+            }
+        }
+        // The JPEG-quality rule, on the final score, after the second
+        // opinion: a photo in its bin has its final calibrated logit shifted
+        // (see `detector::JpegRule`). Every scored photo reports its quality.
+        let qualities = qualities.join().expect("the JPEG-quality thread finishes");
+        for (row, &quality) in rows.iter_mut().zip(&qualities) {
+            if row.score.is_none() {
+                continue;
+            }
+            row.jpeg_quality = Some(quality);
+            if let Some(rule) = jpeg_rule.filter(|r| r.applies(quality)) {
+                row.calibrated = rule.adjust(row.calibrated, quality);
+                row.score = Some(tintype::metrics::sigmoid(row.calibrated));
             }
         }
         if let Some(weights) = self.options.edit_check.clone() {
@@ -1003,6 +1025,9 @@ struct Row {
     /// `None` when no review band is in use (the output then has no review
     /// fields); otherwise whether, and why, this result needs review.
     review: Option<Option<Reason>>,
+    /// A photo's estimated JPEG quality (`Some(None)`: not a JPEG), for the
+    /// JPEG-quality rule; `None` adds nothing to the output.
+    jpeg_quality: Option<Option<u8>>,
 }
 
 impl Row {
@@ -1026,6 +1051,7 @@ impl Row {
             error: None,
             calibrated: f32::NAN,
             review: None,
+            jpeg_quality: None,
         }
     }
 
@@ -1093,6 +1119,9 @@ impl Row {
             }
             if let Some(views) = self.views {
                 object["views"] = views.into();
+            }
+            if let Some(quality) = self.jpeg_quality {
+                object["jpeg_quality"] = quality.into();
             }
             if let Some(logit) = self.edit_logit {
                 object["edit_logit"] = logit.into();
@@ -1199,6 +1228,18 @@ mod tests {
     fn a_row_without_the_face_check_is_written_as_before() {
         let row = photo(0.25);
         assert_eq!(written(&row, true), "{\"kind\":\"image\",\"logit\":0.25,\"path\":\"a.jpg\",\"profile\":\"default\",\"score\":0.25,\"second_opinion\":false,\"threshold_logit\":1.5,\"verdict\":\"likely-real\",\"views\":1}\n");
+        assert_eq!(written(&row, false), "likely real    0.250  a.jpg\n");
+    }
+
+    /// The JPEG quality is written beside the score: a number, or null for
+    /// a photo that is not a JPEG; without it the row is as before.
+    #[test]
+    fn a_row_says_its_jpeg_quality() {
+        let mut row = photo(0.25);
+        row.jpeg_quality = Some(Some(92));
+        assert_eq!(written(&row, true), "{\"jpeg_quality\":92,\"kind\":\"image\",\"logit\":0.25,\"path\":\"a.jpg\",\"profile\":\"default\",\"score\":0.25,\"second_opinion\":false,\"threshold_logit\":1.5,\"verdict\":\"likely-real\",\"views\":1}\n");
+        row.jpeg_quality = Some(None);
+        assert!(written(&row, true).starts_with("{\"jpeg_quality\":null,\"kind\""));
         assert_eq!(written(&row, false), "likely real    0.250  a.jpg\n");
     }
 
