@@ -99,6 +99,13 @@ def check(folder, label_of, original):
             continue
         rb, rj = json.loads(lb), json.loads(lj)
         tally['rows'] += 1
+        if rb.get('kind') == 'video' or rj.get('kind') == 'video':
+            # Clips are unchanged: byte-identical rows, with no quality.
+            tally['clips'] = tally.get('clips', 0) + 1
+            if lb != lj or 'jpeg_quality' in rj:
+                say('  CLIP', path, lb, lj)
+                bad += 1
+            continue
         if 'error' in rb or 'error' in rj:
             tally['errors'] += 1
             if lb != lj:
@@ -139,7 +146,7 @@ def check(folder, label_of, original):
 
 
 def summary():
-    say(f"done: rows {tally['rows']} | errors {tally['errors']} | bin N {tally['binN']} | bin J {tally['binJ']} | mismatches {tally['bad']} | verdicts that change {len(tally['flips'])}")
+    say(f"done: rows {tally['rows']} | clips {tally.get('clips', 0)} | errors {tally['errors']} | bin N {tally['binN']} | bin J {tally['binJ']} | mismatches {tally['bad']} | verdicts that change {len(tally['flips'])}")
     off = tally['logit_off']
     say(f"  registered logit-space check (|shift - delta| <= 1e-5): {len(off)} of {tally['binJ']} bin-J rows exceed it" + (f", by at most {max(o for o, _ in off):.2e}, all at B scores in [{min(b for _, b in off):.6f}, {max(b for _, b in off):.6f}]" if off else '') + f"; the others within {tally['logit_ok_max']:.2e}")
     for f in tally['flips']:

@@ -1,0 +1,2 @@
+done: rows 2000 | errors 0 | bin N 1800 | bin J 200 | mismatches 0 | verdicts that change 0
+  registered logit-space check (|shift - delta| <= 1e-5): 22 of 200 bin-J rows exceed it, by at most 1.44e-03, all at B scores in [0.993262, 0.999947]; the others within 7.78e-06

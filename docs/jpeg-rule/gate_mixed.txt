@@ -1,0 +1,2 @@
+done: rows 1300 | clips 300 | errors 0 | bin N 921 | bin J 79 | mismatches 0 | verdicts that change 0
+  registered logit-space check (|shift - delta| <= 1e-5): 0 of 79 bin-J rows exceed it; the others within 2.38e-07
