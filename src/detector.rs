@@ -239,6 +239,44 @@ impl PhotoSecondOpinion {
     }
 }
 
+/// The JPEG-quality rule (v0.6.0), defined on the default profile like the
+/// second-opinion band: a photo file that is a JPEG of estimated quality
+/// ([`crate::jpeg_quality`]) at most `max_quality` is flagged when its final
+/// score is above `cutoff`, where every other photo needs 0.5. It is applied
+/// as a shift of that photo's final calibrated logit by
+/// [`JpegRule::shift`], so the cutoff stays 0.5 everywhere and order within
+/// each group of photos is kept. Fitted on development sets and passed on
+/// blind-2 (research record: `docs/generators/or26/diag/jpeg-rule-joint.md`,
+/// `docs/results/detector-kpis/tpb-blind2/RESULT.md`, bar 3).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct JpegRule {
+    pub max_quality: u8,
+    pub cutoff: f32,
+}
+
+impl JpegRule {
+    /// Whether a photo of this estimated quality (`None`: not a JPEG) is in the rule's bin.
+    pub fn applies(&self, quality: Option<u8>) -> bool {
+        quality.is_some_and(|q| q <= self.max_quality)
+    }
+
+    /// ln((1 − cutoff) / cutoff): the logit shift under which a score above
+    /// 0.5 is one that was above `cutoff`.
+    pub fn shift(&self) -> f32 {
+        let t = self.cutoff as f64;
+        ((1.0 - t) / t).ln() as f32
+    }
+
+    /// The final calibrated logit of a photo of this quality.
+    pub fn adjust(&self, calibrated: f32, quality: Option<u8>) -> f32 {
+        if self.applies(quality) {
+            calibrated + self.shift()
+        } else {
+            calibrated
+        }
+    }
+}
+
 /// Run the photo second stage: the photos whose first-stage calibrated logit
 /// (`first`, `None` for an unreadable file) lies inside `band` are scored by
 /// the Community Forensics network at `weights2`. Returns `(index,
@@ -393,6 +431,10 @@ pub struct ModelSpec {
     /// (`--photo-second-opinion`), defined on the default profile.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub second_opinion: Option<PhotoSecondOpinion>,
+    /// The JPEG-quality rule, on the default profile's final score; absent
+    /// means none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub jpeg_rule: Option<JpegRule>,
     /// When a photo is marked as needing review (see [`crate::review`]),
     /// defined on the default profile like the second-opinion band: the
     /// margin is in its calibrated logits. Absent means no photo is marked
@@ -434,6 +476,7 @@ impl ModelSpec {
             strict: None,
             early_exit: None,
             second_opinion: None,
+            jpeg_rule: None,
             review: None,
             arch: "swinv2_large_w16_256".into(),
             uncalibrated: None,
@@ -456,6 +499,7 @@ impl ModelSpec {
             strict: None,
             early_exit: None,
             second_opinion: None,
+            jpeg_rule: None,
             review: None,
             arch: "vit_base_patch14_reg4_dinov2".into(),
             uncalibrated: None,
@@ -480,7 +524,7 @@ impl ModelSpec {
     /// The Community Forensics baseline's own preprocessing.
     pub fn commfor(img: usize) -> Self {
         let resize = if img == 384 { 440 } else { 256 };
-        Self { img, views: vec![ViewSpec::FitPillow { resize, crop: img as u32 }], logit_scale: 1.0, logit_bias: 0.0, threshold: 0.5, prefix: "vit.".into(), video: None, fast: None, sensitive: None, strict: None, early_exit: None, second_opinion: None, review: None, arch: String::new(), uncalibrated: None }
+        Self { img, views: vec![ViewSpec::FitPillow { resize, crop: img as u32 }], logit_scale: 1.0, logit_bias: 0.0, threshold: 0.5, prefix: "vit.".into(), video: None, fast: None, sensitive: None, strict: None, early_exit: None, second_opinion: None, jpeg_rule: None, review: None, arch: String::new(), uncalibrated: None }
     }
 
     pub fn sidecar(weights: &Path) -> PathBuf {
@@ -2062,6 +2106,29 @@ mod tests {
         // ... and a first stage that only just flagged a photo can be overruled too.
         assert!(so.probability(0.4, -1.0) < 0.5);
         assert!(so.probability(0.4, 0.0) > 0.5);
+    }
+
+    #[test]
+    fn the_jpeg_rule_moves_the_cutoff_of_its_bin_only() {
+        let rule = JpegRule { max_quality: 95, cutoff: 0.388389 };
+        // ln(0.611611 / 0.388389) = 0.454089.
+        assert!((rule.shift() - 0.454089).abs() < 1e-6, "{}", rule.shift());
+        assert!(rule.applies(Some(95)) && rule.applies(Some(1)));
+        assert!(!rule.applies(Some(96)) && !rule.applies(None));
+        assert_eq!(rule.adjust(-1.25, Some(96)), -1.25);
+        assert_eq!(rule.adjust(-1.25, None), -1.25);
+        // In the bin, a score above 0.5 is one that was above the cutoff,
+        // away from a hair's breadth around it; order is kept.
+        let mut last = f32::NEG_INFINITY;
+        for k in -4000..=4000 {
+            let c = k as f32 / 1000.0;
+            let (old, new) = (sigmoid(c), sigmoid(rule.adjust(c, Some(90))));
+            if (c + rule.shift()).abs() > 1e-5 {
+                assert_eq!(new > 0.5, old as f64 > 0.388389, "calibrated logit {c}");
+            }
+            assert!(new >= last);
+            last = new;
+        }
     }
 
     #[test]

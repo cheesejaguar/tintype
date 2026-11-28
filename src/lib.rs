@@ -4,6 +4,7 @@ pub mod gpu_cache;
 pub mod mps_vit;
 pub mod weights;
 pub mod image_io;
+pub mod jpeg_quality;
 pub mod rng;
 pub mod trainer;
 pub mod ingest;

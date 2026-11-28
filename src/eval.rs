@@ -588,6 +588,7 @@ fn standard_spec(size: u32) -> ModelSpec {
         strict: None,
         early_exit: Some(crate::detector::EarlyExit::standard()),
         second_opinion: None,
+        jpeg_rule: None,
         review: None,
         arch: String::new(),
         uncalibrated: None,

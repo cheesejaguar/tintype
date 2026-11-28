@@ -1,0 +1,23 @@
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00010-of-00046/0000126.jpg same shift 0.4541080 0.9968233108520508 0.9979804158210754 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00010-of-00046/0000484.jpg same shift 0.4540043 0.999321699142456 0.9995691180229187 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00010-of-00046/0000541.jpg same shift 0.4539135 0.999099850654602 0.9994280934333801 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00010-of-00046/0000587.jpg same shift 0.4540514 0.9960069060325623 0.9974604845046997 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00010-of-00046/0000600.jpg same shift 0.4540437 0.9989128112792969 0.9993093013763428 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00010-of-00046/0000691.jpg same shift 0.4541100 0.9953585267066956 0.9970476031303406 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00010-of-00046/0000779.jpg same shift 0.4539862 0.9992559552192688 0.9995273351669312 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00010-of-00046/0000803.jpg same shift 0.4536732 0.9997716546058655 0.9998549222946167 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00010-of-00046/0000862.jpg same shift 0.4541157 0.9975836277008057 0.9984642267227173 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00010-of-00046/0001009.jpg same shift 0.4535758 0.999731719493866 0.9998295307159424 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00010-of-00046/0001285.jpg same shift 0.4540191 0.9992437362670898 0.9995195865631104 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00010-of-00046/0001482.jpg same shift 0.4540742 0.9977253079414368 0.9985542893409729 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00010-of-00046/0001584.jpg same shift 0.4541407 0.9989149570465088 0.9993107318878174 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00010-of-00046/0001986.jpg same shift 0.4540611 0.998039186000824 0.9987539052963257 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00025-of-00046/0000300.jpg same shift 0.4541722 0.9997349381446838 0.9998316764831543 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00025-of-00046/0000494.jpg same shift 0.4539007 0.999536395072937 0.9997054934501648 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00025-of-00046/0000932.jpg same shift 0.4539803 0.9998096823692322 0.9998791217803955 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00025-of-00046/0001102.jpg same shift 0.4541122 0.9995952248573303 0.9997429251670837 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00025-of-00046/0001160.jpg same shift 0.4540662 0.9978508949279785 0.9986341595649719 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00025-of-00046/0001340.jpg same shift 0.4540767 0.9977572560310364 0.9985746145248413 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00025-of-00046/0001497.jpg same shift 0.4540745 0.9932622313499451 0.9957107305526733 ai-generated ai-generated
+  BIN-J /Volumes/PERFE2E/sample/sofake-ood/test_image-00025-of-00046/0001966.jpg same shift 0.4526467 0.9999469518661499 0.9999662637710571 ai-generated ai-generated
+done: rows 2000 | errors 0 | bin N 1800 | bin J 200 | mismatches 22 | verdicts that change 0
