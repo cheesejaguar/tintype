@@ -128,3 +128,24 @@ is checked against the formula.
 
 The weights files are unchanged. `tests/cli.rs` pins a photo row's JSON
 keys, and now lists `jpeg_quality`.
+
+## Amendment 2 (after gate 3 was first run on the speed sample)
+
+**Gate 3's shift check, as registered, cannot be met by the scores
+themselves.** On the speed sample, 22 of the 200 bin-J rows had
+|logit(J score) − logit(B score) − Δ| above 1e-5. Every one had B's score
+above 0.99 and the same verdict for both binaries.
+
+Near 0 or 1, an f32 score cannot fix its own logit to 1e-5. At 0.99995 its
+last bit is 6e-8, which moves the logit by about 1e-3. The code adds Δ to
+the calibrated logit in f32, and the check reads that logit back from the
+rounded score. The registered check is kept, counted and reported as it
+stands.
+
+**Added beside it:** |J score − sigmoid(logit(B score) + Δ)| ≤ 1e-6, in
+probability space, which an f32 score resolves everywhere. It must hold on
+every bin-J row. The verdict condition, J ai-generated ⇔ B score >
+0.388389, is unchanged, with zero mismatches allowed.
+
+The sample's first run is in `gate_sample-first.txt`. Nothing in the rule
+or the code changes.
