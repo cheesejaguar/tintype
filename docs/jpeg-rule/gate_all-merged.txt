@@ -1,0 +1,37 @@
+11:55:02 files 24961 chunk 1000
+11:55:15 chunk 0: rows so far 1000, mismatches 0, bin J 122, load 6.14
+11:55:40 chunk 1: rows so far 2000, mismatches 0, bin J 241, load 5.01
+11:56:00 chunk 2: rows so far 3000, mismatches 0, bin J 360, load 6.69
+11:56:36 chunk 3: rows so far 4000, mismatches 0, bin J 434, load 5.78
+11:57:09 chunk 4: rows so far 5000, mismatches 0, bin J 513, load 4.50
+11:57:37 chunk 5: rows so far 6000, mismatches 0, bin J 640, load 4.35
+11:58:11 chunk 6: rows so far 7000, mismatches 0, bin J 702, load 6.44
+11:58:42 chunk 7: rows so far 8000, mismatches 0, bin J 758, load 5.41
+11:58:55 chunk 8: rows so far 9000, mismatches 0, bin J 840, load 5.59
+11:59:19 chunk 9: rows so far 10000, mismatches 0, bin J 950, load 5.09
+11:59:46 chunk 10: rows so far 11000, mismatches 0, bin J 1038, load 6.46
+12:00:20 chunk 11: rows so far 12000, mismatches 0, bin J 1038, load 5.79
+12:00:49 chunk 12: rows so far 13000, mismatches 0, bin J 1110, load 5.77
+12:00:58 chunk 13: rows so far 14000, mismatches 0, bin J 1110, load 5.47
+12:01:13 chunk 14: rows so far 15000, mismatches 0, bin J 1110, load 4.48
+12:01:26 chunk 15: rows so far 16000, mismatches 0, bin J 1110, load 4.46
+12:01:46 chunk 16: rows so far 17000, mismatches 0, bin J 1110, load 3.90
+12:01:55 chunk 17: rows so far 18000, mismatches 0, bin J 1110, load 3.92
+12:02:02 chunk 18: rows so far 19000, mismatches 0, bin J 1110, load 3.84
+12:02:10 chunk 19: rows so far 20000, mismatches 0, bin J 1110, load 3.65
+12:02:25 chunk 20: rows so far 21000, mismatches 0, bin J 1110, load 3.80
+12:02:39 chunk 21: rows so far 22000, mismatches 0, bin J 1110, load 3.69
+12:03:08 chunk 22: rows so far 23000, mismatches 0, bin J 1460, load 4.94
+12:03:45 chunk 23: rows so far 24000, mismatches 0, bin J 2048, load 6.65
+12:04:23 chunk 24: rows so far 24961, mismatches 0, bin J 2634, load 5.70
+done: rows 24961 | clips 0 | errors 0 | bin N 22327 | bin J 2634 | mismatches 0 | verdicts that change 7
+  registered logit-space check (|shift - delta| <= 1e-5): 256 of 2634 bin-J rows exceed it, by at most 2.55e-03, all at B scores in [0.990805, 0.999977]; the others within 9.85e-06
+  FLIP /Users/aaron/Code/veracity-scratch/data/fresh10/sofake-ood/test_image-00010-of-00046/0000158.jpg 75 0.4413764178752899 0.5544114708900452 likely-real ai-generated
+  FLIP /Users/aaron/Code/veracity-scratch/data/fresh10/sofake-ood/test_image-00010-of-00046/0001444.jpg 95 0.39090365171432495 0.5026434063911438 likely-real ai-generated
+  FLIP /Users/aaron/Code/veracity-scratch/data/fresh10/sofake-ood/test_image-00010-of-00046/0001618.jpg 95 0.48955705761909485 0.6016419529914856 likely-real ai-generated
+  FLIP /Users/aaron/Code/veracity-scratch/data/fresh10/sofake-ood/test_image-00010-of-00046/0001651.jpg 75 0.42948248982429504 0.5424292683601379 likely-real ai-generated
+  FLIP /Users/aaron/Code/veracity-scratch/data/fresh10/sofake-ood/test_image-00010-of-00046/0001759.jpg 95 0.4968497157096863 0.6086134314537048 likely-real ai-generated
+  FLIP /Users/aaron/Code/veracity-scratch/data/fresh10/sofake-ood/test_image-00025-of-00046/0000009.jpg 95 0.3920620381832123 0.5038589835166931 likely-real ai-generated
+  FLIP /Users/aaron/Code/veracity-scratch/data/fresh10/sofake-ood/test_image-00025-of-00046/0001985.jpg 95 0.4358184337615967 0.5488285422325134 likely-real ai-generated
+  B: recall 93.31% (12574/13475), precision 98.95%, real flagged 1.16% (133/11486)
+  J: recall 93.37% (12581/13475), precision 98.95%, real flagged 1.16% (133/11486)
