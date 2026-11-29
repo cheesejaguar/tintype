@@ -1,0 +1,13 @@
+round	binary	seconds	ms_per_image	load1	others	same_rows
+1	B	1.532	15.324	6.27	-; other tintype score/batch/train processes: 0	True
+1	D	1.528	15.276	6.27	-; other tintype score/batch/train processes: 0	True
+2	D	1.503	15.028	7.61	-; other tintype score/batch/train processes: 0	True
+2	B	1.461	14.609	7.61	-; other tintype score/batch/train processes: 0	True
+3	B	1.467	14.671	7.40	-; other tintype score/batch/train processes: 0	True
+3	D	1.456	14.561	7.40	-; other tintype score/batch/train processes: 0	True
+4	D	1.479	14.793	7.40	-; other tintype score/batch/train processes: 0	True
+4	B	1.452	14.515	7.29	-; other tintype score/batch/train processes: 0	True
+5	B	1.436	14.362	7.29	-; other tintype score/batch/train processes: 0	True
+5	D	1.464	14.645	7.29	-; other tintype score/batch/train processes: 0	True
+# B: median 1.461 s, 14.609 ms/image, 68.4 images/s, ratio to B 1.000
+# D: median 1.479 s, 14.793 ms/image, 67.6 images/s, ratio to B 1.013

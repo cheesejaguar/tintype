@@ -73,6 +73,10 @@ struct Bands {
 
 const MAX_REQUEST: usize = 64 * 1024 * 1024;
 const MAX_FILES: usize = 16;
+/// Bytes of decoded photos one request keeps for its second opinion (see
+/// `detector::KeptPhotos`): one 48 MP photo, or a few phone photos. The
+/// hosted instances have 1 to 2 GiB, and requests run one at a time.
+const SERVE_KEPT_BYTES: usize = 160 << 20;
 const MAX_ACTIVE: usize = 4;
 /// The most pixels an uploaded image may have, and the longest side. The
 /// detector reads native-resolution crops, so images are never downscaled
@@ -918,6 +922,18 @@ fn score_uploads(
         return None;
     }
     if !images.is_empty() {
+        // The photos decoded for the first stage are kept for the second
+        // opinion (see `detector::KeptPhotos`), so a photo inside the band is
+        // not decoded twice.
+        let kept = match (second, photo.spec.second_opinion) {
+            (Some(_), Some(_)) => crate::detector::KeptPhotos::new(images.len(), SERVE_KEPT_BYTES),
+            _ => crate::detector::KeptPhotos::none(),
+        };
+        let decode_kept = |i: usize| {
+            let image = decode_image(&images[i].1.bytes).ok().filter(|_| !cancelled())?;
+            kept.keep(i, &image);
+            Some(vec![image])
+        };
         let exit = photo
             .spec
             .early_exit
@@ -929,10 +945,7 @@ fn score_uploads(
                     if cancelled() {
                         return None;
                     }
-                    decode_image(&images[i].1.bytes)
-                        .ok()
-                        .filter(|_| !cancelled())
-                        .map(|image| vec![image])
+                    decode_kept(i)
                 })
             }
             None => {
@@ -940,10 +953,7 @@ fn score_uploads(
                     if cancelled() {
                         return None;
                     }
-                    decode_image(&images[i].1.bytes)
-                        .ok()
-                        .filter(|_| !cancelled())
-                        .map(|image| vec![image])
+                    decode_kept(i)
                 });
                 (
                     scores
@@ -968,13 +978,16 @@ fn score_uploads(
             let pick: Vec<usize> = (0..images.len())
                 .filter(|&k| first[k].is_some_and(|z| band.wanted(z)))
                 .collect();
+            for k in (0..images.len()).filter(|&k| !first[k].is_some_and(|z| band.wanted(z))) {
+                kept.discard(k);
+            }
             if !pick.is_empty() {
                 let (res, _) = second.score_stream(pick.len(), 2, |j| {
                     if cancelled() {
                         return None;
                     }
-                    decode_image(&images[pick[j]].1.bytes)
-                        .ok()
+                    kept.take(pick[j])
+                        .or_else(|| decode_image(&images[pick[j]].1.bytes).ok())
                         .filter(|_| !cancelled())
                         .map(|image| vec![image])
                 });

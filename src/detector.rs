@@ -353,11 +353,89 @@ pub fn edit_check_with(det: &Detector, paths: &[PathBuf], threads: usize) -> (Ve
 
 /// [`photo_second_opinion`] with the second network already loaded.
 pub fn photo_second_opinion_with(det: &Detector, band: &PhotoSecondOpinion, paths: &[PathBuf], first: &[Option<f32>], threads: usize) -> (Vec<(usize, f32)>, usize, Timing) {
+    photo_second_opinion_kept(det, band, paths, first, threads, &KeptPhotos::none())
+}
+
+/// Bytes of decoded photos that one first stage may keep for its second
+/// opinion (see [`KeptPhotos`]).
+pub const SECOND_KEPT_BYTES: usize = 512 << 20;
+
+/// Decoded photos kept from the first stage for the second opinion, so that a
+/// photo the second network is asked about is not decoded twice. At most
+/// `budget` bytes of pixels are held at once: a photo that does not fit is
+/// decoded again when it is asked for, as before. Its pixels are the same
+/// either way, so no score depends on what was kept.
+pub struct KeptPhotos {
+    slots: Vec<std::sync::Mutex<Option<Rgb>>>,
+    room: AtomicUsize,
+}
+
+impl KeptPhotos {
+    /// Room for items `0..n`, holding at most `budget` bytes.
+    pub fn new(n: usize, budget: usize) -> Self {
+        Self { slots: (0..n).map(|_| std::sync::Mutex::new(None)).collect(), room: AtomicUsize::new(budget) }
+    }
+
+    /// Keeps nothing.
+    pub fn none() -> Self {
+        Self::new(0, 0)
+    }
+
+    /// Keep a copy of item `i`'s photo, if it fits in what is left.
+    pub fn keep(&self, i: usize, image: &Rgb) {
+        let bytes = image.data.len();
+        let Some(slot) = self.slots.get(i) else { return };
+        if bytes > 0 && self.reserve(bytes) {
+            if let Some(old) = slot.lock().expect("kept photo").replace(image.clone()) {
+                self.room.fetch_add(old.data.len(), Ordering::AcqRel);
+            }
+        }
+    }
+
+    /// Take `bytes` from the room left, if there is that much.
+    fn reserve(&self, bytes: usize) -> bool {
+        let mut left = self.room.load(Ordering::Acquire);
+        while let Some(rest) = left.checked_sub(bytes) {
+            match self.room.compare_exchange_weak(left, rest, Ordering::AcqRel, Ordering::Acquire) {
+                Ok(_) => return true,
+                Err(now) => left = now,
+            }
+        }
+        false
+    }
+
+    /// Item `i`'s kept photo, if there is one; its room is given back.
+    pub fn take(&self, i: usize) -> Option<Rgb> {
+        let image = self.slots.get(i)?.lock().expect("kept photo").take()?;
+        self.room.fetch_add(image.data.len(), Ordering::AcqRel);
+        Some(image)
+    }
+
+    /// Forget item `i`'s photo (it is not asked about).
+    pub fn discard(&self, i: usize) {
+        drop(self.take(i));
+    }
+
+    /// Item `i`'s photo: the kept one, or else `path` decoded again.
+    fn take_or_load(&self, i: usize, path: &Path) -> Option<Rgb> {
+        self.take(i).or_else(|| image_io::load(path).ok())
+    }
+}
+
+/// [`photo_second_opinion_with`], taking each photo it is asked about from
+/// `kept` where the first stage left it there.
+pub fn photo_second_opinion_kept(det: &Detector, band: &PhotoSecondOpinion, paths: &[PathBuf], first: &[Option<f32>], threads: usize, kept: &KeptPhotos) -> (Vec<(usize, f32)>, usize, Timing) {
     let pick: Vec<usize> = (0..paths.len()).filter(|&i| first[i].is_some_and(|z| band.wanted(z))).collect();
+    for (i, z) in first.iter().enumerate() {
+        if !z.is_some_and(|z| band.wanted(z)) {
+            kept.discard(i);
+        }
+    }
     if pick.is_empty() {
         return (Vec::new(), 0, Timing { images: 0, wall_s: 0.0, model_s: 0.0 });
     }
-    let (res, t) = det.score_files(&pick.iter().map(|&i| paths[i].clone()).collect::<Vec<_>>(), threads);
+    let (res, t) = det.score_stream(pick.len(), threads, |j| kept.take_or_load(pick[j], &paths[pick[j]]).map(|im| vec![im]));
+    let res: Vec<_> = res.into_iter().map(|r| r.map(|mut v| v.remove(0))).collect();
     let out = pick.iter().zip(res).filter_map(|(&i, r)| Some((i, band.probability(first[i]?, r?[0])))).collect();
     (out, pick.len(), t)
 }
@@ -1487,7 +1565,10 @@ impl Detector {
             matches!(self.engine, Engine::Mps { .. }) && matches!(second.engine, Engine::Mps { .. }),
             "the second opinion runs beside the first stage on the GPU engine only"
         );
-        let load = |i: usize| image_io::load(&paths[i]).ok().map(|img| vec![img]);
+        // A photo decoded for the first stage is kept until its first verdict:
+        // the second stage takes it if it is asked about (see `KeptPhotos`).
+        let kept = KeptPhotos::new(paths.len(), SECOND_KEPT_BYTES);
+        let kept = &kept;
         let (ask, asked) = crossbeam_channel::unbounded::<usize>();
         // One network run at a time: the two networks running at once take
         // longer on the GPU than the same runs one after the other.
@@ -1499,12 +1580,18 @@ impl Detector {
                 let second = lent;
                 // Up to two batches of photos wait, prepared, for the network.
                 let queue = 2 * second.0.batch.max(1);
-                second.0.score_stream_from(paths.len(), second_threads, || asked.recv().ok(), queue, load, Some(turn)).0
+                second.0.score_stream_from(paths.len(), second_threads, || asked.recv().ok(), queue, |i| kept.take_or_load(i, &paths[i]).map(|img| vec![img]), Some(turn)).0
             });
-            let frames = |i: usize| load(i).map(|imgs| imgs.into_iter().map(crate::video::Frame::Rgb).collect());
+            let frames = |i: usize| {
+                let image = image_io::load(&paths[i]).ok()?;
+                kept.keep(i, &image);
+                Some(vec![crate::video::Frame::Rgb(image)])
+            };
             let (first, _) = self.score_staged_frames_then(paths.len(), threads, exit, 1, frames, &mut |i, seen| {
                 if band.wanted(self.calibrated_logit(seen)) {
                     ask.send(i).expect("the second-opinion thread takes photos until the first stage is done");
+                } else {
+                    kept.discard(i);
                 }
             }, Some(turn));
             // Nothing more to ask: the second stage finishes what it has.
@@ -1962,7 +2049,17 @@ impl Detector {
     /// `threads` workers while the GPU consumes batches. Returns per-file
     /// per-view logits (`None` for unreadable files) and timing.
     pub fn score_files(&self, paths: &[PathBuf], threads: usize) -> (Vec<Option<Vec<f32>>>, Timing) {
-        let (res, t) = self.score_stream(paths.len(), threads, |i| image_io::load(&paths[i]).ok().map(|im| vec![im]));
+        self.score_files_keeping(paths, threads, &KeptPhotos::none())
+    }
+
+    /// [`Detector::score_files`], keeping each decoded photo in `kept` (if it
+    /// fits) for a second opinion.
+    pub fn score_files_keeping(&self, paths: &[PathBuf], threads: usize, kept: &KeptPhotos) -> (Vec<Option<Vec<f32>>>, Timing) {
+        let (res, t) = self.score_stream(paths.len(), threads, |i| {
+            let image = image_io::load(&paths[i]).ok()?;
+            kept.keep(i, &image);
+            Some(vec![image])
+        });
         (res.into_iter().map(|r| r.map(|mut v| v.remove(0))).collect(), t)
     }
 
@@ -2080,6 +2177,33 @@ impl Detector {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn kept_photos_stay_within_their_budget_and_are_taken_once() {
+        let photo = |w: u32, v: u8| Rgb { w, h: 1, data: vec![v; w as usize * 3] };
+        let kept = KeptPhotos::new(4, 10 * 3);
+        kept.keep(0, &photo(4, 1));
+        kept.keep(1, &photo(4, 2));
+        // 8 of the 10 pixels are taken: a photo of 4 more does not fit.
+        kept.keep(2, &photo(4, 3));
+        assert!(kept.take(2).is_none());
+        assert_eq!(kept.take(1).unwrap().data, vec![2; 12]);
+        assert!(kept.take(1).is_none(), "a kept photo is given out once");
+        // Its room is back, so now it fits.
+        kept.keep(2, &photo(4, 3));
+        assert_eq!(kept.take(2).unwrap().data, vec![3; 12]);
+        kept.discard(0);
+        assert!(kept.take(0).is_none());
+        // With everything given back, the whole budget is free again.
+        kept.keep(3, &photo(10, 4));
+        assert_eq!(kept.take(3).unwrap().w, 10);
+        // Out of range, or keeping nothing at all: nothing is kept, nothing breaks.
+        kept.keep(9, &photo(1, 5));
+        assert!(kept.take(9).is_none());
+        let none = KeptPhotos::none();
+        none.keep(0, &photo(1, 6));
+        assert!(none.take(0).is_none());
+    }
 
     #[test]
     fn second_opinion_band_and_verdict() {

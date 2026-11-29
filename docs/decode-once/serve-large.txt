@@ -1,0 +1,2 @@
+serve B vs D on 100 files, 1 to a request: 0 differing results; by field {'score': 0, 'verdict': 0, 'views': 0, 'jpeg_quality': 0, 'second_opinion': 0}; second opinion on 17; errors 1
+gate 4: PASS
