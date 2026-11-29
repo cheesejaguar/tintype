@@ -426,6 +426,12 @@ impl Scan {
             let weights = self.photo_second.as_ref().unwrap();
             self.photo_second_det = Some(detector::load_photo_second(weights, batch, self.device)?);
         }
+        // Where the second opinion runs after the first stage, the photos the
+        // first stage decodes are kept for it (see `detector::KeptPhotos`).
+        let kept = match (&self.photo_second, band) {
+            (Some(_), Some(_)) if !beside => detector::KeptPhotos::new(paths.len(), detector::SECOND_KEPT_BYTES),
+            _ => detector::KeptPhotos::none(),
+        };
         let (logits, asked) = match exit {
             #[cfg(target_os = "macos")]
             Some(e) if beside => {
@@ -434,7 +440,7 @@ impl Scan {
                 (logits, Some(asked))
             }
             Some(e) if few => {
-                let (all, _) = det.score_files(paths, threads);
+                let (all, _) = det.score_files_keeping(paths, threads, &kept);
                 let seen = all
                     .into_iter()
                     .map(|r| r.map(|l| e.looked_at(&l, det.threshold_logit())))
@@ -442,7 +448,7 @@ impl Scan {
                 (seen, None)
             }
             Some(e) => (det.score_files_adaptive(paths, threads, e).0, None),
-            None => (det.score_files(paths, threads).0, None),
+            None => (det.score_files_keeping(paths, threads, &kept).0, None),
         };
         let mut rows: Vec<_> = paths
             .iter()
@@ -479,7 +485,7 @@ impl Scan {
                             Some(detector::load_photo_second(weights, batch, self.device)?);
                     }
                     let second = self.photo_second_det.as_ref().unwrap();
-                    detector::photo_second_opinion_with(second, &band, paths, &first, threads).0
+                    detector::photo_second_opinion_kept(second, &band, paths, &first, threads, &kept).0
                 }
             };
             for (i, score) in scored {
