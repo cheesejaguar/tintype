@@ -84,6 +84,9 @@ Paths are matched to the manifest by their longest suffix.
 - **v2** collects the blind sets of generators added through the
   [new generator playbook](../NEW_GENERATOR_PLAYBOOK.md), starting with
   Imagen 3.
+  - It is being scoped in [v2/SCOPE.md](v2/SCOPE.md), with a draft
+    protocol in [v2/PROTOCOL.md](v2/PROTOCOL.md).
+  - The draft is not registered, and nothing has been fetched.
 - **Blind splits** are scored only under a protocol committed before the
   read. They are never used for training, calibration or threshold
   fitting.
