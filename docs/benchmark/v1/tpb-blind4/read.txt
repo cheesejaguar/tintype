@@ -1,0 +1,19 @@
+files 11568 (dropped: {'unscored_by_tintype': 0, 'unscored_by_gpttrace': 2}); --precise verdicts not score > t2: 0
+pooled: 11568 files (7201 AI, 4367 real)
+  precise: precision 99.45 | recall 72.71 | real flagged 0.66%
+  v060: precision 98.55 | recall 88.70 | real flagged 2.15%
+  gpttrace: precision 98.97 | recall 66.95 | real flagged 1.14%
+  precise - gpttrace: precision +0.48 [+0.14, +0.81] | recall +5.76 [+4.28, +7.28] | fpr -0.48 [-0.87, -0.09]
+  v060 - gpttrace: precision -0.42 [-0.78, -0.04] | recall +21.75 [+20.44, +22.96] | fpr +1.01 [+0.50, +1.49]
+  precise - v060: precision +0.90 [+0.66, +1.14] | recall -15.98 [-16.82, -15.12] | fpr -1.49 [-1.85, -1.14]
+without classic-crn: 9604 files (6219 AI, 3385 real)
+  precise: precision 99.70 | recall 70.16 | real flagged 0.38%
+  v060: precision 99.34 | recall 87.10 | real flagged 1.06%
+  gpttrace: precision 98.93 | recall 74.00 | real flagged 1.48%
+  precise - gpttrace: precision +0.78 [+0.48, +1.08] | recall -3.84 [-5.32, -2.35] | fpr -1.09 [-1.51, -0.68]
+  v060 - gpttrace: precision +0.41 [+0.09, +0.72] | recall +13.11 [+11.83, +14.36] | fpr -0.41 [-0.86, +0.06]
+  precise - v060: precision +0.36 [+0.20, +0.55] | recall -16.95 [-17.91, -15.98] | fpr -0.68 [-0.97, -0.41]
+  classic-crn: n 1964 (982 AI) | precise recall 88.90 real flagged 1.63% | gpttrace recall 22.30 real flagged 0.00%
+  classic-imle: n 982 (982 AI) | precise recall 95.82 real flagged 0.00% | gpttrace recall 36.97 real flagged 0.00%
+  sofake-ood: n 8622 (5237 AI) | precise recall 65.34 real flagged 0.38% | gpttrace recall 80.94 real flagged 1.48%
+bar (--precise beats GPTTrace on precision and recall, blind-4): PASS

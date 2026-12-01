@@ -168,6 +168,17 @@ runs at its shipped threshold.
 > default, and GPTTrace finds more on 7 of the 17 sets with both classes.
 > [Result](docs/benchmark/v1/tpb-strict-claim/RESULT.md)
 >
+> **Confirmed on a fourth draw, read once with the cutoff fixed
+> beforehand.** `--precise` applies that cutoff. On blind-4, the
+> benchmark's last 11,568 unread files (CRN, IMLE and So-Fake-OOD; 7,201
+> AI, 4,367 real), it had 99.45% precision and 72.71% recall and flagged
+> 0.66% of real photos, against GPTTrace's 98.97% / 66.95% / 1.14%: +0.48
+> [+0.14, +0.81] points of precision and +5.76 [+4.28, +7.28] of recall.
+> That recall lead comes from the older CRN and IMLE sets. On So-Fake-OOD's
+> social-media images GPTTrace found more (80.9% against 65.3%) while
+> flagging about four times as many real photos (1.48% against 0.38%).
+> [Result](docs/benchmark/v1/tpb-blind4/RESULT.md)
+>
 > This pool is now the `open` split of the
 > [Tintype Photo Benchmark v1](docs/benchmark/README.md). Its `blind`
 > split, 23,843 unused files from the same 27 sets registered before
@@ -405,7 +416,7 @@ the newest blind photo batch.
 | `--strict` | up to 6 | 0.5% | 0.995 / 0.824 | Review queues where false alarms are costly |
 | `--sensitive` | up to 6 | 5% | 0.963 / 0.960 | Triage, where a missed fake costs more than a false alarm |
 | `--fast` | 2 | 0.5% | 0.995 / 0.767 | Bulk scanning at the highest throughput |
-| `--precise` | the default's | none: the default's score, flagged above 0.9899 | 0.996 / 0.820 on TPB blind-3 | Where a false alarm costs most; photos only |
+| `--precise` | the default's | none: the default's score, flagged above 0.9899 | 0.996 / 0.820 on TPB blind-3; 0.995 / 0.727 on blind-4 | Where a false alarm costs most; photos only |
 
 `--precise` is not a separate calibration. It runs the default pipeline,
 second opinion and JPEG rule included, and flags a photo only when the
@@ -415,6 +426,8 @@ to half GPTTrace's false flags). On the third blind draw of the
 real photos against the default's 1.31%, and found 82.0% of AI photos
 against 94.0%. Its precision and recall were both above GPTTrace's, with
 the caveats in [its result](docs/benchmark/v1/tpb-strict-claim/RESULT.md).
+On blind-4, read once after `--precise` shipped, they were above
+GPTTrace's again ([result](docs/benchmark/v1/tpb-blind4/RESULT.md)).
 Rows say `"profile": "precise"` and `"cutoff"`; the score is the default's.
 
 ### ⚡ Turbo mode
