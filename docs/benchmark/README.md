@@ -158,3 +158,28 @@ bootstrap draws), so both are above zero. The rule's form was chosen
 after the first read had tied, and GPTTrace finds more on 7 of the 17
 sets with both classes. Per-set results and caveats are in
 [v1/tpb-strict-claim/RESULT.md](v1/tpb-strict-claim/RESULT.md).
+
+### blind-4, the last draw (11,568 files scored by both)
+
+v1's last unused files, drawn by blind-3's rules with blind-3 also
+excluded, and read once with t₂ fixed beforehand
+([PROTOCOL.md](v1/tpb-blind4/PROTOCOL.md),
+[build](v1/tpb-blind4/blind4-build.txt),
+[manifest](v1/tpb-blind4/blind4.tsv.gz)). Only three sets had enough
+left: classic-crn, classic-imle and So-Fake-OOD (7,201 generated, 4,367
+real).
+
+| Detector | Precision | Recall | Real flagged |
+|---|---|---|---|
+| Tintype `--precise` (above t₂) | 99.45% | 72.71% | 0.66% |
+| Tintype default (0.5) | 98.55% | 88.70% | 2.15% |
+| GPTTrace flag-pec-v3 | 98.97% | 66.95% | 1.14% |
+
+`--precise` − GPTTrace is +0.48 [+0.14, +0.81] points of precision and
++5.76 [+4.28, +7.28] of recall, both above zero. Without classic-crn,
+GPTTrace's recall is higher (−3.84 for `--precise`), and on So-Fake-OOD
+it finds 80.9% against 65.3% while flagging 1.48% of real photos against
+0.38%. The default beats GPTTrace on both without classic-crn (+0.41
+precision, +13.11 recall). Per-set results are in
+[v1/tpb-blind4/RESULT.md](v1/tpb-blind4/RESULT.md). v1 has no unused
+files left.

@@ -1,0 +1,50 @@
+So-Fake-OOD shards read before: 39 ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007', '00008', '00009', '00010', '00011', '00012', '00013', '00014', '00015', '00016', '00018', '00020', '00021', '00022', '00024', '00025', '00027', '00030', '00032', '00033', '00034', '00035', '00036', '00037', '00038', '00039', '00040', '00041', '00042', '00043', '00044', '00045']; unread ['00017', '00019', '00023', '00026', '00028', '00029', '00031']; chosen ['00017', '00019', '00023', '00026', '00028', '00029', '00031']
+aigibench-blip 0_real: 0 unused, open split has 400, cap 1200 -> set dropped (fewer than 100 unused)
+aigibench-dalle-3 0_real: 423 unused, open split has 412, cap 1236 -> 423 chosen, 0 dropped as earlier-evaluation duplicates, 213 as training duplicates
+aigibench-dalle-3 1_fake: 0 unused, open split has 440, cap 1320 -> set dropped (fewer than 100 unused)
+aigibench-flux1-dev 0_real: 415 unused, open split has 419, cap 1257 -> 415 chosen, 0 dropped as earlier-evaluation duplicates, 217 as training duplicates
+aigibench-flux1-dev 1_fake: 0 unused, open split has 440, cap 1320 -> set dropped (fewer than 100 unused)
+aigibench-glide 0_real: 191 unused, open split has 386, cap 1158 -> 191 chosen, 0 dropped as earlier-evaluation duplicates, 191 as training duplicates
+aigibench-glide 1_fake: 48 unused, open split has 397, cap 1191 -> set dropped (fewer than 100 unused)
+aigibench-ip-adapter 0_real: 477 unused, open split has 368, cap 1104 -> 477 chosen, 0 dropped as earlier-evaluation duplicates, 300 as training duplicates
+aigibench-ip-adapter 1_fake: 0 unused, open split has 400, cap 1200 -> set dropped (fewer than 100 unused)
+aigibench-imagen3 0_real: 227 unused, open split has 411, cap 1233 -> 227 chosen, 0 dropped as earlier-evaluation duplicates, 227 as training duplicates
+aigibench-imagen3 1_fake: 0 unused, open split has 450, cap 1350 -> set dropped (fewer than 100 unused)
+aigibench-infinite-id 0_real: 421 unused, open split has 365, cap 1095 -> 421 chosen, 0 dropped as earlier-evaluation duplicates, 249 as training duplicates
+aigibench-infinite-id 1_fake: 0 unused, open split has 400, cap 1200 -> set dropped (fewer than 100 unused)
+aigibench-instantid 0_real: 422 unused, open split has 372, cap 1116 -> 422 chosen, 0 dropped as earlier-evaluation duplicates, 279 as training duplicates
+aigibench-instantid 1_fake: 0 unused, open split has 400, cap 1200 -> set dropped (fewer than 100 unused)
+aigibench-midjourney 0_real: 381 unused, open split has 152, cap 456 -> 381 chosen, 0 dropped as earlier-evaluation duplicates, 292 as training duplicates
+aigibench-midjourney 1_fake: 0 unused, open split has 199, cap 597 -> set dropped (fewer than 100 unused)
+aigibench-photomaker 0_real: 432 unused, open split has 369, cap 1107 -> 432 chosen, 0 dropped as earlier-evaluation duplicates, 285 as training duplicates
+aigibench-photomaker 1_fake: 0 unused, open split has 400, cap 1200 -> set dropped (fewer than 100 unused)
+aigibench-progan 0_real: 75 unused, open split has 447, cap 1341 -> set dropped (fewer than 100 unused)
+aigibench-r3gan 0_real: 515 unused, open split has 365, cap 1095 -> 515 chosen, 0 dropped as earlier-evaluation duplicates, 302 as training duplicates
+aigibench-r3gan 1_fake: 0 unused, open split has 400, cap 1200 -> set dropped (fewer than 100 unused)
+aigibench-sd3 0_real: 192 unused, open split has 420, cap 1260 -> 192 chosen, 0 dropped as earlier-evaluation duplicates, 192 as training duplicates
+aigibench-sd3 1_fake: 0 unused, open split has 450, cap 1350 -> set dropped (fewer than 100 unused)
+aigibench-sdxl 1_fake: 0 unused, open split has 450, cap 1350 -> set dropped (fewer than 100 unused)
+aigibench-stylegan-xl 0_real: 460 unused, open split has 373, cap 1119 -> 460 chosen, 0 dropped as earlier-evaluation duplicates, 309 as training duplicates
+aigibench-stylegan-xl 1_fake: 0 unused, open split has 400, cap 1200 -> set dropped (fewer than 100 unused)
+aigibench-stylegan3 0_real: 495 unused, open split has 361, cap 1083 -> 495 chosen, 0 dropped as earlier-evaluation duplicates, 296 as training duplicates
+aigibench-stylegan3 1_fake: 0 unused, open split has 400, cap 1200 -> set dropped (fewer than 100 unused)
+aigibench-styleswim 0_real: 520 unused, open split has 367, cap 1101 -> 520 chosen, 0 dropped as earlier-evaluation duplicates, 321 as training duplicates
+aigibench-styleswim 1_fake: 0 unused, open split has 400, cap 1200 -> set dropped (fewer than 100 unused)
+classic-biggan 0_real: 21 unused, open split has 540, cap 1620 -> set dropped (fewer than 100 unused)
+classic-crn 0_real: 982 unused, open split has 600, cap 1800 -> 982 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+classic-crn 1_fake: 982 unused, open split has 600, cap 1800 -> 982 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+classic-cyclegan 0_real: 0 unused, open split has 299, cap 897 -> set dropped (fewer than 100 unused)
+classic-deepfake 0_real: 0 unused, open split has 600, cap 1800 -> set dropped (fewer than 100 unused)
+classic-gaugan 0_real: 0 unused, open split has 600, cap 1800 -> set dropped (fewer than 100 unused)
+classic-imle 1_fake: 982 unused, open split has 600, cap 1800 -> 982 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+classic-stargan 0_real: 20 unused, open split has 540, cap 1620 -> set dropped (fewer than 100 unused)
+classic-stylegan 0_real: 0 unused, open split has 564, cap 1692 -> set dropped (fewer than 100 unused)
+classic-stylegan2 0_real: 0 unused, open split has 730, cap 2190 -> set dropped (fewer than 100 unused)
+sofake-ood shard 00017: 1999 rows, 1196 kept, 780 not REAL/FULL_SYNTHETIC, 23 earlier-evaluation duplicates, 0 training duplicates
+sofake-ood shard 00019: 2000 rows, 1270 kept, 704 not REAL/FULL_SYNTHETIC, 26 earlier-evaluation duplicates, 0 training duplicates
+sofake-ood shard 00023: 1997 rows, 1282 kept, 695 not REAL/FULL_SYNTHETIC, 20 earlier-evaluation duplicates, 0 training duplicates
+sofake-ood shard 00026: 2000 rows, 1238 kept, 742 not REAL/FULL_SYNTHETIC, 20 earlier-evaluation duplicates, 0 training duplicates
+sofake-ood shard 00028: 1997 rows, 1209 kept, 768 not REAL/FULL_SYNTHETIC, 20 earlier-evaluation duplicates, 0 training duplicates
+sofake-ood shard 00029: 2000 rows, 1243 kept, 739 not REAL/FULL_SYNTHETIC, 18 earlier-evaluation duplicates, 0 training duplicates
+sofake-ood shard 00031: 1998 rows, 1186 kept, 781 not REAL/FULL_SYNTHETIC, 31 earlier-evaluation duplicates, 0 training duplicates
+blind-4 manifest: 11570 files, 7201 generated, 4369 real, 3 sets
