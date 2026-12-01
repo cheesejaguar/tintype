@@ -46,6 +46,8 @@ else:
 stage = os.path.abspath(stage)
 assert stage.startswith('/Volumes/') and stage.count('/') >= 3, f'{stage}: below a mounted volume'
 ram = '/'.join(stage.split('/')[:3])
+# GPU caches go under PARITY_CACHES when it is set (here: /Volumes/SPEEDSTAGE/caches, as /Volumes/TPBRAM is nearly full).
+caches = os.environ.get('PARITY_CACHES', os.path.join(ram, 'caches'))
 N = int(os.environ.get('PARITY_CHUNK', '500'))
 log = open(outp, 'a')
 server_log = open(outp + '.serve.log', 'a')
@@ -59,7 +61,7 @@ def say(*a):
 
 
 def batch(name, folder):
-    cache = os.path.join(ram, 'caches', f'pserve-batch-{name}')
+    cache = os.path.join(caches, f'pserve-batch-{name}')
     os.makedirs(cache, exist_ok=True)
     p = subprocess.run([bins[name], 'batch', '--json', folder], env={**os.environ, 'TINTYPE_MODEL_DIR': MODELS, 'TINTYPE_GPU_CACHE': cache}, capture_output=True)
     if p.returncode not in (0, 2):
@@ -75,7 +77,7 @@ def walk(folder):
     return files
 
 
-servers = {name: Server(binary, 18731 + k, os.path.join(ram, 'caches', f'pserve-serve-{name}'), server_log) for k, (name, binary) in enumerate(sorted(bins.items()))}
+servers = {name: Server(binary, 18731 + k, os.path.join(caches, f'pserve-serve-{name}'), server_log) for k, (name, binary) in enumerate(sorted(bins.items()))}
 donep = outp + '.done'
 done = json.load(open(donep)) if os.path.exists(donep) else {'n': N, 'chunks': [], 'files': 0, 'batch_diff': 0, 'batch_bytes_diff': 0, 'serve_diff': 0, 'serve_vs_batch_diff': 0}
 assert done['n'] == N
