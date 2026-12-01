@@ -309,9 +309,17 @@ pub fn bundled_photo_second(weights: &Path, spec: &ModelSpec) -> Option<PathBuf>
 /// than one chunk or request loads it once and passes it to
 /// [`photo_second_opinion_with`]. Batches of many photos, as `batch` has,
 /// are a whole number of runs of [`SECOND_RUN_VIEWS`] (64 photos become 63);
-/// smaller ones, as `serve` and `detect` have, run 16 views at a time.
+/// batches of 16 to 35, as `serve` has (32), run that many views at a time
+/// too, so that a request's few photos in the band fill one short run.
+/// Smaller batches, as `detect` has for a few photos, run whole.
 pub fn load_photo_second(weights2: &Path, batch: usize, device: Device) -> Result<Detector> {
-    let (batch, runs) = if batch >= SECOND_MANY_PHOTOS { (batch / SECOND_RUN_VIEWS * SECOND_RUN_VIEWS, SECOND_RUN_VIEWS) } else { (batch.max(1), 16) };
+    let (batch, runs) = if batch >= SECOND_MANY_PHOTOS {
+        (batch / SECOND_RUN_VIEWS * SECOND_RUN_VIEWS, SECOND_RUN_VIEWS)
+    } else if batch >= 16 {
+        (batch, SECOND_RUN_VIEWS)
+    } else {
+        (batch.max(1), 16)
+    };
     let mut det = Detector::load(weights2, Some(ModelSpec::commfor(384)), batch, device)?;
     det.prefer_runs_of(runs);
     Ok(det)
@@ -1174,15 +1182,18 @@ fn warm(g: &Graph, runs: &[Executable]) -> Warm {
 const SHORT_RUNS: [usize; 2] = [16, 32];
 
 /// The short batch sizes compiled for a network of `batch` views:
-/// [`SHORT_RUNS`], or for the second opinion's 384-pixel network loaded for
-/// many photos, which runs [`SECOND_RUN_VIEWS`] views at a time (see
-/// [`load_photo_second`]), that size alone.
+/// [`SHORT_RUNS`], or for the second opinion's 384-pixel network, which runs
+/// [`SECOND_RUN_VIEWS`] views at a time where its batches hold 16 photos or
+/// more (see [`load_photo_second`]), that size as well; alone, where the
+/// batch is a whole number of such runs.
 #[cfg(target_os = "macos")]
 fn short_runs(cfg: &VitConfig, batch: usize) -> &'static [usize] {
-    if cfg.img == 384 && batch >= SECOND_MANY_PHOTOS && batch % SECOND_RUN_VIEWS == 0 {
+    if cfg.img != 384 || batch < 16 {
+        &SHORT_RUNS
+    } else if batch >= SECOND_MANY_PHOTOS && batch % SECOND_RUN_VIEWS == 0 {
         &[SECOND_RUN_VIEWS]
     } else {
-        &SHORT_RUNS
+        &[SECOND_RUN_VIEWS, 16, 32]
     }
 }
 
