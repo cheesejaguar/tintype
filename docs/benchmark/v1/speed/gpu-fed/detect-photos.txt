@@ -1,0 +1,16 @@
+in	/Volumes/TPBRAM/sample/sofake-ood/test_image-00025-of-00046/0000185.jpg
+in	/Volumes/TPBRAM/sample/sofake-ood/test_image-00025-of-00046/0001874.jpg
+in	/Volumes/TPBRAM/sample/sofake-ood/test_image-00025-of-00046/0001276.jpg
+in	/Volumes/TPBRAM/sample/sofake-ood/test_image-00010-of-00046/0001046.png
+in	/Volumes/TPBRAM/sample/classic-biggan/biggan/0_real/235--n02106662_10101.png
+in	/Volumes/TPBRAM/sample/classic-crn/crn/0_real/00101968.png
+in	/Volumes/TPBRAM/sample/aigibench-BLIP/BLIP/0_real/237d6c022366db7f.jpg
+in	/Volumes/TPBRAM/sample/classic-biggan/biggan/0_real/336--n02361337_8292.png
+out	/Volumes/TPBRAM/sample/sofake-ood/test_image-00010-of-00046/0000417.jpg
+out	/Volumes/TPBRAM/sample/aigibench-StyleSwim/StyleSwim/0_real/21d40034c9d424ee.jpg
+out	/Volumes/TPBRAM/sample/sofake-ood/test_image-00010-of-00046/0000816.jpg
+out	/Volumes/TPBRAM/sample/sofake-ood/test_image-00025-of-00046/0000331.jpg
+out	/Volumes/TPBRAM/sample/classic-imle/imle/1_fake/00103347.png
+out	/Volumes/TPBRAM/sample/classic-crn/crn/1_fake/103977_output.png
+out	/Volumes/TPBRAM/sample/classic-imle/imle/1_fake/00102892.png
+out	/Volumes/TPBRAM/sample/classic-gaugan/gaugan/1_fake/000000408830.png

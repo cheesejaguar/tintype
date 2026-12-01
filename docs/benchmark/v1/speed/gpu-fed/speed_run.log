@@ -1,0 +1,27 @@
+13:50:54 cargo, rustc or another tintype running, or the GPU busy; waiting
+13:51:10 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 1 Tintype main fac5409d (B): 3.86 s, 1.932 ms/image, load 5.31, gpu 0%, busy -
+13:51:29 cargo, rustc or another tintype running, or the GPU busy; waiting
+13:51:45 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 1 Tintype keep the GPU fed (C): 3.34 s, 1.672 ms/image, load 3.42, gpu 0%, busy -
+13:52:04 cargo, rustc or another tintype running, or the GPU busy; waiting
+13:52:23 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 1 BSF (AIGIBench release): 5.14 s, 2.568 ms/image, load 2.50, gpu 0%, busy -
+13:52:43 cargo, rustc or another tintype running, or the GPU busy; waiting
+13:52:59 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 2 Tintype keep the GPU fed (C): 3.36 s, 1.678 ms/image, load 2.26, gpu 0%, busy ScreenTimeSettingsAgent:47.7
+13:53:17 cargo, rustc or another tintype running, or the GPU busy; waiting
+13:53:36 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 2 BSF (AIGIBench release): 5.05 s, 2.523 ms/image, load 2.17, gpu 0%, busy -
+13:53:56 cargo, rustc or another tintype running, or the GPU busy; waiting
+13:54:11 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 2 Tintype main fac5409d (B): 3.78 s, 1.889 ms/image, load 1.55, gpu 0%, busy -
+13:54:30 cargo, rustc or another tintype running, or the GPU busy; waiting
+13:54:49 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 3 BSF (AIGIBench release): 4.97 s, 2.485 ms/image, load 1.55, gpu 0%, busy -
+13:55:09 cargo, rustc or another tintype running, or the GPU busy; waiting
+13:55:24 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 3 Tintype main fac5409d (B): 3.80 s, 1.898 ms/image, load 1.67, gpu 0%, busy -
+13:55:43 cargo, rustc or another tintype running, or the GPU busy; waiting
+13:55:59 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 3 Tintype keep the GPU fed (C): 3.31 s, 1.657 ms/image, load 1.56, gpu 0%, busy -
