@@ -35,6 +35,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageCms, ImageOps, features
 
+Image.MAX_IMAGE_PIXELS = None  # dataset photos, not untrusted uploads: large panoramas must still hash
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tpb  # noqa: E402
 
@@ -246,7 +248,11 @@ def cmd_refs(a):
     if cache_p.exists():
         for line in open(cache_p):
             p, h = line.rstrip("\n").split("\t")
-            have[p] = h
+            if h != "-" or have.get(p, "-") == "-":
+                have[p] = h
+    retry = {p for p, h in have.items() if h == "-"}
+    for p in retry:  # unreadable last time (for example over Pillow's old pixel limit): try once more
+        del have[p]
     todo = sorted(set(train_real + real_eval) - set(have))
     rep.append(f"rule 5 references: {len(set(train_real))} training reals, {len(set(real_eval))} evaluation reals; {len(have)} cached, {len(todo)} to hash")
     print("\n".join(rep), flush=True)
@@ -611,9 +617,11 @@ def cmd_select(a):
     tot = collections.Counter()
     for (st, lab), rows in chosen.items():
         tot[lab] += len(rows)
-    rep.append("chosen per set and class:")
+    rep.append("chosen per set and class, with file formats (by magic bytes):")
     for (st, lab) in sorted(chosen):
-        rep.append(f"  {st} class {lab}: {len(chosen[(st, lab)])}")
+        fm = collections.Counter(fmt(r["magic"]) for r in chosen[(st, lab)])
+        k = len(chosen[(st, lab)])
+        rep.append(f"  {st} class {lab}: {k}; " + ", ".join(f"{f} {100 * v / k:.1f}%" for f, v in fm.most_common()))
     for lab, name in (("0", "real"), ("1", "generated")):
         by_src = collections.Counter()
         for (st, l), rows in chosen.items():
@@ -629,6 +637,13 @@ def cmd_select(a):
     print("\n".join(rep))
     if not ok:
         sys.exit(2)
+
+
+def fmt(magic_hex):
+    m = bytes.fromhex(magic_hex)
+    return ("png" if m[:8] == b"\x89PNG\r\n\x1a\n" else "jpeg" if m[:2] == b"\xff\xd8" else
+            "webp" if m[8:12] == b"WEBP" else "tiff" if m[:4] in (b"II*\0", b"MM\0*") else
+            "gif" if m[:3] == b"GIF" else "bmp" if m[:2] == b"BM" else "other")
 
 
 def _sha(p, memo):
@@ -780,6 +795,56 @@ def cmd_audit(a):
     print(res.stdout)
 
 
+LICENCES = {
+    "aigcguard": ("AIGCGuard", "https://huggingface.co/datasets/ernie-research/AIGCGuard", "Licence field \"other\"; no licence text. Used for evaluation under the user's approval of 2026-12-01; files not redistributed"),
+    "rrdataset": ("RRDataset", "https://zenodo.org/records/14963880", "CC BY 4.0 (its news photos are third-party)"),
+    "mllm": ("MLLM-Generated Image Detection", "https://huggingface.co/datasets/zr-zhang/MLLM-Generated-Image-Detection-Dataset", "apache-2.0 tag, plus \"solely for research on AI-generated content detection\" and related academic purposes"),
+    "csafe": ("CSAFE Multi-camera Smartphone Image Database", "https://doi.org/10.25380/iastate.26932084.v1", "CC BY 4.0"),
+    "mediaeval": ("MediaEval 2025 Task A validation (ITW-SM data)", "https://github.com/mever-team/mediaeval2025-sid", "Not stated. Taken to be ITW-SM's data and used under ITW-SM's terms: non-commercial research, no redistribution"),
+    "sidset": ("SID-Set, test split", "https://huggingface.co/datasets/saberzl/SID_Set", "CC BY 4.0"),
+}
+
+
+def cmd_report(a):
+    """docs/benchmark/v2/blind-a-build.txt and SOURCES.md from the stages' outputs."""
+    parts = []
+    for name in ("build-header.txt", "refs-report.txt"):
+        p = WORK / name
+        if p.exists():
+            parts.append(p.read_text().rstrip())
+    for s in ORDER:
+        p = WORK / f"list-{s}.counts.json"
+        parts.append(f"listed {s}: " + (p.read_text().strip() if p.exists() else "not listed (not fetched)"))
+    for name in ("rr-attribution.json", "sid-classes.json"):
+        p = WORK / name
+        if p.exists():
+            parts.append(f"{name} (the Addendum 1 rule as applied to the archive's names): {p.read_text().strip()}")
+    for name in ("select-report.txt", "fc-report.txt", "audit-report.txt"):
+        p = WORK / name
+        if p.exists():
+            parts.append(p.read_text().rstrip())
+    (DOCS / "blind-a-build.txt").write_text("\n\n".join(parts) + "\n")
+    fetched = {}
+    for line in open(f"{SRC}/fetched.tsv"):
+        f = line.rstrip("\n").split("\t")
+        fetched[f[0]] = f
+    rows = ["# TPB v2 draw A: sources", "",
+            "Licences as stated at each source on 2026-12-01. Every archive is kept on the data share as fetched;",
+            "TPB publishes manifests (paths and hashes) and the recipe, not the images.", "",
+            "| Source | Licence | Pin | Fetched archive | Bytes | SHA-256 |", "|---|---|---|---|---|---|"]
+    for s in ORDER:
+        title, url, lic = LICENCES[s]
+        src, rev, _ = SOURCES[s]
+        arch = sorted(k for k in fetched if k.startswith(s + "/") and not k.endswith("SHA256SUMS"))
+        if not arch:
+            rows.append(f"| [{title}]({url}) | {lic} | `{src}` @ {rev} | not fetched: dropped from draw A | | |")
+        for k in arch:
+            f = fetched[k]
+            rows.append(f"| [{title}]({url}) | {lic} | `{src}` @ {rev} | `{k}` | {f[1]} | `{f[2]}` |")
+    (DOCS / "SOURCES.md").write_text("\n".join(rows) + "\n")
+    print(f"wrote {DOCS / 'blind-a-build.txt'} and {DOCS / 'SOURCES.md'}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -795,9 +860,11 @@ def main():
     f = sub.add_parser("fc")
     f.add_argument("--threads", type=int, default=12)
     sub.add_parser("audit")
+    sub.add_parser("report")
     a = ap.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
-    {"refs": cmd_refs, "names": cmd_names, "list": cmd_list, "select": cmd_select, "copy": cmd_copy, "fc": cmd_fc, "audit": cmd_audit}[a.cmd](a)
+    {"refs": cmd_refs, "names": cmd_names, "list": cmd_list, "select": cmd_select, "copy": cmd_copy, "fc": cmd_fc,
+     "audit": cmd_audit, "report": cmd_report}[a.cmd](a)
 
 
 if __name__ == "__main__":

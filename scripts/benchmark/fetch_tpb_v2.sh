@@ -34,12 +34,26 @@ get() {
   say "ok $out $sha"
 }
 
+# pget URL OUT SIZE md5:HEX -> many range requests at once (servers that cap each connection)
+pget() {
+  local url=$1 out=$2 size=$3 want=$4
+  mkdir -p "$(dirname "$out")"
+  [ -f "$out.ok" ] && { say "have $out"; return 0; }
+  local res
+  local check=(--md5 "${want#md5:}"); case "$want" in md5:*) ;; *) check=(--sha256 "$want");; esac
+  res=$(python3 -I "$(dirname "$0")/pget.py" "$url" "$out" --size "$size" --workers "${WORKERS:-24}" "${check[@]}" | tee -a "$LOG" | tail -1) || { say "FAILED $url"; return 1; }
+  printf '%s\t%s\t%s\t%s\n' "${out#$SRC/}" "$size" "${res##* }" "$url" >> "$SRC/fetched.tsv"
+  say "ok $out ${res##* }"
+}
+
 aigcguard() {
   local rev=2d57f86190a017bae3a5f495f2d7cf25d8837039 base=https://huggingface.co/datasets/ernie-research/AIGCGuard/resolve
   local d="$SRC/aigcguard"
   get "$base/$rev/SHA256SUMS" "$d/SHA256SUMS" || return 1
+  # parts 00-07 are 21,474,836,480 bytes and part 08 is 17,826,529,280 (the repository's file sizes)
   while read -r sha name; do
-    get "$base/$rev/$name" "$d/$name" "$sha" || return 1
+    local size=21474836480; [ "$name" = AIGCGuard.tar.part_08 ] && size=17826529280
+    pget "$base/$rev/$name" "$d/$name" "$size" "$sha" || return 1
   done < "$d/SHA256SUMS"
   # the joined tar's SHA-256, as the card gives it, streamed (not written)
   if [ ! -f "$d/joined.ok" ]; then
@@ -50,19 +64,21 @@ aigcguard() {
 }
 
 rrdataset() {
-  get https://zenodo.org/api/records/14963880/files/RRDataset_test.tar.gz/content \
-      "$SRC/rrdataset/RRDataset_test.tar.gz" md5:13c3ff3d61986170cc0c8cf76a35cd4b
+  pget https://zenodo.org/api/records/14963880/files/RRDataset_test.tar.gz/content \
+      "$SRC/rrdataset/RRDataset_test.tar.gz" 20117869400 md5:13c3ff3d61986170cc0c8cf76a35cd4b
 }
 
 csafe() {
-  get https://ndownloader.figshare.com/files/49404274 "$SRC/csafe/iPhone11.zip" md5:13850196f7dd463e695668becf9069e9 || return 1
-  get https://ndownloader.figshare.com/files/49389907 "$SRC/csafe/note10.zip" md5:32f11abba10f71496733df643c8f8b35 || return 1
-  get https://ndownloader.figshare.com/files/49387540 "$SRC/csafe/s20.zip" md5:516be5aa13aee9f13b991b9154058fe3 || return 1
-  get https://ndownloader.figshare.com/files/49387618 "$SRC/csafe/s21.zip" md5:5c5f79e3e508a5cbf7a19e75846091d8
+  # figshare's S3 links run at about 0.5 MB/s per connection, hence pget
+  pget https://ndownloader.figshare.com/files/49404274 "$SRC/csafe/iPhone11.zip" 20552133876 md5:13850196f7dd463e695668becf9069e9 || return 1
+  pget https://ndownloader.figshare.com/files/49389907 "$SRC/csafe/note10.zip" 28830456375 md5:32f11abba10f71496733df643c8f8b35 || return 1
+  pget https://ndownloader.figshare.com/files/49387540 "$SRC/csafe/s20.zip" 18619734674 md5:516be5aa13aee9f13b991b9154058fe3 || return 1
+  pget https://ndownloader.figshare.com/files/49387618 "$SRC/csafe/s21.zip" 17588803163 md5:5c5f79e3e508a5cbf7a19e75846091d8
 }
 
 mediaeval() {
-  get https://artifacts.mever.iti.gr/MediaEval2025/itw-sm-sid-val.zip "$SRC/mediaeval/itw-sm-sid-val.zip"
+  # no published checksum: the SHA-256 recorded here pins it (Addendum 1)
+  pget https://artifacts.mever.iti.gr/MediaEval2025/itw-sm-sid-val.zip "$SRC/mediaeval/itw-sm-sid-val.zip" 3553693205 md5:
 }
 
 sidset() {
