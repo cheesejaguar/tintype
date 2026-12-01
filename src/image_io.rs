@@ -555,13 +555,6 @@ fn rank_windows(img: &Rgb, crop: u32, k: usize) -> Vec<(i64, i64)> {
     if w < c || h < c {
         return vec![(0, 0); k.max(1)];
     }
-    // Gradient energy on a subsampled luma plane, as an integral image.
-    let (sw, sh) = (w / 2, h / 2);
-    let integ = gradient_integral(img, sw, sh);
-    let energy = |x0: usize, y0: usize| {
-        let (a, b, cc, d) = (x0 / 2, y0 / 2, (x0 + c) / 2, (y0 + c) / 2);
-        integ[d * (sw + 1) + cc] + integ[b * (sw + 1) + a] - integ[b * (sw + 1) + cc] - integ[d * (sw + 1) + a]
-    };
     let grid = |full: usize| {
         let mut v: Vec<usize> = (0..=(full - c)).step_by((c / 2).max(1)).collect();
         if *v.last().unwrap() != full - c {
@@ -569,9 +562,27 @@ fn rank_windows(img: &Rgb, crop: u32, k: usize) -> Vec<(i64, i64)> {
         }
         v
     };
+    let (gx, gy) = (grid(w), grid(h));
+    // Gradient energy on a subsampled luma plane, summed over every window:
+    // the integral image's values at the windows' corners, which is all a
+    // window's sum reads (see `corner_sums`).
+    let (sw, sh) = (w / 2, h / 2);
+    let corners = |g: &[usize]| {
+        let mut v: Vec<usize> = g.iter().flat_map(|&p| [p / 2, (p + c) / 2]).collect();
+        v.sort_unstable();
+        v.dedup();
+        v
+    };
+    let (xs, ys) = (corners(&gx), corners(&gy));
+    let integ = corner_sums(img, sw, sh, &xs, &ys);
+    let at = |x: usize, y: usize| integ[ys.binary_search(&y).expect("a corner row") * xs.len() + xs.binary_search(&x).expect("a corner column")];
+    let energy = |x0: usize, y0: usize| {
+        let (a, b, cc, d) = (x0 / 2, y0 / 2, (x0 + c) / 2, (y0 + c) / 2);
+        at(cc, d) + at(a, b) - at(cc, b) - at(a, d)
+    };
     let mut cands: Vec<(u64, usize, usize)> = Vec::new();
-    for &y in &grid(h) {
-        for &x in &grid(w) {
+    for &y in &gy {
+        for &x in &gx {
             cands.push((energy(x, y), x, y));
         }
     }
@@ -595,12 +606,101 @@ fn rank_windows(img: &Rgb, crop: u32, k: usize) -> Vec<(i64, i64)> {
     picks
 }
 
+/// The integral image of [`gradient_integral`] at the corner rows `ys` and
+/// columns `xs` only (both sorted, distinct, at most `sh` and `sw`): entry
+/// `j * xs.len() + i` is the sum over the samples in rows below `ys[j]` and
+/// columns below `xs[i]` of `|right - here| + |below - here|`. The same
+/// integers, from one pass over the samples that keeps two rows of luma and
+/// one running sum per corner column, instead of writing and reading a
+/// 64-bit sum per sample. Large images are split into bands of rows side by
+/// side; integer sums, so the split changes nothing.
+fn corner_sums(img: &Rgb, sw: usize, sh: usize, xs: &[usize], ys: &[usize]) -> Vec<u64> {
+    use rayon::prelude::*;
+    let (nx, w) = (xs.len(), img.w as usize);
+    if sw == 0 || sh == 0 {
+        return vec![0; nx * ys.len()];
+    }
+    let luma_row = |y: usize, out: &mut [u8]| {
+        let row = &img.data[y * 2 * w * 3..];
+        for (x, o) in out.iter_mut().enumerate() {
+            let i = x * 6;
+            *o = ((row[i] as i32 * 77 + row[i + 1] as i32 * 150 + row[i + 2] as i32 * 29) >> 8) as u8;
+        }
+    };
+    // Rows `r0..r1`: for each corner row in `(r0, r1]` (in `ys` order), the
+    // sums over the band's rows above it at every corner column, and last
+    // the band's whole sums.
+    let band = |r0: usize, r1: usize| -> Vec<Vec<u64>> {
+        let mut out = Vec::new();
+        let mut acc = vec![0u64; nx];
+        let (mut here, mut below) = (vec![0u8; sw], vec![0u8; sw]);
+        luma_row(r0, &mut here);
+        let mut yi = ys.partition_point(|&y| y <= r0);
+        for y in r0..r1 {
+            let next = y + 1 < sh;
+            if next {
+                luma_row(y + 1, &mut below);
+            }
+            let (mut run, mut from) = (0u64, 0usize);
+            for (i, &to) in xs.iter().enumerate() {
+                // Samples `from..to` of this row; the last sample has no right neighbour.
+                let inner = to.min(sw - 1).max(from);
+                let mut part = 0u32;
+                for x in from..inner {
+                    let v = here[x] as i32;
+                    part += ((here[x + 1] as i32 - v).abs() + if next { (below[x] as i32 - v).abs() } else { 0 }) as u32;
+                }
+                for x in inner..to {
+                    part += if next { (below[x] as i32 - here[x] as i32).unsigned_abs() } else { 0 };
+                }
+                run += part as u64;
+                from = to;
+                acc[i] += run;
+            }
+            while yi < ys.len() && ys[yi] == y + 1 {
+                out.push(acc.clone());
+                yi += 1;
+            }
+            std::mem::swap(&mut here, &mut below);
+        }
+        out.push(acc);
+        out
+    };
+    let bands: Vec<(usize, usize)> = if sw * sh >= 1 << 20 {
+        let rows = sh.div_ceil(rayon::current_num_threads().max(1) * 4).max(16);
+        (0..sh).step_by(rows).map(|r| (r, (r + rows).min(sh))).collect()
+    } else {
+        vec![(0, sh)]
+    };
+    let parts: Vec<Vec<Vec<u64>>> = if bands.len() > 1 { bands.par_iter().map(|&(a, b)| band(a, b)).collect() } else { bands.iter().map(|&(a, b)| band(a, b)).collect() };
+    // Corner rows at 0 sum nothing; the rest add the bands above them.
+    let mut out = vec![0u64; nx * ys.len()];
+    let mut above = vec![0u64; nx];
+    let mut j = ys.partition_point(|&y| y == 0);
+    for part in parts {
+        let (rows, total) = part.split_at(part.len() - 1);
+        for row in rows {
+            for (o, (r, a)) in out[j * nx..(j + 1) * nx].iter_mut().zip(row.iter().zip(&above)) {
+                *o = r + a;
+            }
+            j += 1;
+        }
+        for (a, t) in above.iter_mut().zip(&total[0]) {
+            *a += t;
+        }
+    }
+    debug_assert_eq!(j, ys.len());
+    out
+}
+
 /// The integral image of gradient energy on the luma plane subsampled by two
 /// (every other pixel of every other row): entry `(y + 1) * (sw + 1) + x + 1`
 /// is the sum over the samples above and to the left of `(x, y)` of
 /// `|right - here| + |below - here|`, a missing neighbour counting nothing.
 /// Integer arithmetic throughout, so splitting rows and columns between
-/// threads, as large images do, gives the same sums.
+/// threads, as large images do, gives the same sums. What `corner_sums` is
+/// checked against.
+#[cfg(test)]
 fn gradient_integral(img: &Rgb, sw: usize, sh: usize) -> Vec<u64> {
     use rayon::prelude::*;
     let w = img.w as usize;
@@ -866,7 +966,17 @@ mod tests {
                 *v = ((i as u32 / 3 % w) * 7 + (i as u32 / 3 / w) * 3) as u8 ^ rng.below(32) as u8;
             }
             let (sw, sh) = (w as usize / 2, h as usize / 2);
-            assert_eq!(gradient_integral(&img, sw, sh), gradient_integral_reference(&img, sw, sh), "{w}x{h}");
+            let full = gradient_integral(&img, sw, sh);
+            assert_eq!(full, gradient_integral_reference(&img, sw, sh), "{w}x{h}");
+            // The corner sums are the integral image's values where asked,
+            // for every column and row, and for a sparse set of them.
+            let every = |n: usize| (0..=n).collect::<Vec<_>>();
+            let sparse = |n: usize| (0..=n).filter(|v| v % 56 == 0 || *v == n || v % 97 == 3).collect::<Vec<_>>();
+            for (xs, ys) in [(every(sw), every(sh)), (sparse(sw), sparse(sh)), (sparse(sw), every(sh))] {
+                let got = corner_sums(&img, sw, sh, &xs, &ys);
+                let want: Vec<u64> = ys.iter().flat_map(|&y| xs.iter().map(move |&x| (y, x))).map(|(y, x)| full[y * (sw + 1) + x]).collect();
+                assert_eq!(got, want, "{w}x{h}, {} x {} corners", xs.len(), ys.len());
+            }
         }
     }
 

@@ -1,0 +1,10 @@
+round	detector	seconds	ms_per_image	load1	gpu_before	busy	output
+1	Tintype main fac5409d (B)	3.86	1.932	5.31	0	-	2000
+1	Tintype keep the GPU fed (C)	3.34	1.672	3.42	0	-	2000
+1	BSF (AIGIBench release)	5.14	2.568	2.50	0	-	BSF-main: scored 1984, flagged 1069
+2	Tintype keep the GPU fed (C)	3.36	1.678	2.26	0	ScreenTimeSettingsAgent:47.7	2000
+2	BSF (AIGIBench release)	5.05	2.523	2.17	0	-	BSF-main: scored 1984, flagged 1069
+2	Tintype main fac5409d (B)	3.78	1.889	1.55	0	-	2000
+3	BSF (AIGIBench release)	4.97	2.485	1.55	0	-	BSF-main: scored 1984, flagged 1069
+3	Tintype main fac5409d (B)	3.80	1.898	1.67	0	-	2000
+3	Tintype keep the GPU fed (C)	3.31	1.657	1.56	0	-	2000

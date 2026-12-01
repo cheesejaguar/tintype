@@ -16,12 +16,23 @@ use objc2_foundation::{NSArray, NSData, NSDictionary, NSNumber};
 use objc2_metal::{MTLBuffer, MTLCommandQueue, MTLCreateSystemDefaultDevice, MTLDevice, MTLResourceOptions};
 use objc2_metal_performance_shaders::MPSDataType;
 use objc2_metal_performance_shaders_graph::{
-    MPSGraph, MPSGraphCompilationDescriptor, MPSGraphDevice, MPSGraphExecutable, MPSGraphOperation, MPSGraphShapedType, MPSGraphTensor,
-    MPSGraphTensorData,
+    MPSGraph, MPSGraphCompilationDescriptor, MPSGraphDevice, MPSGraphExecutable, MPSGraphExecutableExecutionDescriptor, MPSGraphOperation,
+    MPSGraphShapedType, MPSGraphTensor, MPSGraphTensorData,
 };
 
 pub type T = Retained<MPSGraphTensor>;
 pub type Op = Retained<MPSGraphOperation>;
+
+/// The command queue every graph of the process runs on. The GPU takes the
+/// runs it is given one after another in the order they were handed over,
+/// whichever network and thread they come from, so runs handed over without
+/// waiting ([`Graph::submit_then`]) follow each other with no gap and never
+/// share the GPU, and nothing on the CPU has to take turns.
+struct Queue(Retained<ProtocolObject<dyn MTLCommandQueue>>);
+// Metal command queues may be used from any thread.
+unsafe impl Send for Queue {}
+unsafe impl Sync for Queue {}
+static QUEUE: std::sync::OnceLock<Option<Queue>> = std::sync::OnceLock::new();
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Precision {
@@ -60,7 +71,7 @@ fn f32_bytes(v: &[f32]) -> &[u8] {
 impl Graph {
     pub fn new(prec: Precision) -> anyhow::Result<Self> {
         let mtl = MTLCreateSystemDefaultDevice().ok_or_else(|| anyhow::anyhow!("no Metal device"))?;
-        let queue = mtl.newCommandQueue().ok_or_else(|| anyhow::anyhow!("no Metal command queue"))?;
+        let queue = QUEUE.get_or_init(|| mtl.newCommandQueue().map(Queue)).as_ref().ok_or_else(|| anyhow::anyhow!("no Metal command queue"))?.0.clone();
         let gpu = mtl.name().to_string();
         unsafe { Ok(Self { g: MPSGraph::new(), gpu, dev: MPSGraphDevice::deviceWithMTLDevice(&mtl), mtl, queue, prec }) }
     }
@@ -279,7 +290,7 @@ impl Graph {
             let tgt = NSArray::from_retained_slice(targets);
             let desc = MPSGraphCompilationDescriptor::new();
             let exe = self.g.compileWithDevice_feeds_targetTensors_targetOperations_compilationDescriptor(Some(&self.dev), &feeds, &tgt, None, Some(&desc));
-            Executable { exe, shape: shape.to_vec(), ty: self.prec.mps(), outputs: targets.len(), input: Default::default() }
+            Executable { exe, shape: shape.to_vec(), ty: self.prec.mps(), outputs: targets.len(), inputs: Default::default() }
         })
     }
 
@@ -288,25 +299,67 @@ impl Graph {
         &self.gpu
     }
 
-    /// Run a compiled executable on bytes already in its feed's precision.
-    /// The bytes are copied once, into a buffer the GPU reads directly that
-    /// the executable keeps from run to run (a run here waits for the GPU,
-    /// so the next run's bytes never overwrite what a run is still reading).
+    /// An input buffer of `exe` holding `data` (bytes in its feed's
+    /// precision): one the executable has spare, or a new one. The GPU reads
+    /// it directly; it goes back to the executable once its run is over.
+    fn input_with(&self, exe: &Executable, data: &[u8]) -> Input {
+        let spare = exe.inputs.lock().unwrap_or_else(|e| e.into_inner()).pop();
+        let Lent((buf, td)) = spare.unwrap_or_else(|| unsafe {
+            let buf = self.mtl.newBufferWithLength_options(data.len(), MTLResourceOptions::StorageModeShared).expect("a GPU input buffer");
+            let td = MPSGraphTensorData::initWithMTLBuffer_shape_dataType(MPSGraphTensorData::alloc(), &buf, &ints(&exe.shape), exe.ty);
+            Lent((buf, td))
+        });
+        assert_eq!(buf.length(), data.len(), "feed size for {:?}", exe.shape);
+        unsafe { std::ptr::copy_nonoverlapping(data.as_ptr(), buf.contents().as_ptr() as *mut u8, data.len()) };
+        Lent((buf, td))
+    }
+
+    /// Run a compiled executable on bytes already in its feed's precision,
+    /// and wait for its outputs. The bytes are copied once, into a buffer
+    /// the GPU reads directly.
     pub fn run_executable(&self, exe: &Executable, data: &[u8]) -> Vec<Vec<f32>> {
         autoreleasepool(|_| unsafe {
-            let (buf, input) = exe.input.get_or_init(|| {
-                let buf = self.mtl.newBufferWithLength_options(data.len(), MTLResourceOptions::StorageModeShared).expect("a GPU input buffer");
-                let td = MPSGraphTensorData::initWithMTLBuffer_shape_dataType(MPSGraphTensorData::alloc(), &buf, &ints(&exe.shape), exe.ty);
-                (buf, td)
-            });
-            assert_eq!(buf.length(), data.len(), "feed size for {:?}", exe.shape);
-            std::ptr::copy_nonoverlapping(data.as_ptr(), buf.contents().as_ptr() as *mut u8, data.len());
-            let inputs = NSArray::from_slice(&[&**input]);
+            let input = self.input_with(exe, data);
+            let inputs = NSArray::from_slice(&[&*(input.0).1]);
             let out = exe.exe.runWithMTLCommandQueue_inputsArray_resultsArray_executionDescriptor(&self.queue, &inputs, None, None);
-            (0..exe.outputs).map(|i| read_f32(&out.objectAtIndex(i))).collect()
+            let out = (0..exe.outputs).map(|i| read_f32(&out.objectAtIndex(i))).collect();
+            exe.inputs.lock().unwrap_or_else(|e| e.into_inner()).push(input);
+            out
+        })
+    }
+
+    /// Hand a run of a compiled executable to the GPU without waiting for
+    /// it: the bytes (in its feed's precision) are copied into a buffer of
+    /// the run's own, so the caller may reuse them at once, and `done` is
+    /// called with the outputs, on a thread of Metal's, when the run is
+    /// over. Runs follow each other on the GPU in the order they are handed
+    /// over (see [`QUEUE`]); what a run computes does not depend on when it
+    /// runs or on what runs around it.
+    pub fn submit_then(&self, exe: &Executable, data: &[u8], done: impl FnOnce(Vec<Vec<f32>>) + Send + 'static) {
+        autoreleasepool(|_| unsafe {
+            let input = self.input_with(exe, data);
+            let inputs = NSArray::from_slice(&[&*(input.0).1]);
+            let (outputs, spare) = (exe.outputs, exe.inputs.clone());
+            // The handler is called once; what it hands back is taken out on that call.
+            let after = std::sync::Mutex::new(Some((input, done)));
+            let handler: Handler = block2::RcBlock::new(move |results: NonNull<NSArray<MPSGraphTensorData>>, _: *mut objc2_foundation::NSError| {
+                let Some((input, done)) = after.lock().unwrap_or_else(|e| e.into_inner()).take() else { return };
+                let out = autoreleasepool(|_| (0..outputs).map(|i| read_f32(&results.as_ref().objectAtIndex(i))).collect());
+                spare.lock().unwrap_or_else(|e| e.into_inner()).push(input);
+                done(out);
+            });
+            let desc = MPSGraphExecutableExecutionDescriptor::new();
+            desc.setCompletionHandler(block2::RcBlock::as_ptr(&handler));
+            exe.exe.runAsyncWithMTLCommandQueue_inputsArray_resultsArray_executionDescriptor(&self.queue, &inputs, None, Some(&desc));
         })
     }
 }
+
+/// What [`Graph::submit_then`] gives Metal to call when a run is over.
+type Handler = block2::RcBlock<dyn Fn(NonNull<NSArray<MPSGraphTensorData>>, *mut objc2_foundation::NSError)>;
+
+/// An input buffer and the tensor data that wraps it.
+type Input = Lent<(Buffer, Retained<MPSGraphTensorData>)>;
 
 fn read_f32(td: &MPSGraphTensorData) -> Vec<f32> {
     unsafe {
@@ -323,14 +376,15 @@ pub struct Executable {
     shape: Vec<isize>,
     ty: MPSDataType,
     outputs: usize,
-    /// The input buffer, made on the first run.
-    input: std::cell::OnceCell<(Buffer, Retained<MPSGraphTensorData>)>,
+    /// Input buffers not in use by a run, made as runs need them: one when
+    /// runs wait for each other, one per run in flight otherwise.
+    inputs: std::sync::Arc<std::sync::Mutex<Vec<Input>>>,
 }
 
 type Buffer = Retained<ProtocolObject<dyn MTLBuffer>>;
 
 /// Objective-C objects handed to one other thread that alone uses them.
-struct Lent<T>(T);
+pub struct Lent<T>(T);
 unsafe impl<T> Send for Lent<T> {}
 
 impl Executable {
@@ -371,7 +425,7 @@ impl Executable {
             let url = objc2_foundation::NSURL::fileURLWithPath(&objc2_foundation::NSString::from_str(&path.to_string_lossy()));
             let desc = MPSGraphCompilationDescriptor::new();
             let exe = MPSGraphExecutable::initWithMPSGraphPackageAtURL_compilationDescriptor(MPSGraphExecutable::alloc(), &url, Some(&desc));
-            Executable { exe, shape: shape.to_vec(), ty: prec.mps(), outputs, input: Default::default() }
+            Executable { exe, shape: shape.to_vec(), ty: prec.mps(), outputs, inputs: Default::default() }
         })
     }
 

@@ -307,19 +307,38 @@ pub fn bundled_photo_second(weights: &Path, spec: &ModelSpec) -> Option<PathBuf>
 /// The network of the photo second stage (Community Forensics, 384 px),
 /// loaded for batches of up to `batch` photos. A process that scores more
 /// than one chunk or request loads it once and passes it to
-/// [`photo_second_opinion_with`].
+/// [`photo_second_opinion_with`]. Batches of many photos, as `batch` has,
+/// are a whole number of runs of [`SECOND_RUN_VIEWS`] (64 photos become 63);
+/// smaller ones, as `serve` and `detect` have, run 16 views at a time.
 pub fn load_photo_second(weights2: &Path, batch: usize, device: Device) -> Result<Detector> {
-    let mut det = Detector::load(weights2, Some(ModelSpec::commfor(384)), batch.max(1), device)?;
-    det.prefer_runs_of(SECOND_RUN_VIEWS);
+    let (batch, runs) = if batch >= SECOND_MANY_PHOTOS { (batch / SECOND_RUN_VIEWS * SECOND_RUN_VIEWS, SECOND_RUN_VIEWS) } else { (batch.max(1), 16) };
+    let mut det = Detector::load(weights2, Some(ModelSpec::commfor(384)), batch, device)?;
+    det.prefer_runs_of(runs);
     Ok(det)
 }
 
+/// From this many photos to a batch, the second network runs
+/// [`SECOND_RUN_VIEWS`] at a time.
+const SECOND_MANY_PHOTOS: usize = 4 * SECOND_RUN_VIEWS;
+
 /// Views per GPU run of the second network. A batch is split into runs of
-/// this size (see [`Detector::prefer_runs_of`]): at 384 pixels a 64-view run
-/// holds large attention maps, and on the M6 the GPU gets through 16-view
-/// runs about 8% faster per view (`tintype profile --model-only`: 441 views
-/// per second at 16, 401 at 64).
-const SECOND_RUN_VIEWS: usize = 16;
+/// this size (see [`Detector::prefer_runs_of`]). At 384 pixels the network
+/// is held up by memory traffic: a run's attention maps and activations
+/// outgrow the GPU's caches as the run grows, and in a pipeline the CPU
+/// competes for the same memory. On the M6, `tintype profile` gets 472 views
+/// per second through runs of 9, 449 through 16 and 442 through 32; in
+/// `batch` on TPB v1's speed sample, runs of 9 took about 4% off the whole
+/// run against runs of 16 (`docs/benchmark/v1/speed/gpu-fed/`). Below nine
+/// views the GPU picks other kernels and the logits change, so runs of 9
+/// are the smallest kept (see [`gpu_runs`]).
+pub const SECOND_RUN_VIEWS: usize = 9;
+
+/// Views per GPU run of the photo network in `batch`, where its batches are
+/// 64 views: for the same reason, runs of 16 views go through the GPU
+/// faster than runs of 64 (1,497 views per second against 1,464 on their
+/// own, and about 6% off the whole run on the speed sample), with the same
+/// logits bit for bit.
+pub const PHOTO_RUN_VIEWS: usize = 16;
 
 /// Cutoff of the local-edit check, on the edit model's logit. Frozen on
 /// development data before the blind reads (research `EDIT-HEAD.md`): a
@@ -366,7 +385,7 @@ pub const SECOND_KEPT_BYTES: usize = 512 << 20;
 /// decoded again when it is asked for, as before. Its pixels are the same
 /// either way, so no score depends on what was kept.
 pub struct KeptPhotos {
-    slots: Vec<std::sync::Mutex<Option<Rgb>>>,
+    slots: Vec<std::sync::Mutex<Option<std::sync::Arc<Rgb>>>>,
     room: AtomicUsize,
 }
 
@@ -386,10 +405,27 @@ impl KeptPhotos {
         let bytes = image.data.len();
         let Some(slot) = self.slots.get(i) else { return };
         if bytes > 0 && self.reserve(bytes) {
-            if let Some(old) = slot.lock().expect("kept photo").replace(image.clone()) {
+            if let Some(old) = slot.lock().expect("kept photo").replace(std::sync::Arc::new(image.clone())) {
                 self.room.fetch_add(old.data.len(), Ordering::AcqRel);
             }
         }
+    }
+
+    /// Keep item `i`'s photo itself, without copying it, if it fits in what
+    /// is left, and hand it back as a frame for the first stage: shared with
+    /// this keeper when it is kept, the photo alone otherwise. The pixels
+    /// are the same either way.
+    pub fn keep_shared(&self, i: usize, image: Rgb) -> crate::video::Frame {
+        let bytes = image.data.len();
+        let Some(slot) = self.slots.get(i) else { return crate::video::Frame::Rgb(image) };
+        if bytes == 0 || !self.reserve(bytes) {
+            return crate::video::Frame::Rgb(image);
+        }
+        let image = std::sync::Arc::new(image);
+        if let Some(old) = slot.lock().expect("kept photo").replace(image.clone()) {
+            self.room.fetch_add(old.data.len(), Ordering::AcqRel);
+        }
+        crate::video::Frame::Shared(image)
     }
 
     /// Take `bytes` from the room left, if there is that much.
@@ -404,11 +440,12 @@ impl KeptPhotos {
         false
     }
 
-    /// Item `i`'s kept photo, if there is one; its room is given back.
+    /// Item `i`'s kept photo, if there is one; its room is given back. A
+    /// photo shared with a first stage that still holds it is copied.
     pub fn take(&self, i: usize) -> Option<Rgb> {
         let image = self.slots.get(i)?.lock().expect("kept photo").take()?;
         self.room.fetch_add(image.data.len(), Ordering::AcqRel);
-        Some(image)
+        Some(std::sync::Arc::try_unwrap(image).unwrap_or_else(|shared| (*shared).clone()))
     }
 
     /// Forget item `i`'s photo (it is not asked about).
@@ -914,7 +951,8 @@ struct Staged {
     ahead: Vec<usize>,
     /// Units that went through the network before their stage was reached.
     early: Vec<bool>,
-    /// Bytes of its images counted against [`KEPT_IMAGE_BYTES`].
+    /// Bytes of its images counted against [`KEPT_IMAGE_BYTES`] (a shared
+    /// photo counts nothing; see [`crate::video::Frame::own_bytes`]).
     kept: usize,
 }
 
@@ -938,7 +976,7 @@ impl Staged {
     }
 
     fn kept_bytes(&self) -> usize {
-        self.images.iter().flatten().map(|f| f.rgb_bytes()).sum()
+        self.images.iter().flatten().map(|f| f.own_bytes()).sum()
     }
 }
 
@@ -1032,7 +1070,9 @@ impl Stages<'_> {
     /// Up to `free` units of the stages after the one `it` is waiting for,
     /// nearest stage first, to go through the network in a run's padding
     /// slots: units that are their own `same`, are cut out already and have
-    /// no logit yet. Each joins `it.ahead`.
+    /// no logit yet. Each joins `it.ahead`. A photo still kept whole offers
+    /// its views that are not cut out yet too; [`Stages::cut_ahead`] cuts
+    /// them out before the run is put together.
     fn ahead(&self, it: &mut Staged, depth: usize, free: &mut usize) -> bool {
         let k = it.stage + depth;
         if k >= self.checkpoints.len() {
@@ -1043,12 +1083,25 @@ impl Stages<'_> {
                 break;
             }
             // A unit the stage scores already, as the first with its pixels, is left out.
-            if it.same[u] == u && it.logit[u].is_none() && it.fed[u].is_some() && !it.todo.contains(&u) && !it.ahead.contains(&u) {
+            let ready = it.fed[u].is_some() || (self.units == self.nv && !it.cut[u] && it.images[u / self.nv].is_some());
+            if it.same[u] == u && it.logit[u].is_none() && ready && !it.todo.contains(&u) && !it.ahead.contains(&u) {
                 it.ahead.push(u);
                 *free -= 1;
             }
         }
         true
+    }
+
+    /// Cut out the units [`Stages::ahead`] took that are not cut out yet,
+    /// and drop the photo once nothing is left to cut out of it.
+    fn cut_ahead(&self, it: &mut Staged) {
+        let todo: Vec<usize> = it.ahead.iter().copied().filter(|&u| !it.cut[u]).collect();
+        for &u in &todo {
+            self.cut(it, u);
+        }
+        for &u in &todo {
+            self.release(it, u / self.nv);
+        }
     }
 
     /// Cut out every view of every image now and drop the images: what the
@@ -1088,6 +1141,18 @@ impl Stages<'_> {
     }
 }
 
+/// A batch of the early-exit pipeline that the GPU has finished: its logits,
+/// and the seconds it held the GPU, from when it was handed over or the
+/// batch before it was over, whichever was later (counted in
+/// `stats::MODEL_TIME` too, as runs that are waited for are).
+fn ran_on_gpu((logits, at): (Vec<f32>, std::time::Instant), handed: &mut std::collections::VecDeque<std::time::Instant>, last_done: &mut std::time::Instant) -> (Vec<f32>, f64) {
+    let from = handed.pop_front().expect("a batch was handed over").max(*last_done);
+    *last_done = at;
+    let secs = at.saturating_duration_since(from);
+    crate::stats::MODEL_TIME.add_nanos(secs.as_nanos() as u64);
+    (logits, secs.as_secs_f64())
+}
+
 /// A warm-up run of the GPU engine, joined before the engine's first run.
 #[cfg(target_os = "macos")]
 type Warm = std::cell::RefCell<Option<std::thread::JoinHandle<()>>>;
@@ -1108,8 +1173,21 @@ fn warm(g: &Graph, runs: &[Executable]) -> Warm {
 #[cfg(target_os = "macos")]
 const SHORT_RUNS: [usize; 2] = [16, 32];
 
+/// The short batch sizes compiled for a network of `batch` views:
+/// [`SHORT_RUNS`], or for the second opinion's 384-pixel network loaded for
+/// many photos, which runs [`SECOND_RUN_VIEWS`] views at a time (see
+/// [`load_photo_second`]), that size alone.
+#[cfg(target_os = "macos")]
+fn short_runs(cfg: &VitConfig, batch: usize) -> &'static [usize] {
+    if cfg.img == 384 && batch >= SECOND_MANY_PHOTOS && batch % SECOND_RUN_VIEWS == 0 {
+        &[SECOND_RUN_VIEWS]
+    } else {
+        &SHORT_RUNS
+    }
+}
+
 /// The ViT detector network compiled for `batch` views, and for the sizes
-/// in [`SHORT_RUNS`] below it that give the same logits bit for bit, all
+/// of [`short_runs`] below it that give the same logits bit for bit, all
 /// sharing one copy of the weights; smallest first. Which sizes those are
 /// depends on the kernels the GPU picks for each shape, so each is checked
 /// here, on this machine, against the full batch on probe views (on an M6,
@@ -1117,7 +1195,7 @@ const SHORT_RUNS: [usize; 2] = [16, 32];
 /// do not).
 #[cfg(target_os = "macos")]
 fn gpu_runs(g: &Graph, w: &Weights, cfg: &VitConfig, batch: usize) -> Result<Vec<Executable>> {
-    let mut sizes: Vec<usize> = SHORT_RUNS.iter().copied().filter(|&b| b < batch).collect();
+    let mut sizes: Vec<usize> = short_runs(cfg, batch).iter().copied().filter(|&b| b < batch).collect();
     sizes.push(batch);
     let s = cfg.img as isize;
     let mut p = Shared::default();
@@ -1166,14 +1244,35 @@ fn gpu_runs(g: &Graph, w: &Weights, cfg: &VitConfig, batch: usize) -> Result<Vec
 /// Logits for the views in `x` (`fl` bytes each, any number of them):
 /// runs of `unit` views (the largest batch when `None`), then one run of the
 /// smallest batch size that holds what is left, padded. `unit` is one of the
-/// batch sizes in `runs`.
+/// batch sizes in `runs`. All the runs are handed to the GPU at once (see
+/// [`gpu_submit_then`]), and this waits for the last.
 #[cfg(target_os = "macos")]
 fn gpu_run(g: &Graph, runs: &[Executable], x: &[u8], fl: usize, unit: Option<usize>) -> Vec<f32> {
+    let (tx, rx) = std::sync::mpsc::sync_channel(1);
+    gpu_submit_then(g, runs, x, fl, unit, move |logits| {
+        let _ = tx.send(logits);
+    });
+    rx.recv().expect("the GPU finishes every run it is handed")
+}
+
+/// [`gpu_run`] without waiting: the runs are handed to the GPU one after
+/// another, each as soon as its bytes are copied, and `done` is called with
+/// all their logits, in order, once the last is over (on a thread of
+/// Metal's). The GPU goes from one run to the next with nothing in between,
+/// and what each run computes is what it computes on its own.
+#[cfg(target_os = "macos")]
+fn gpu_submit_then(g: &Graph, runs: &[Executable], x: &[u8], fl: usize, unit: Option<usize>, done: impl FnOnce(Vec<f32>) + Send + 'static) {
     let n = x.len() / fl;
+    if n == 0 {
+        return done(Vec::new());
+    }
     let unit = unit.unwrap_or_else(|| runs.last().expect("at least one batch size").batch());
-    let mut out = Vec::with_capacity(n);
+    let chunks = n.div_ceil(unit);
+    // Each run's logits as they come in, the runs still out, and `done`.
+    type Parts<D> = (Vec<Vec<f32>>, usize, Option<D>);
+    let parts: std::sync::Arc<std::sync::Mutex<Parts<_>>> = std::sync::Arc::new(std::sync::Mutex::new((vec![Vec::new(); chunks], chunks, Some(done))));
     let mut padded = Vec::new();
-    for chunk in x[..n * fl].chunks(unit * fl) {
+    for (c, chunk) in x[..n * fl].chunks(unit * fl).enumerate() {
         let k = chunk.len() / fl;
         let exe = runs.iter().find(|e| e.batch() >= k).expect("the largest batch holds every chunk");
         let feed = if k == exe.batch() {
@@ -1185,17 +1284,29 @@ fn gpu_run(g: &Graph, runs: &[Executable], x: &[u8], fl: usize, unit: Option<usi
             &padded[..]
         };
         crate::stats::NETWORK_RUNS.add(1);
-        out.extend_from_slice(&g.run_executable(exe, feed).remove(0)[..k]);
+        let parts = parts.clone();
+        g.submit_then(exe, feed, move |mut out| {
+            let mut p = parts.lock().unwrap_or_else(|e| e.into_inner());
+            out[0].truncate(k);
+            p.0[c] = out.swap_remove(0);
+            p.1 -= 1;
+            if p.1 == 0 {
+                let logits = std::mem::take(&mut p.0).concat();
+                let done = p.2.take().expect("the last run hands the logits on once");
+                drop(p);
+                done(logits);
+            }
+        });
     }
-    out
 }
 
 /// A detector lent to one other thread, which alone uses its engine until
 /// it gives it back. The GPU engine's Objective-C objects are not marked
 /// `Send` or `Sync`, but Metal and MPSGraph allow an object to be used from
-/// any thread so long as no two threads use it at once; the network thread
-/// of [`Detector::score_staged_frames`] is the only user of the engine
-/// while it runs, and the rest of the detector it reads is plain data.
+/// any thread so long as no two threads use it at once; the second-opinion
+/// thread of [`Detector::score_files_adaptive_with_second`] is the only user
+/// of the second network while it runs, and the rest of the detector it
+/// reads is plain data.
 struct OneThreadAtATime<'a>(&'a Detector);
 unsafe impl Send for OneThreadAtATime<'_> {}
 
@@ -1479,6 +1590,20 @@ impl Detector {
         out
     }
 
+    /// [`Detector::logits_n`] on the GPU engine without waiting: the runs
+    /// are handed to the GPU and `done` gets the logits when they are over
+    /// (see [`gpu_submit_then`]). The bytes may be reused as soon as this
+    /// returns.
+    #[cfg(target_os = "macos")]
+    fn submit_n_then(&self, x: &[u8], n: usize, fl: usize, done: impl FnOnce(Vec<f32>) + Send + 'static) {
+        let Engine::Mps { g, runs, warm, .. } = &self.engine else { unreachable!("the GPU engine only") };
+        crate::stats::SCORED_VIEWS.add(n);
+        if let Some(warming) = warm.borrow_mut().take() {
+            let _ = warming.join();
+        }
+        gpu_submit_then(g, runs, &x[..n * fl], fl, self.run_views, done);
+    }
+
     /// Early exit for one image whose views are already prepared (all of
     /// them, in the profile's order): the logits of the views looked at.
     /// Every view looked at goes through the network.
@@ -1570,30 +1695,26 @@ impl Detector {
         let kept = KeptPhotos::new(paths.len(), SECOND_KEPT_BYTES);
         let kept = &kept;
         let (ask, asked) = crossbeam_channel::unbounded::<usize>();
-        // One network run at a time: the two networks running at once take
-        // longer on the GPU than the same runs one after the other.
-        let turn = std::sync::Mutex::new(());
-        let turn = &turn;
+        // The two networks' runs go to the one command queue of the process,
+        // so the GPU takes them one after another, never both at once (that
+        // takes longer than one after the other), in the order they are
+        // handed over.
         let (first, scored) = std::thread::scope(|s| {
             let lent = OneThreadAtATime(second);
             let scoring = s.spawn(move || {
                 let second = lent;
                 // Up to two batches of photos wait, prepared, for the network.
                 let queue = 2 * second.0.batch.max(1);
-                second.0.score_stream_from(paths.len(), second_threads, || asked.recv().ok(), queue, |i| kept.take_or_load(i, &paths[i]).map(|img| vec![img]), Some(turn)).0
+                second.0.score_stream_from(paths.len(), second_threads, || asked.recv().ok(), queue, |i| kept.take_or_load(i, &paths[i]).map(|img| vec![img])).0
             });
-            let frames = |i: usize| {
-                let image = image_io::load(&paths[i]).ok()?;
-                kept.keep(i, &image);
-                Some(vec![crate::video::Frame::Rgb(image)])
-            };
+            let frames = |i: usize| Some(vec![kept.keep_shared(i, image_io::load(&paths[i]).ok()?)]);
             let (first, _) = self.score_staged_frames_then(paths.len(), threads, exit, 1, frames, &mut |i, seen| {
                 if band.wanted(self.calibrated_logit(seen)) {
                     ask.send(i).expect("the second-opinion thread takes photos until the first stage is done");
                 } else {
                     kept.discard(i);
                 }
-            }, Some(turn));
+            });
             // Nothing more to ask: the second stage finishes what it has.
             drop(ask);
             (first, scoring.join().expect("the second-opinion thread finishes"))
@@ -1730,14 +1851,12 @@ impl Detector {
     where
         F: Fn(usize) -> Option<Vec<crate::video::Frame>> + Sync,
     {
-        self.score_staged_frames_then(n_items, threads, exit, images, load, &mut |_, _| {}, None)
+        self.score_staged_frames_then(n_items, threads, exit, images, load, &mut |_, _| {})
     }
 
     /// [`Detector::score_staged_frames`], handing each item's logits to
-    /// `done` as soon as the item is finished, on the calling thread. With
-    /// `turn`, each network run holds it, so that the runs of this detector
-    /// and of another one that holds it too never overlap.
-    fn score_staged_frames_then<F>(&self, n_items: usize, threads: usize, exit: &EarlyExit, images: usize, load: F, done: &mut dyn FnMut(usize, &[f32]), turn: Option<&std::sync::Mutex<()>>) -> (Vec<Option<Vec<f32>>>, Timing)
+    /// `done` as soon as the item is finished, on the calling thread.
+    fn score_staged_frames_then<F>(&self, n_items: usize, threads: usize, exit: &EarlyExit, images: usize, load: F, done: &mut dyn FnMut(usize, &[f32])) -> (Vec<Option<Vec<f32>>>, Timing)
     where
         F: Fn(usize) -> Option<Vec<crate::video::Frame>> + Sync,
     {
@@ -1782,10 +1901,13 @@ impl Detector {
                     // what the photo costs to keep, so there is room for one
                     // photo at a time and no more: many photos in flight
                     // would hold more memory than their views for no gain.
+                    // A photo something else keeps anyway (for its second
+                    // opinion) costs nothing more to keep here, so its later
+                    // views are cut out only if a stage asks for them.
                     let room = if images > 1 { KEPT_IMAGE_BYTES } else { 0 };
                     let bytes = it.kept_bytes();
                     let before = kept.fetch_add(bytes, Ordering::Relaxed);
-                    if !keep || (before != 0 && before + bytes > room) {
+                    if !keep || (bytes > 0 && before != 0 && before + bytes > room) {
                         stages.prepare_everything(&mut it);
                     }
                     stages.prepare(&mut it, 0);
@@ -1803,46 +1925,35 @@ impl Detector {
             // Views the waiting items have to put through the network.
             let mut pending = 0;
             let mut open = true;
-            // On the GPU engine a thread of its own runs the network, so that
-            // while it runs one batch this thread hands out the logits of the
-            // one before and gathers the next. What a batch holds then
-            // differs from running them one at a time, which changes no
-            // logit there (see `run_size_changes_logits`). On the CPU engine
-            // every batch is run and handed out before the next is gathered.
+            // On the GPU engine this thread hands each batch to the GPU without
+            // waiting for it (see `gpu_submit_then`), and the logits come back
+            // on `done_rx`, so that while the GPU runs one batch this thread
+            // hands out the logits of the one before and gathers the next.
+            // What a batch holds then differs from running them one at a
+            // time, which changes no logit there (see
+            // `run_size_changes_logits`). On the CPU engine every batch is run
+            // and handed out before the next is gathered.
             #[cfg(target_os = "macos")]
             let pipelined = matches!(self.engine, Engine::Mps { .. }) && !self.run_size_changes_logits();
             #[cfg(not(target_os = "macos"))]
             let pipelined = false;
-            let (job_tx, job_rx) = crossbeam_channel::bounded::<(Vec<u8>, usize)>(1);
-            let (done_tx, done_rx) = crossbeam_channel::bounded::<(Vec<f32>, Vec<u8>, f64)>(1);
-            if pipelined {
-                let engine = OneThreadAtATime(self);
-                s.spawn(move || {
-                    let det = engine;
-                    for (buf, n) in job_rx {
-                        let t = std::time::Instant::now();
-                        let logits = {
-                            let _turn = turn.map(|m| m.lock().unwrap_or_else(|e| e.into_inner()));
-                            det.0.logits_n(&buf, n, vl)
-                        };
-                        if done_tx.send((logits, buf, t.elapsed().as_secs_f64())).is_err() {
-                            break;
-                        }
-                    }
-                });
-            } else {
-                drop((job_rx, done_tx));
-            }
+            // A batch's logits and when its last run was over.
+            let (done_tx, done_rx) = crossbeam_channel::unbounded::<(Vec<f32>, std::time::Instant)>();
             // Batches given to the network and not yet handed out, oldest
-            // first: their items, in slot order. On the GPU engine a second
-            // batch waits behind the one running, so that the network goes
-            // from one to the next without waiting for this thread, which
-            // meanwhile takes in what the workers finish and hands out the
-            // logits of the batch before.
+            // first: their items, in slot order, and when each was handed
+            // over. On the GPU engine a second batch waits on the GPU behind
+            // the one running, so that it goes from one to the next without
+            // waiting for this thread, which meanwhile takes in what the
+            // workers finish and hands out the logits of the batch before.
             let depth = if pipelined { 2 } else { 1 };
             let mut sent: VecDeque<Vec<usize>> = VecDeque::new();
+            let mut handed: VecDeque<std::time::Instant> = VecDeque::new();
+            // When the GPU last finished a batch of this pipeline: a batch
+            // counts as running from then or from when it was handed over,
+            // whichever is later.
+            let mut last_done = start;
             // The logits of a batch run on this thread (CPU engine).
-            let mut ran: Option<(Vec<f32>, Vec<u8>, f64)> = None;
+            let mut ran: Option<(Vec<f32>, f64)> = None;
             let mut spare: Vec<Vec<u8>> = vec![Vec::new(), Vec::new(), Vec::new()];
             loop {
                 // The next batches: a full one whenever there is room for it,
@@ -1884,6 +1995,14 @@ impl Detector {
                         }
                         depth += 1;
                     }
+                    // Views of kept photos that the padding takes and that are
+                    // not cut out yet, cut out side by side.
+                    let mut uncut: Vec<&mut Staged> = items.iter_mut().filter(|(i, it)| plan.contains(i) && it.ahead.iter().any(|&u| !it.cut[u])).map(|(_, it)| it).collect();
+                    if uncut.len() > 1 {
+                        uncut.par_iter_mut().for_each(|it| stages.cut_ahead(it));
+                    } else {
+                        uncut.iter_mut().for_each(|it| stages.cut_ahead(it));
+                    }
                     let mut buf = spare.pop().unwrap_or_default();
                     let mut slot = 0;
                     for i in &plan {
@@ -1897,15 +2016,20 @@ impl Detector {
                     let n = slot;
                     buf.truncate(n * vl);
                     if pipelined {
-                        job_tx.send((buf, n)).expect("the network thread is running");
+                        handed.push_back(std::time::Instant::now());
+                        #[cfg(target_os = "macos")]
+                        {
+                            let done_tx = done_tx.clone();
+                            self.submit_n_then(&buf, n, vl, move |logits| {
+                                let _ = done_tx.send((logits, std::time::Instant::now()));
+                            });
+                        }
                     } else {
                         let t = std::time::Instant::now();
-                        let logits = {
-                            let _turn = turn.map(|m| m.lock().unwrap_or_else(|e| e.into_inner()));
-                            self.logits_n(&buf, n, vl)
-                        };
-                        ran = Some((logits, buf, t.elapsed().as_secs_f64()));
+                        let logits = self.logits_n(&buf, n, vl);
+                        ran = Some((logits, t.elapsed().as_secs_f64()));
                     }
+                    spare.push(buf);
                     sent.push_back(plan);
                 }
                 if sent.is_empty() {
@@ -1925,7 +2049,7 @@ impl Detector {
                 }
                 // The oldest batch's logits; while they are on their way,
                 // take in items for the batch after the ones already sent.
-                let (logits, buf, secs) = match ran.take() {
+                let (logits, secs) = match ran.take() {
                     Some(r) => r,
                     None if open && pending < self.batch && items.len() < in_flight_cap => crossbeam_channel::select! {
                         recv(rx) -> got => {
@@ -1939,12 +2063,11 @@ impl Detector {
                             }
                             continue;
                         }
-                        recv(done_rx) -> r => r.expect("the network thread runs every batch it is given"),
+                        recv(done_rx) -> r => ran_on_gpu(r.expect("the GPU runs every batch it is handed"), &mut handed, &mut last_done),
                     },
-                    None => done_rx.recv().expect("the network thread runs every batch it is given"),
+                    None => ran_on_gpu(done_rx.recv().expect("the GPU runs every batch it is handed"), &mut handed, &mut last_done),
                 };
                 model_s += secs;
-                spare.push(buf);
                 let plan = sent.pop_front().expect("a batch was sent");
                 // Hand each item its logits, then move the items on. Getting
                 // an item's next stage ready can mean converting frames and
@@ -1978,6 +2101,10 @@ impl Detector {
                     kept.fetch_sub(it.kept - now, Ordering::Relaxed);
                     it.kept = now;
                     if finished {
+                        // Its images go before `done` hears of it, so that a
+                        // photo shared with the second opinion is the second
+                        // opinion's alone by then (see `KeptPhotos::take`).
+                        it.images = Vec::new();
                         done(i, &it.seen);
                         results[i] = Some(it.seen);
                     } else {
@@ -1987,7 +2114,6 @@ impl Detector {
                     }
                 }
             }
-            drop(job_tx);
         });
         (results, Timing { images: n_items, wall_s: start.elapsed().as_secs_f64(), model_s })
     }
@@ -2080,15 +2206,13 @@ impl Detector {
     {
         let next = AtomicUsize::new(0);
         let next = || Some(next.fetch_add(1, Ordering::Relaxed)).filter(|&i| i < n_items);
-        self.score_stream_from(n_items, threads, next, threads.max(1) * 2, load, None)
+        self.score_stream_from(n_items, threads, next, threads.max(1) * 2, load)
     }
 
     /// [`Detector::score_stream`] over the items that `next` hands out (each
     /// at most once, all below `n_items`) until it returns `None`; `queue`
-    /// items may wait, prepared, between the workers and the network. With
-    /// `turn`, each network run holds it (see
-    /// [`Detector::score_staged_frames_then`]).
-    fn score_stream_from<N, F>(&self, n_items: usize, threads: usize, next: N, queue: usize, load: F, turn: Option<&std::sync::Mutex<()>>) -> (Vec<Option<Vec<Vec<f32>>>>, Timing)
+    /// items may wait, prepared, between the workers and the network.
+    fn score_stream_from<N, F>(&self, n_items: usize, threads: usize, next: N, queue: usize, load: F) -> (Vec<Option<Vec<Vec<f32>>>>, Timing)
     where
         N: Fn() -> Option<usize> + Sync,
         F: Fn(usize) -> Option<Vec<Rgb>> + Sync,
@@ -2133,10 +2257,7 @@ impl Detector {
                     return;
                 }
                 let t = std::time::Instant::now();
-                let logits = {
-                    let _turn = turn.map(|m| m.lock().unwrap_or_else(|e| e.into_inner()));
-                    self.logits_n(buf, owners.len(), vl)
-                };
+                let logits = self.logits_n(buf, owners.len(), vl);
                 model_s += t.elapsed().as_secs_f64();
                 for (k, &i) in owners.iter().enumerate() {
                     acc.entry(i).or_default().push(logits[k]);
@@ -2203,6 +2324,36 @@ mod tests {
         let none = KeptPhotos::none();
         none.keep(0, &photo(1, 6));
         assert!(none.take(0).is_none());
+    }
+
+    #[test]
+    fn a_photo_kept_shared_is_the_first_stages_pixels_within_the_same_budget() {
+        use crate::video::Frame;
+        let photo = |w: u32, v: u8| Rgb { w, h: 1, data: vec![v; w as usize * 3] };
+        let kept = KeptPhotos::new(4, 10 * 3);
+        // Kept: the first stage gets the very pixels the keeper holds, and
+        // they cost the first stage nothing more.
+        let Frame::Shared(first) = kept.keep_shared(0, photo(4, 1)) else { panic!("a photo that fits is shared") };
+        let shared = Frame::Shared(first.clone());
+        assert_eq!((shared.own_bytes(), shared.rgb_bytes()), (0, 12));
+        // Taken while the first stage still holds it: a copy, the same pixels.
+        let taken = kept.take(0).unwrap();
+        assert_eq!(taken.data, first.data);
+        assert_ne!(taken.data.as_ptr(), first.data.as_ptr());
+        // Taken after the first stage let go of it: the photo itself, no copy.
+        let Frame::Shared(first) = kept.keep_shared(1, photo(4, 2)) else { panic!("its room was given back") };
+        let at = first.data.as_ptr();
+        drop(first);
+        assert_eq!(kept.take(1).unwrap().data.as_ptr(), at);
+        // A photo that does not fit is the first stage's alone, and counts.
+        let Frame::Shared(_held) = kept.keep_shared(2, photo(8, 3)) else { panic!("8 of 10 fit") };
+        let alone = kept.keep_shared(3, photo(4, 4));
+        assert!(matches!(alone, Frame::Rgb(_)));
+        assert_eq!(alone.own_bytes(), 12);
+        assert!(kept.take(3).is_none());
+        // Out of range or keeping nothing: the photo goes on alone.
+        assert!(matches!(kept.keep_shared(9, photo(1, 5)), Frame::Rgb(_)));
+        assert!(matches!(KeptPhotos::none().keep_shared(0, photo(1, 6)), Frame::Rgb(_)));
     }
 
     #[test]

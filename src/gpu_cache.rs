@@ -34,8 +34,9 @@ use crate::mps::{Executable, Precision};
 /// Packages kept, over all entries; the most recently used entry is always
 /// kept whole, and so is any entry a running process holds. A many-photo
 /// run is an entry of three packages (batches of 16, 32 and 64) for the
-/// photo network and another for the bundled second network, and a single
-/// photo is one package of each, so both kinds of run fit, in about 350 MB.
+/// photo network and one of two (9 and 63) for the bundled second network,
+/// and a single photo is one package of each, so both kinds of run fit, in
+/// about 350 MB.
 pub const KEEP: usize = 8;
 
 /// The locks this process holds on the entries it has loaded or written,
