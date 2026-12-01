@@ -393,7 +393,7 @@ quarter go through a messenger-style round trip (long side capped at 960–1700 
 55–90). Video frames are drawn from clips re-encoded with random H.264 quality
 and resolution, so bitrate cannot stand in for the label.
 
-### 🎚️ Four operating points
+### 🎚️ Five operating points
 
 Each is calibrated on held-out real media so that a set share of real items,
 averaged over real sources, scores above 0.5. Precision and recall are from
@@ -405,6 +405,17 @@ the newest blind photo batch.
 | `--strict` | up to 6 | 0.5% | 0.995 / 0.824 | Review queues where false alarms are costly |
 | `--sensitive` | up to 6 | 5% | 0.963 / 0.960 | Triage, where a missed fake costs more than a false alarm |
 | `--fast` | 2 | 0.5% | 0.995 / 0.767 | Bulk scanning at the highest throughput |
+| `--precise` | the default's | none: the default's score, flagged above 0.9899 | 0.996 / 0.820 on TPB blind-3 | Where a false alarm costs most; photos only |
+
+`--precise` is not a separate calibration. It runs the default pipeline,
+second opinion and JPEG rule included, and flags a photo only when the
+default's score is above 0.9899 (t₂, fitted on the benchmark's open split
+to half GPTTrace's false flags). On the third blind draw of the
+[Tintype Photo Benchmark](docs/benchmark/README.md) it flagged 0.44% of
+real photos against the default's 1.31%, and found 82.0% of AI photos
+against 94.0%. Its precision and recall were both above GPTTrace's, with
+the caveats in [its result](docs/benchmark/v1/tpb-strict-claim/RESULT.md).
+Rows say `"profile": "precise"` and `"cutoff"`; the score is the default's.
 
 ### ⚡ Turbo mode
 
