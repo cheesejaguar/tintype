@@ -16,6 +16,12 @@ const CHUNK: usize = 4096;
 /// A clip takes far longer than a photo, so a chunk is also closed at this
 /// many clips, and a folder of videos shows its rows as soon as it did.
 const VIDEO_CHUNK: usize = 256;
+/// `--precise`: a photo is flagged when its final score is above this,
+/// instead of above 0.5. It is t₂ of TPB's strict-claim protocol, fitted on
+/// the benchmark's open split to half GPTTrace's false flags
+/// (`docs/benchmark/v1/tpb-strict-claim/t2.json`); the score itself is the
+/// default profile's.
+pub const PRECISE_CUTOFF: f32 = 0.989_903_9;
 
 #[derive(Args)]
 pub struct DemoOptions {
@@ -124,6 +130,12 @@ pub struct ScanOptions {
     /// Flag fewer real images, with lower recall.
     #[arg(long, conflicts_with_all = ["fast", "sensitive"])]
     strict: bool,
+    /// Flag a photo only when its default score is above 0.9899 (t₂), not
+    /// 0.5: the default pipeline at the cutoff of TPB blind-3's precision
+    /// result. About a third as many real photos flagged, about 12 points
+    /// less recall. Photos only.
+    #[arg(long, conflicts_with_all = ["fast", "sensitive", "strict"])]
+    precise: bool,
     /// Score every photo view and every sampled frame.
     #[arg(long)]
     all_views: bool,
@@ -367,7 +379,9 @@ impl Scan {
             let mut spec = ModelSpec::load_for(&weights)?;
             // A band stored with the model is in the default profile's calibrated
             // logits; the other profiles take one from the flags only.
-            let stored = spec.review.filter(|_| matches!(self.profile, Profile::Default));
+            // `--precise` keeps the default pipeline but not its band, which
+            // was fitted around 0.5.
+            let stored = spec.review.filter(|_| matches!(self.profile, Profile::Default) && !self.options.precise);
             self.photo_review = self.options.review.resolve(stored);
             if let Some(warning) = spec.uncalibrated_warning(&weights) {
                 eprintln!("{warning}");
@@ -508,6 +522,13 @@ impl Scan {
             if let Some(rule) = jpeg_rule.filter(|r| r.applies(quality)) {
                 row.calibrated = rule.adjust(row.calibrated, quality);
                 row.score = Some(tintype::metrics::sigmoid(row.calibrated));
+            }
+        }
+        // `--precise` changes the verdict's cutoff only, after the final
+        // score, so the edit and face checks below see its verdicts.
+        if self.options.precise {
+            for row in &mut rows {
+                row.precise();
             }
         }
         if let Some(weights) = self.options.edit_check.clone() {
@@ -816,9 +837,9 @@ impl Scan {
                 Input::Problem(..) => {}
             }
         }
-        if !warm && !matches!(self.profile, Profile::Default) && !videos.is_empty() {
+        if !warm && (!matches!(self.profile, Profile::Default) || self.options.precise) && !videos.is_empty() {
             anyhow::bail!(
-                "--fast, --sensitive and --strict apply to photos only; run videos separately"
+                "--fast, --sensitive, --strict and --precise apply to photos only; run videos separately"
             );
         }
         let mut photo_rows = self.photos(&photos, warm)?.into_iter();
@@ -1054,6 +1075,9 @@ struct Row {
     /// A photo's estimated JPEG quality (`Some(None)`: not a JPEG), for the
     /// JPEG-quality rule; `None` adds nothing to the output.
     jpeg_quality: Option<Option<u8>>,
+    /// Flagged above this score: 0.5, or [`PRECISE_CUTOFF`] under
+    /// `--precise` (then written as `"cutoff"`).
+    cutoff: f32,
 }
 
 impl Row {
@@ -1078,7 +1102,14 @@ impl Row {
             calibrated: f32::NAN,
             review: None,
             jpeg_quality: None,
+            cutoff: 0.5,
         }
+    }
+
+    /// Judge this photo at `--precise`'s cutoff; the score is unchanged.
+    fn precise(&mut self) {
+        self.profile = "precise";
+        self.cutoff = PRECISE_CUTOFF;
     }
 
     fn failed(path: PathBuf, kind: &'static str, error: String) -> Self {
@@ -1105,7 +1136,7 @@ impl Row {
     /// Flagged by the usual decision or the edit check: the face check does
     /// not look at such a photo.
     fn flagged(&self) -> bool {
-        self.score.is_some_and(|s| s > 0.5) || self.edit_flagged()
+        self.score.is_some_and(|s| s > self.cutoff) || self.edit_flagged()
     }
 
     fn write(&self, out: &mut impl Write, json: bool) -> Result<()> {
@@ -1128,7 +1159,7 @@ impl Row {
         let face_flagged = self.face.is_some_and(|f| f.flagged());
         let (verdict, label) = match self.coverage {
             Some(c) if !c.complete => ("inconclusive", "INCONCLUSIVE"),
-            _ if score > 0.5 || edit_flagged || face_flagged => ("ai-generated", "AI-GENERATED"),
+            _ if score > self.cutoff || edit_flagged || face_flagged => ("ai-generated", "AI-GENERATED"),
             _ => ("likely-real", "likely real"),
         };
         if json {
@@ -1142,6 +1173,9 @@ impl Row {
             }
             if self.turbo {
                 object["mode"] = "turbo".into();
+            }
+            if self.cutoff != 0.5 {
+                object["cutoff"] = self.cutoff.into();
             }
             if let Some(views) = self.views {
                 object["views"] = views.into();
@@ -1327,6 +1361,30 @@ mod tests {
         let v: serde_json::Value = serde_json::from_str(&written(&row, true)).unwrap();
         assert_eq!(v["verdict"], "ai-generated");
         assert_eq!(v["face_check"], serde_json::json!({"status": "skipped", "flagged": false}));
+    }
+
+    /// `--precise` flags above t₂ (as f32), not at it, and leaves the score;
+    /// the constant is t2.json's value.
+    #[test]
+    fn a_precise_row_is_flagged_above_t2_only() {
+        assert_eq!(PRECISE_CUTOFF as f64, 0.9899039268493652);
+        let mut row = photo(PRECISE_CUTOFF);
+        row.precise();
+        assert!(!row.flagged());
+        let v: serde_json::Value = serde_json::from_str(&written(&row, true)).unwrap();
+        assert_eq!(v["verdict"], "likely-real");
+        assert_eq!(v["profile"], "precise");
+        assert_eq!(v["cutoff"].as_f64(), Some(PRECISE_CUTOFF as f64));
+        assert_eq!(v["score"].as_f64(), Some(PRECISE_CUTOFF as f64));
+        let mut above = photo(f32::from_bits(PRECISE_CUTOFF.to_bits() + 1));
+        above.precise();
+        assert!(above.flagged());
+        assert!(written(&above, false).starts_with("AI-GENERATED   0.990  a.jpg"));
+        let mut middling = photo(0.9);
+        assert!(middling.flagged());
+        middling.precise();
+        assert!(!middling.flagged());
+        assert_eq!(written(&middling, false), "likely real    0.900  a.jpg\n");
     }
 
     #[test]

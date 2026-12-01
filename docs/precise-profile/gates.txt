@@ -1,0 +1,7 @@
+gate 2: speed sample rows main 2000, branch 2000; byte-identical: True
+  times (one round each, reported only): A 8.42 s | B 7.74 s
+gate 3: open split files 24961, rows 24961, missing 0, unscored 0
+  score differs from v0.6.0's committed open-split score: 0
+  verdict differs from (score > t2): 0; profile not 'precise': 0; cutoff not t2: 0
+  real files flagged: 45 of 11486 (t2.json: 45 of 11486)
+gate 2: PASS; gate 3: PASS
