@@ -1,0 +1,35 @@
+{
+ "t2": 0.9899039268493652,
+ "gpttrace_open_real_flagged": 90,
+ "target_real_flagged": 45,
+ "v060_open_real_flagged_at_t2": 45,
+ "n_open_real": 11486,
+ "n_open": 24961,
+ "open_unscored_by_v060": 0,
+ "open": {
+  "v060_at_t2": {
+   "precision": 99.59985772719189,
+   "recall": 83.1243042671614,
+   "fpr": 0.3917812989726624,
+   "recall_at_1pct_fpr": 92.3265306122449,
+   "generated": 13475,
+   "real": 11486
+  },
+  "v060_at_0.5": {
+   "precision": 98.95390907660847,
+   "recall": 93.36549165120594,
+   "fpr": 1.1579313947414243,
+   "recall_at_1pct_fpr": 92.3265306122449,
+   "generated": 13475,
+   "real": 11486
+  },
+  "gpttrace": {
+   "precision": 99.10661107802264,
+   "recall": 74.09276437847866,
+   "fpr": 0.7835625979453248,
+   "recall_at_1pct_fpr": 76.51205936920222,
+   "generated": 13475,
+   "real": 11486
+  }
+ }
+}

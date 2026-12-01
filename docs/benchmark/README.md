@@ -133,3 +133,28 @@ Per-file scores: [v1/blind-scores.tsv.gz](v1/blind-scores.tsv.gz) for
 the blind split, and
 [../results/batch9-gpttrace/scores.tsv.gz](../results/batch9-gpttrace/scores.tsv.gz)
 for the open split.
+
+### blind-3, a third draw (41,699 files scored by both)
+
+A third draw from 19 of v1's sets, with no file in the open split or
+an earlier blind draw: 23,720 generated and 17,979 real files scored by
+both detectors ([build](v1/tpb-blind3/blind3-build.txt),
+[manifest](v1/tpb-blind3/blind3.tsv.gz)). Its first read
+([v1/tpb-blind3/RESULT.md](v1/tpb-blind3/RESULT.md)) left precision
+level with GPTTrace at the cutoff matched to GPTTrace's open-split false
+flags. Its second read used t₂ = 0.9899, fitted on the open split alone
+to half GPTTrace's false flags
+([PROTOCOL.md](v1/tpb-strict-claim/PROTOCOL.md)):
+
+| Detector | Precision | Recall | Real flagged | Recall at 1% FPR |
+|---|---|---|---|---|
+| Tintype v0.6.0, scores above t₂ | 99.59% | 82.02% | 0.44% | 92.15% |
+| Tintype v0.6.0 default (0.5) | 98.95% | 94.03% | 1.31% | 92.15% |
+| GPTTrace flag-pec-v3 | 99.28% | 73.12% | 0.70% | 77.69% |
+
+At t₂, Tintype − GPTTrace is +0.31 [+0.16, +0.45] points of precision
+and +8.89 [+8.16, +9.61] of recall (paired 95% intervals, 2,000
+bootstrap draws), so both are above zero. The rule's form was chosen
+after the first read had tied, and GPTTrace finds more on 7 of the 17
+sets with both classes. Per-set results and caveats are in
+[v1/tpb-strict-claim/RESULT.md](v1/tpb-strict-claim/RESULT.md).

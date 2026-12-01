@@ -1,0 +1,9 @@
+ffpp-Deepfakes label 1: 560 files
+ffpp-Face2Face label 1: 560 files
+ffpp-FaceShifter label 1: 560 files
+ffpp-FaceSwap label 1: 560 files
+ffpp-NeuralTextures label 1: 560 files
+ffpp-original label 0: 560 files
+dropped as earlier-evaluation duplicates: 0; as training duplicates: 0
+FF++ source videos in FS-3: 140; also in classic-deepfake's rows (open, blind-1, blind-2): 139
+FS-3 manifest: 3360 files, 2800 generated, 560 real

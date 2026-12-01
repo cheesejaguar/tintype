@@ -1,0 +1,29 @@
+blind-3: 41699 files scored by every detector; 3 dropped as unscored
+  v050: precision 98.97 | recall 93.97 | real flagged 1.29% | recall at 1% FPR 92.39
+  v050_t*: precision 99.27 | recall 91.16 | real flagged 0.88% | recall at 1% FPR 92.39
+  v060: precision 98.95 | recall 94.03 | real flagged 1.31% | recall at 1% FPR 92.15
+  gpttrace: precision 99.28 | recall 73.12 | real flagged 0.70% | recall at 1% FPR 77.69
+  A25: precision 99.05 | recall 94.08 | real flagged 1.19% | recall at 1% FPR 92.15
+  A25 - v050: precision +0.08 [+0.01, +0.16] | recall +0.11 [-0.08, +0.30] | fpr -0.10 [-0.19, -0.01]
+  v050_t* - gpttrace: precision -0.01 [-0.17, +0.15] | recall +18.03 [+17.37, +18.68] | fpr +0.18 [+0.01, +0.36]
+  v060 - gpttrace: precision -0.33 [-0.50, -0.15] | recall +20.91 [+20.29, +21.53] | fpr +0.62 [+0.41, +0.81]
+  A25 - gpttrace: precision -0.23 [-0.39, -0.06] | recall +20.96 [+20.34, +21.59] | fpr +0.50 [+0.30, +0.68]
+  A25 - v060: precision +0.10 [+0.02, +0.17] | recall +0.05 [-0.13, +0.23] | fpr -0.12 [-0.22, -0.03]
+  v060 - v050: precision -0.02 [-0.03, -0.00] | recall +0.06 [+0.03, +0.10] | fpr +0.02 [+0.01, +0.04]
+  A25 - v050, lowest set recall changes: aigibench-imagen3 -2.44 [-4.44, -0.44]; aigibench-stylegan3 -1.33 [-2.22, -0.56]; sofake-ood -1.07 [-1.66, -0.52]; classic-crn -1.06 [-1.61, -0.56]; aigibench-r3gan -0.56 [-1.22, +0.11]
+FS-3: 3360 files scored by every detector; 0 dropped as unscored
+  v050: precision 90.11 | recall 14.96 | real flagged 8.21% | recall at 1% FPR 1.86
+  v050_t*: precision 91.29 | recall 7.86 | real flagged 3.75% | recall at 1% FPR 1.86
+  v060: precision 90.11 | recall 14.96 | real flagged 8.21% | recall at 1% FPR 1.86
+  gpttrace: precision 100.00 | recall 0.18 | real flagged 0.00% | recall at 1% FPR 6.50
+  A25: precision 90.93 | recall 13.61 | real flagged 6.79% | recall at 1% FPR 3.36
+  A25 - v050: precision +0.82 [-0.27, +2.01] | recall -1.36 [-2.00, -0.71] | fpr -1.43 [-2.50, -0.54]
+  v050_t* - gpttrace: precision -8.71 [-12.40, -5.33] | recall +7.68 [+6.68, +8.68] | fpr +3.75 [+2.32, +5.36]
+  v060 - gpttrace: precision -9.89 [-12.53, -7.35] | recall +14.79 [+13.50, +16.14] | fpr +8.21 [+6.07, +10.54]
+  A25 - gpttrace: precision -9.07 [-11.82, -6.40] | recall +13.43 [+12.18, +14.75] | fpr +6.79 [+4.64, +8.93]
+  A25 - v060: precision +0.82 [-0.27, +2.01] | recall -1.36 [-2.00, -0.71] | fpr -1.43 [-2.50, -0.54]
+  v060 - v050: precision +0.00 [+0.00, +0.00] | recall +0.00 [+0.00, +0.00] | fpr +0.00 [+0.00, +0.00]
+  A25 - v050, lowest set recall changes: ffpp-Deepfakes -2.32 [-3.93, -0.89]; ffpp-FaceSwap -1.61 [-3.04, -0.18]; ffpp-Face2Face -1.43 [-2.86, -0.18]; ffpp-NeuralTextures -1.07 [-2.32, +0.18]; ffpp-FaceShifter -0.36 [-1.79, +1.07]
+bar A (A25 on blind-3 against v0.5.0): FAIL
+bar B (A25 on FS-3 against v0.5.0): FAIL
+bar C (t* beats GPTTrace on precision and recall, blind-3): FAIL
