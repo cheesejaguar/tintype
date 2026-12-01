@@ -1,0 +1,19 @@
+part	round	detector	seconds	ms_per_image	load1	gpu_before	busy	output
+a	1	Tintype main fac5409d (B)	4.68	2.340	8.92	0	WindowServer:35.6;NotificationCenter:28.6;com.apple.WebKit.WebContent:37.9	2000
+a	1	Tintype PR #70 cf730210 (C1)	3.47	1.735	7.18	0	Riot Client Helper (Renderer):27.3	2000
+a	1	Tintype this branch (C2)	3.83	1.916	5.42	0	-	2000
+a	1	BSF (AIGIBench release)	5.41	2.707	3.91	0	RiotClientServices:39.6	BSF-main: scored 1984, flagged 1069
+a	2	Tintype PR #70 cf730210 (C1)	3.67	1.834	4.48	11	Riot Client Helper (Renderer):37.7;Codex (Aperitif Renderer):94.9	2000
+a	2	Tintype this branch (C2)	3.45	1.727	3.72	0	Riot Client Helper (Renderer):28.0	2000
+a	2	BSF (AIGIBench release)	5.92	2.959	3.60	0	TGOnDeviceInferenceProviderService:45.5;Riot Client Helper (Renderer):21.3;Codex (Aperitif Renderer):22.8	BSF-main: scored 1984, flagged 1069
+a	2	Tintype main fac5409d (B)	4.13	2.066	3.44	0	Mail:42.1	2000
+a	3	Tintype this branch (C2)	3.45	1.727	2.88	0	Riot Client Helper (Renderer):31.3	2000
+a	3	BSF (AIGIBench release)	5.17	2.584	3.57	0	-	BSF-main: scored 1984, flagged 1069
+a	3	Tintype main fac5409d (B)	3.96	1.982	3.28	0	com.apple.WebKit.WebContent:54.9;Battle.net Helper:55.0	2000
+a	3	Tintype PR #70 cf730210 (C1)	3.45	1.724	3.03	0	-	2000
+c	1	Tintype main fac5409d, candidate C spec (B)	4.21	2.103	3.77	0	-	2000
+c	1	Tintype this branch, candidate C spec (C2)	3.62	1.808	3.34	0	-	2000
+c	2	Tintype this branch, candidate C spec (C2)	3.69	1.847	2.85	0	-	2000
+c	2	Tintype main fac5409d, candidate C spec (B)	4.14	2.070	2.96	0	-	2000
+c	3	Tintype main fac5409d, candidate C spec (B)	4.52	2.258	3.58	0	com.apple.WebKit.WebContent:126.2;python:23.0	2000
+c	3	Tintype this branch, candidate C spec (C2)	4.03	2.014	3.37	0	WindowServer:23.7	2000
