@@ -42,6 +42,7 @@ tower = { version = "0.5", features = ["util"] }
 # Apple GPU engine (MPSGraph) and system video decoding.
 [target.'cfg(target_os = "macos")'.dependencies]
 half = "2.7.1"
+block2 = "0.6.2"
 objc2 = "0.6.5"
 objc2-foundation = "0.3.2"
 objc2-av-foundation = { version = "0.3.2", features = ["objc2-core-media", "objc2-core-video", "objc2-core-foundation"] }

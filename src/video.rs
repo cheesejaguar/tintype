@@ -207,6 +207,10 @@ impl CoverageMode {
 pub enum Frame {
     Rgb(Rgb),
     Yuv(crate::yuv::Yuv),
+    /// A decoded photo whose pixels something else holds too, and pays for:
+    /// the photo the first stage keeps for its second opinion (see
+    /// `detector::KeptPhotos::keep_shared`).
+    Shared(std::sync::Arc<Rgb>),
 }
 
 impl Frame {
@@ -218,6 +222,7 @@ impl Frame {
         }
         match self {
             Frame::Rgb(im) => im,
+            Frame::Shared(im) => im,
             Frame::Yuv(_) => unreachable!("converted above"),
         }
     }
@@ -226,7 +231,17 @@ impl Frame {
     pub fn rgb_bytes(&self) -> usize {
         match self {
             Frame::Rgb(im) => im.data.len(),
+            Frame::Shared(im) => im.data.len(),
             Frame::Yuv(f) => f.w * f.h * 3,
+        }
+    }
+
+    /// Bytes the picture adds by being kept here: none for a shared photo,
+    /// whose holder counts it.
+    pub fn own_bytes(&self) -> usize {
+        match self {
+            Frame::Shared(_) => 0,
+            _ => self.rgb_bytes(),
         }
     }
 }

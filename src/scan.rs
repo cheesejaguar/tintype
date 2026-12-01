@@ -407,7 +407,14 @@ impl Scan {
             } else {
                 64.min(paths.len().saturating_mul(spec.views.len()))
             };
-            self.photo = Some(Detector::load(&weights, Some(spec), batch, self.photo_device)?);
+            let mut det = Detector::load(&weights, Some(spec), batch, self.photo_device)?;
+            // Many photos: batches of 64 views, run 16 at a time on the GPU
+            // (see `detector::PHOTO_RUN_VIEWS`). A few photos to `detect` go
+            // through in one run, as before.
+            if batch >= 4 * detector::PHOTO_RUN_VIEWS {
+                det.prefer_runs_of(detector::PHOTO_RUN_VIEWS);
+            }
+            self.photo = Some(det);
         }
         let det = self.photo.as_ref().unwrap();
         let threshold = det.threshold_logit();
