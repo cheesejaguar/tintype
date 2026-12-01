@@ -81,9 +81,15 @@ Over dev10 and batches 10, 12 and 14:
 
 - **A registered read on a fresh blind set,** with the user's yes. TPB v1
   has no unused files.
-- **`--precise` must be re-registered.** It flags default score > t₂
-  (0.9899), and this spec changes the default score. Under the candidate,
-  t₂ would flag 16 open-split reals at 66.16 recall, against 45 at 83.12.
+- **`--precise` is refitted, but unread blind.** `PRECISE_CUTOFF` is now
+  0.9540288 (f32), fitted on C's open-split scores by t₂'s rule: half
+  GPTTrace's 90 false flags ([precise_fit.json](precise_fit.json)).
+  - On the open split it flags 45 reals at 82.88 recall and 99.60
+    precision. v0.6.0's t₂ (0.9899) gave 45 at 83.12.
+  - `batch --precise` with this spec flags exactly 45 of the 11,486
+    open-split reals.
+  - The blind-3 and blind-4 results for t₂ don't carry over. A TPB v2
+    read would test it.
 - **README and site figures** describe v0.6.0.
 - **CPU engine with Accelerate:** reuse of identical views stays on only
   where every run holds one view, and the candidate's last early-exit run
