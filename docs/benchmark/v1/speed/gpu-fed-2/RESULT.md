@@ -4,11 +4,13 @@ The protocol is [PROTOCOL.md](PROTOCOL.md), registered with the change in
 9def5a59 (14:54 on 2026-12-01) before any gate or timed run. Each timed run
 was its only one.
 
-9def5a59 sat on PR #70's head, cf730210. PR #70 then merged into main
-(588069d1), and this branch was rebased onto main at a06fcd34. main's
-source, tests and Cargo files equal cf730210's byte for byte (`git diff
-cf730210 a06fcd34 -- src tests Cargo.toml Cargo.lock` is empty), so the
-rebased change is the registered code, and C2's binary is the one gated and
+9def5a59 sat on PR #70's head, cf730210, on branch `perf/speed-lead-2`.
+PR #70 then merged into main (588069d1), and the commits were carried onto
+main at a06fcd34 on branch `perf/serve-fed` (the registered commit there is
+236e5dd5). main's source, tests and Cargo files equal cf730210's byte for
+byte (`git diff cf730210 a06fcd34 -- src tests Cargo.toml Cargo.lock` is
+empty), and `git diff 9def5a59 236e5dd5` over the same paths is empty, so
+the change is the registered code and C2's binary is the one gated and
 timed.
 
 - **B:** main at fac5409d (binary SHA-256 d193b58d…).
