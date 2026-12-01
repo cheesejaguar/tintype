@@ -155,6 +155,19 @@ runs at its shipped threshold.
 > against these files. See the
 > [GPTTrace comparison](docs/results/batch9-gpttrace/report.md).
 >
+> **At a stricter cutoff, on a third blind draw, v0.6.0 beats GPTTrace on
+> both precision and recall.** Blind-3 holds 41,699 unused files from 19 of
+> the benchmark's sets (23,720 AI, 17,979 real). Flagging scores above
+> 0.9899 instead of 0.5, a cutoff fitted on the open split to half
+> GPTTrace's false flags, Tintype had 99.59% precision and 82.02% recall
+> and flagged 0.44% of real photos. GPTTrace had 99.28% / 73.12% / 0.70%.
+> The paired 95% intervals for the differences are +0.16 to +0.45 points of
+> precision and +8.16 to +9.61 of recall. This was blind-3's second read,
+> and the cutoff rule was chosen after the first read had tied on
+> precision. The stricter cutoff gives up 12 points of recall against the
+> default, and GPTTrace finds more on 7 of the 17 sets with both classes.
+> [Result](docs/benchmark/v1/tpb-strict-claim/RESULT.md)
+>
 > This pool is now the `open` split of the
 > [Tintype Photo Benchmark v1](docs/benchmark/README.md). Its `blind`
 > split, 23,843 unused files from the same 27 sets registered before

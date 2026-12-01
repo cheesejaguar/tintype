@@ -1,0 +1,53 @@
+So-Fake-OOD shards read before: 33 ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007', '00008', '00009', '00010', '00011', '00012', '00015', '00018', '00020', '00021', '00022', '00024', '00025', '00027', '00030', '00033', '00036', '00037', '00038', '00039', '00040', '00041', '00042', '00043', '00044', '00045']; unread ['00013', '00014', '00016', '00017', '00019', '00023', '00026', '00028', '00029', '00031', '00032', '00034', '00035']; chosen ['00013', '00014', '00016', '00032', '00034', '00035']
+aigibench-blip 0_real: 898 unused, open split has 400, cap 1200 -> 898 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+aigibench-blip 1_fake: 900 unused, open split has 400, cap 1200 -> 900 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+aigibench-dalle-3 0_real: 423 unused, open split has 412, cap 1236 -> 423 chosen, 0 dropped as earlier-evaluation duplicates, 213 as training duplicates
+aigibench-dalle-3 1_fake: 0 unused, open split has 440, cap 1320 -> set dropped (fewer than 100 unused)
+aigibench-flux1-dev 0_real: 415 unused, open split has 419, cap 1257 -> 415 chosen, 0 dropped as earlier-evaluation duplicates, 217 as training duplicates
+aigibench-flux1-dev 1_fake: 0 unused, open split has 440, cap 1320 -> set dropped (fewer than 100 unused)
+aigibench-glide 0_real: 1151 unused, open split has 386, cap 1158 -> 1151 chosen, 0 dropped as earlier-evaluation duplicates, 191 as training duplicates
+aigibench-glide 1_fake: 961 unused, open split has 397, cap 1191 -> 961 chosen, 0 dropped as earlier-evaluation duplicates, 48 as training duplicates
+aigibench-ip-adapter 0_real: 1322 unused, open split has 368, cap 1104 -> 1104 chosen, 0 dropped as earlier-evaluation duplicates, 259 as training duplicates
+aigibench-ip-adapter 1_fake: 900 unused, open split has 400, cap 1200 -> 900 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+aigibench-imagen3 0_real: 866 unused, open split has 411, cap 1233 -> 866 chosen, 0 dropped as earlier-evaluation duplicates, 227 as training duplicates
+aigibench-imagen3 1_fake: 450 unused, open split has 450, cap 1350 -> 450 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+aigibench-infinite-id 0_real: 1313 unused, open split has 365, cap 1095 -> 1095 chosen, 0 dropped as earlier-evaluation duplicates, 203 as training duplicates
+aigibench-infinite-id 1_fake: 895 unused, open split has 400, cap 1200 -> 895 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+aigibench-instantid 0_real: 1296 unused, open split has 372, cap 1116 -> 1116 chosen, 0 dropped as earlier-evaluation duplicates, 242 as training duplicates
+aigibench-instantid 1_fake: 884 unused, open split has 400, cap 1200 -> 884 chosen, 1 dropped as earlier-evaluation duplicates, 0 as training duplicates
+aigibench-midjourney 0_real: 381 unused, open split has 152, cap 456 -> 381 chosen, 0 dropped as earlier-evaluation duplicates, 292 as training duplicates
+aigibench-midjourney 1_fake: 0 unused, open split has 199, cap 597 -> set dropped (fewer than 100 unused)
+aigibench-photomaker 0_real: 1297 unused, open split has 369, cap 1107 -> 1107 chosen, 0 dropped as earlier-evaluation duplicates, 242 as training duplicates
+aigibench-photomaker 1_fake: 899 unused, open split has 400, cap 1200 -> 899 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+aigibench-progan 0_real: 78 unused, open split has 447, cap 1341 -> set dropped (fewer than 100 unused)
+aigibench-r3gan 0_real: 1358 unused, open split has 365, cap 1095 -> 1095 chosen, 0 dropped as earlier-evaluation duplicates, 252 as training duplicates
+aigibench-r3gan 1_fake: 900 unused, open split has 400, cap 1200 -> 900 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+aigibench-sd3 0_real: 798 unused, open split has 420, cap 1260 -> 798 chosen, 0 dropped as earlier-evaluation duplicates, 192 as training duplicates
+aigibench-sd3 1_fake: 447 unused, open split has 450, cap 1350 -> 447 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+aigibench-sdxl 1_fake: 450 unused, open split has 450, cap 1350 -> 450 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+aigibench-stylegan-xl 0_real: 1318 unused, open split has 373, cap 1119 -> 1119 chosen, 0 dropped as earlier-evaluation duplicates, 261 as training duplicates
+aigibench-stylegan-xl 1_fake: 900 unused, open split has 400, cap 1200 -> 900 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+aigibench-stylegan3 0_real: 1348 unused, open split has 361, cap 1083 -> 1083 chosen, 0 dropped as earlier-evaluation duplicates, 230 as training duplicates
+aigibench-stylegan3 1_fake: 900 unused, open split has 400, cap 1200 -> 900 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+aigibench-styleswim 0_real: 1367 unused, open split has 367, cap 1101 -> 1101 chosen, 0 dropped as earlier-evaluation duplicates, 254 as training duplicates
+aigibench-styleswim 1_fake: 900 unused, open split has 400, cap 1200 -> 900 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+classic-biggan 0_real: 21 unused, open split has 540, cap 1620 -> set dropped (fewer than 100 unused)
+classic-crn 0_real: 2782 unused, open split has 600, cap 1800 -> 1800 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+classic-crn 1_fake: 2782 unused, open split has 600, cap 1800 -> 1800 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+classic-cyclegan 0_real: 0 unused, open split has 299, cap 897 -> set dropped (fewer than 100 unused)
+classic-deepfake 0_real: 0 unused, open split has 600, cap 1800 -> set dropped (fewer than 100 unused)
+classic-gaugan 0_real: 1101 unused, open split has 600, cap 1800 -> 1101 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+classic-gaugan 1_fake: 1101 unused, open split has 600, cap 1800 -> 1101 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+classic-imle 1_fake: 2782 unused, open split has 600, cap 1800 -> 1800 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+classic-stargan 0_real: 20 unused, open split has 540, cap 1620 -> set dropped (fewer than 100 unused)
+classic-stylegan 0_real: 857 unused, open split has 564, cap 1692 -> 857 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+classic-stylegan 1_fake: 2092 unused, open split has 600, cap 1800 -> 1800 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+classic-stylegan2 0_real: 1610 unused, open split has 730, cap 2190 -> 1610 chosen, 336 dropped as earlier-evaluation duplicates, 0 as training duplicates
+classic-stylegan2 1_fake: 2949 unused, open split has 828, cap 2484 -> 2484 chosen, 0 dropped as earlier-evaluation duplicates, 0 as training duplicates
+sofake-ood shard 00013: 1998 rows, 1267 kept, 712 not REAL/FULL_SYNTHETIC, 19 earlier-evaluation duplicates, 0 training duplicates
+sofake-ood shard 00014: 2000 rows, 1236 kept, 747 not REAL/FULL_SYNTHETIC, 17 earlier-evaluation duplicates, 0 training duplicates
+sofake-ood shard 00016: 1999 rows, 1192 kept, 790 not REAL/FULL_SYNTHETIC, 17 earlier-evaluation duplicates, 0 training duplicates
+sofake-ood shard 00032: 1997 rows, 1248 kept, 727 not REAL/FULL_SYNTHETIC, 22 earlier-evaluation duplicates, 0 training duplicates
+sofake-ood shard 00034: 1998 rows, 1240 kept, 740 not REAL/FULL_SYNTHETIC, 18 earlier-evaluation duplicates, 0 training duplicates
+sofake-ood shard 00035: 2000 rows, 1185 kept, 800 not REAL/FULL_SYNTHETIC, 15 earlier-evaluation duplicates, 0 training duplicates
+blind-3 manifest: 41702 files, 23720 generated, 17982 real, 19 sets

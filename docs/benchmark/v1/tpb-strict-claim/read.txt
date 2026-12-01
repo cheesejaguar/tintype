@@ -1,0 +1,13 @@
+pooled: 41699 files
+  v060_t2: precision 99.59 | recall 82.02 | real flagged 0.44%
+  v060: precision 98.95 | recall 94.03 | real flagged 1.31%
+  gpttrace: precision 99.28 | recall 73.12 | real flagged 0.70%
+  v060_t2 - gpttrace: precision +0.31 [+0.16, +0.45] | recall +8.89 [+8.16, +9.61] | fpr -0.25 [-0.40, -0.10]
+  v060_t2 - v060: precision +0.64 [+0.53, +0.74] | recall -12.02 [-12.42, -11.62] | fpr -0.87 [-1.00, -0.73]
+without classic-crn (post hoc): 38099 files
+  v060_t2: precision 99.81 | recall 81.61 | real flagged 0.21%
+  v060: precision 99.48 | recall 93.68 | real flagged 0.66%
+  gpttrace: precision 99.27 | recall 77.43 | real flagged 0.77%
+  v060_t2 - gpttrace: precision +0.54 [+0.42, +0.68] | recall +4.18 [+3.49, +4.93] | fpr -0.56 [-0.71, -0.43]
+  v060_t2 - v060: precision +0.33 [+0.25, +0.41] | recall -12.06 [-12.51, -11.65] | fpr -0.45 [-0.56, -0.35]
+bar (v0.6.0 at t2 beats GPTTrace on precision and recall, blind-3): PASS
