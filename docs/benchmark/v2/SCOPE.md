@@ -305,7 +305,10 @@ refusal in four for MAI.
 5. **Part G spend (optional):** about $76 for Tier A, up to about $120 for
    Tier C, after a pilot. It is new money: it is not covered by the
    earlier authorisation.
-6. **The read,** once, with the candidates named in addenda before the
-   manifest is committed.
+6. **The read,** once. It scores v0.6.0 (`--precise` and default) and
+   candidate C (PR #69's spec, at 0.5 and at its own t₂-rule cutoff t_C)
+   against GPTTrace. C's t_C and any other candidate are committed before
+   draw A's build starts. One read then decides which spec it supports
+   (PROTOCOL.md, "The bars").
 7. **Merging** this PR, and later any README or website copy that cites a
    v2 bar.

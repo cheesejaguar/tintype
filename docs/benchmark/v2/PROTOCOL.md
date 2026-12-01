@@ -255,16 +255,57 @@ choose are not used by draw B.
 | `precise` | Tintype v0.6.0 release build, `batch --json --precise`, with v0.6.0's models (hashes in `src/integrity.rs`) | score above t₂ = 0.9899039 ([t2.json](../v1/tpb-strict-claim/t2.json)) |
 | `default` | the same scores | score above 0.5 |
 | `gpttrace` | GPTTrace flag-pec-v3, pinned `nakas/gpttrace-img-flag-pec-v3@e5e2423e`, the research build's `batch --json --gpttrace` | σ(logit − 3.562) > 0.5 |
-| candidates | registered by name in an addendum **before the manifest is committed**: weights SHA-256, build commit, decision rule and cutoff | as registered |
+| `c-default` | candidate C (below): its build's `batch --json`, scored once | score above 0.5 |
+| `c-precise` | the same scores | score above t_C (below) |
+| other candidates | registered by name in an addendum **before draw A's build starts**: weights SHA-256, build commit, decision rule, cutoff and no-regression gates | as registered |
 | `commfor`, `swinv2` (reported, no bar) | `tintype score --reference commfor` (384) and `--reference swinv2`, as in v1 | score above 0.5 |
 
 - **One run per detector and condition** over all of draw A: as
   delivered, and format-controlled.
+- **Cutoffs only change the verdict.** `precise` and `default` share one
+  run of v0.6.0, and `c-precise` and `c-default` share one run of C. The
+  read applies each cutoff to the scores. It checks that `--precise`'s
+  verdicts equal score > t₂, as blind-4's read did, and does the same for
+  C's verdicts if C's build carries t_C.
 - **Unscored files:** a file any detector reports it cannot decode is
   dropped from every comparison, and the count is reported per detector.
   This is blind-3 and blind-4's rule.
   - If more than 1% of either class is dropped this way, the read stops
     before any metric is printed, and the user decides.
+
+### Candidate C: the default-precision spec (named now)
+
+C is a candidate photo spec: a default decision at GPTTrace's precision,
+from the default-precision research on `exp/default-precision`
+([PR #69](https://github.com/cheesejaguar/tintype/pull/69), not merged).
+
+- **Spec:** `models/tintype.json` at commit `8525f523` on that branch.
+  - 3,880 bytes, SHA-256 `a5df663ac39ffcff86212613ea2320917195594236e520c38a6b987f8b82a6c8`
+    (as in that commit's `src/integrity.rs`).
+  - It changes v0.6.0's spec in four ways:
+    - early flags need twice the margin;
+    - photos still undecided after five views get views rich4–7;
+    - the second-opinion band narrows to (−2, 2);
+    - `logit_bias` becomes −0.96.
+  - **Weights are v0.6.0's.** Every other entry of `MODEL_FILES` is
+    unchanged, including `tintype.safetensors` `1187032f…` and the
+    Community Forensics 384 checkpoint.
+- **`c-default`:** C's score above 0.5.
+- **`c-precise`:** C's score above **t_C**, fitted by t₂'s rule
+  ([tpb-strict-claim](../v1/tpb-strict-claim/PROTOCOL.md)). t_C is the
+  lowest cutoff with at most ⌊G/2⌋ = 45 of v1's open-split real files
+  above it, where G = 90 is GPTTrace's open-split false flags. It is fitted
+  on v1's `open` split alone.
+  - **t_C is pending.** The research session is fitting it now.
+- **Registration, before draw A's build starts.** Before the builder lists
+  any v2 file, the following are committed:
+  - t_C, in a file like `t2.json`, with C's open-split counts;
+  - the build commit C is scored with;
+  - the spec SHA-256 above.
+
+  A different spec hash means C is registered again, still before the
+  build starts. If t_C is not committed by then, `c-precise` is dropped
+  from this read and `c-default` is reported with no bar.
 
 ## Metrics
 
@@ -296,16 +337,44 @@ Pooled over draw A. Each set enters as follows:
   for **both** precision and recall.
 - **Bar D:** `default` − `gpttrace` has paired 95% intervals above zero
   for **both** precision and recall.
-- **A candidate** is held to:
-  - bars P and D for each of its registered decision rules;
-  - no regression against the shipped decision it would replace: pooled
-    precision and pooled recall do not fall with an interval below zero.
+- **Bar CP:** `c-precise` − `gpttrace` has paired 95% intervals above
+  zero for **both** precision and recall.
+- **Bar CD:** `c-default` − `gpttrace` has paired 95% intervals above
+  zero for **both** precision and recall.
+- **Gate CR (C against what it replaces).** C's spec would replace
+  v0.6.0's for both decisions, so:
+  - `c-precise` − `precise`: neither pooled precision nor pooled recall has
+    its paired interval wholly below zero;
+  - `c-default` − `default`: pooled precision's paired interval is above
+    zero.
+  - Recall is not gated for `c-default`. Giving up recall for precision is
+    what C is for. The difference in recall is reported with its interval.
+- **Which spec the read supports (fixed now):**
 
-  Its addendum may add gates, but only before the manifest is committed.
+  | Outcome | Spec the read supports |
+  |---|---|
+  | CP, CD and CR all pass | C, for both the default and `--precise` |
+  | Any of CP, CD or CR fails | v0.6.0 stays; its bars P and D are reported as drafted |
+
+  - The read decides only which spec it supports. Shipping and merging
+    still need the user's yes.
+  - Either way, every bar (P, D, CP and CD) is reported pass or fail.
+- **Other candidates** registered later are held to:
+  - their own pair of bars, the CP and CD form, for each registered
+    decision rule;
+  - the no-regression gates their registration states, fixed before draw
+    A's build starts.
 
 Each bar is a separate claim and is reported pass or fail. No correction
 for multiple comparisons is applied, as in v1. Public copy may cite only a
 bar that passed.
+
+- **Disclosed:** with C, four bars against GPTTrace are read. The chance
+  that at least one passes by luck is higher than for a single bar.
+- **C was committed after blind-4 had been read.** It was chosen on half
+  of TPB v1's `open` split, then the other half was read once
+  ([its RESULT](https://github.com/cheesejaguar/tintype/blob/exp/default-precision/docs/default-precision/RESULT.md)).
+  Rule 1 excludes every `open` file and both blind draws from v2.
 
 **Reported, no bar:**
 - per set: precision, recall and real flagged for every detector;
@@ -326,8 +395,8 @@ bar that passed.
 
 - A failure before any metric is printed may be fixed and rerun, and the
   rerun is disclosed.
-- t₂ and every candidate's cutoff are fixed before the build. None is
-  refitted on v2.
+- t₂, t_C and every other candidate's cutoff are fixed before the build.
+  None is refitted on v2.
 - After the read, draw A is spent for choosing between candidates. Its
   manifest and scores become public, as v1's blind split did.
 - **Draw B** is built only with a new yes, for the next candidate, under
@@ -357,5 +426,6 @@ bar that passed.
 3. **Any gated or by-request source.** The user accepts its terms
    personally. No session accepts terms or creates an account.
 4. **Part G's spend,** if Part G is wanted.
-5. **The read,** with the candidates named in their addenda.
+5. **The read,** with candidate C's t_C and any other candidate
+   committed before draw A's build starts.
 6. **Merging,** including README and website copy that cites a bar.
