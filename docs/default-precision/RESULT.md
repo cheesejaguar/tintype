@@ -59,10 +59,26 @@ rotated rounds. Median 2.137 ms per photo against v0.6.0's 2.154
 **Resize diagnostic:** squeeze-minus-png on 400 real photos is +1.00 to
 +1.75 points, against v0.6.0's +2.25 to +2.75 ([resize_check.txt](resize_check.txt)).
 
+## Joint clean cutoffs (research session, aggregates)
+
+The joint cutoff stays at 0.5: no clean set binds. Authentic files flagged
+at score > 0.5:
+
+| Set | v0.6.0 | Candidate | Limit |
+|---|---|---|---|
+| dev10 (2,500) | 14 | 6 | 16 |
+| Batch 10 (5,000) | 17 | 6 | 22 |
+| Batch 12 (5,000) | 27 | 13 | 32 |
+| Batch 14 (5,000) | 20 | 10 | 25 |
+| Batch 13, hold-out (2,567) | 11 | 4 | passes +0.10 |
+
+Over dev10 and batches 10, 12 and 14:
+- 45 flags are v0.6.0's only (36 of them compressed JPEGs, q ≤ 95);
+- 2 are the candidate's only;
+- 33 are shared.
+
 ## Before this could ship
 
-- **Joint clean cutoffs** from the research session. If a clean set binds,
-  the bias rises and recall falls.
 - **A registered read on a fresh blind set,** with the user's yes. TPB v1
   has no unused files.
 - **`--precise` must be re-registered.** It flags default score > t₂
