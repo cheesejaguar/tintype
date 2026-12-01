@@ -1,7 +1,8 @@
 # TPB v2: scope
 
 Written 2026-12-01, to choose the sources of the next blind photo
-benchmark. TPB v1 has no unused files left after blind-4
+benchmark. **Outcome:** the user approved the recommended sources, which
+[ADDENDUM-1.md](ADDENDUM-1.md) fixes, and declined Part G's spend. TPB v1 has no unused files left after blind-4
 ([RESULT](../v1/tpb-blind4/RESULT.md)).
 
 **How this was gathered:**

@@ -1,11 +1,15 @@
 # Protocol (draft): TPB v2, building and reading a blind split
 
-**Status: draft, not registered.** Written 2026-12-01. Nothing below has
-been listed, fetched, generated or scored. It becomes a registered
-protocol only when the user approves it. The approval is then recorded as
-Addendum 1, which also fixes the source list from [SCOPE.md](SCOPE.md).
-Until then, no candidate file is downloaded and no earlier blind manifest
-is read.
+**Status: registered 2026-12-01.**
+- **Approved:** the user approved this protocol with candidate C, and
+  building draw A.
+- **Declined:** Part G's spend.
+- **The approval and the source list** are in
+  [Addendum 1](ADDENDUM-1.md), registered with this protocol.
+- **Nothing below has been listed, fetched or scored yet.**
+- **Fetching starts once this is on main.** Listing waits until t_C is
+  committed.
+- **Scoring and reading draw A** each need a new yes from the user.
 
 It mirrors v1's [BLIND-PROTOCOL.md](../v1/BLIND-PROTOCOL.md) and the
 builder rules of [blind-3](../v1/tpb-blind3/PROTOCOL.md) and
@@ -28,7 +32,7 @@ marked **(new in v2)**.
 | Part | What | Read |
 |---|---|---|
 | **P (public)** | Files from public detection datasets that Tintype has never trained on, calibrated on or scored, with their own real photos, plus camera photos from a source used only as real photos. Sources ranked in [SCOPE.md](SCOPE.md) | Draw A at the registered read; draw B kept for the next candidate |
-| **G (generated), optional** | Content-matched twins for current generators that Part P lacks: one real photo from a fresh pool, captioned, then one image from each generator. Made under its own playbook protocol, with spend approved by the user | In the pooled bar with draw A if it exists when draw A's manifest is committed, and also reported on its own |
+| **G (generated), optional; not funded** | Content-matched twins for current generators that Part P lacks: one real photo from a fresh pool, captioned, then one image from each generator. Made under its own playbook protocol, with spend approved by the user | **Not made for draw A:** the user declined the spend on 2026-12-01. Its rules stay below for a later read with draw B |
 
 - **Version rules** are v1's ([README](../README.md#versions)). v2's
   manifests are never edited once committed.
@@ -167,8 +171,11 @@ take from `m`, take the indices `floor((i + 0.5) * m / n)` for `i` in
 
 ### Files
 
-- **Stored as fetched**, under `/Volumes/veracity-data/data/tpb-v2/A/`,
-  never on the Mac's internal disk. Bytes are never re-encoded.
+- **Stored as fetched**, never on the Mac's internal disk, and bytes are
+  never re-encoded:
+  - archives under `/Volumes/veracity-data/data/tpb-v2/src/`;
+  - draw A's chosen files under `/Volumes/veracity-data/data/tpb-v2/A/`.
+  Addendum 1 gives the details.
 - **Sources off Hugging Face (new in v2).** For Zenodo, GitHub releases or
   a project's server:
   - the archive is pinned by SHA-256;
@@ -177,7 +184,11 @@ take from `m`, take the indices `floor((i + 0.5) * m / n)` for `i` in
   - that change is gated: `tpb.py verify` must still pass on v1's `open`
     split, byte for byte.
 
-## Part G: generated twins (optional)
+## Part G: generated twins (optional; not funded)
+
+**Not funded.** The user declined the spend on 2026-12-01, so draw A's
+read has no Part G. The rules below stay for a later read with draw B. That
+read would need a new yes for the spend.
 
 - **Made only after the user approves the spend.** It runs under its own
   protocol in `docs/generators/tpb-v2-twins/`, registered before any photo
@@ -241,8 +252,12 @@ All of the following are committed before any detector scores a v2 file:
   - A set at 0.90 or above is **format-flagged** in the report.
   - The flag is computed before any detector runs, and it fixes how that
     set enters the bar (below).
+- **The format-controlled manifest:** `docs/benchmark/v2/blind-a-fc.tsv.gz`,
+  with each copy's SHA-256 (Addendum 1).
 - **The licence table:** `docs/benchmark/v2/SOURCES.md`, one row per
-  source.
+  source, with each fetched archive's SHA-256.
+- **Candidate C's t_C,** and any other candidate's registration. These
+  come before the build starts, so they are committed earlier still.
 
 Draw B gets no manifest. Only its rule is fixed here: the eligible files
 on the B side of the hash rule. The A-side files that draw A did not
@@ -387,9 +402,10 @@ bar that passed.
   25% of either class;
 - **GPTTrace-unseen subset:** pooled over Part G and the sources first
   published after 2026-10-22, the date of GPTTrace flag-pec-v3's pinned
-  weights. Today that means AIGCGuard and AIGI-26. It is reported when
+  weights. In draw A that is AIGCGuard alone: there is no Part G, and
+  AIGI-26 is not in it. It is reported when
   the subset meets the 100-file rule in both classes;
-- Part G on its own, per generator.
+- Part G on its own, per generator, when a read has one.
 
 ## Score once, read once
 
@@ -418,14 +434,15 @@ bar that passed.
   prompts asked for) differ in subject as well as in origin. Part G's
   twins are the content-matched part.
 
-## Approvals this needs (none given yet)
+## Approvals
 
-1. **This protocol and the source list** (Addendum 1).
-2. **Building draw A.** This reads the earlier blind manifests (blind-1 to
-   blind-4, FS-3), for paths and hashes only.
+1. **This protocol and the source list** (Addendum 1): given 2026-12-01.
+2. **Building draw A:** given 2026-12-01. Building reads the earlier blind
+   manifests (blind-1 to blind-4, FS-3) for paths and hashes only.
 3. **Any gated or by-request source.** The user accepts its terms
-   personally. No session accepts terms or creates an account.
-4. **Part G's spend,** if Part G is wanted.
+   personally. No session accepts terms or creates an account. None was
+   requested for draw A.
+4. **Part G's spend:** declined 2026-12-01.
 5. **The read,** with candidate C's t_C and any other candidate
    committed before draw A's build starts.
 6. **Merging,** including README and website copy that cites a bar.
