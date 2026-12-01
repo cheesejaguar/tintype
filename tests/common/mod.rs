@@ -53,3 +53,25 @@ pub fn fixture_pixels() -> image::RgbImage {
 pub fn write_fixture(path: &Path) {
     fixture_pixels().save(path).unwrap();
 }
+
+/// The v0.6.0 photo spec, frozen: for tests of tools whose expected output
+/// is written for its six views and schedule, whatever models/ ships.
+pub fn v060_spec() -> PathBuf {
+    repo().join("tests/fixtures/tintype-v060.json")
+}
+
+/// The released photo weights (linked, not rewritten) beside the frozen
+/// v0.6.0 spec, in `dir`.
+pub fn v060_weights(dir: &Path) -> PathBuf {
+    let weights = dir.join("v060.safetensors");
+    if std::fs::hard_link(photo_weights(), &weights).is_err() {
+        std::fs::copy(photo_weights(), &weights).unwrap();
+    }
+    std::fs::copy(v060_spec(), weights.with_extension("json")).unwrap();
+    weights
+}
+
+/// The frozen v0.6.0 photo spec, loaded.
+pub fn v060() -> tintype::detector::ModelSpec {
+    serde_json::from_str(&std::fs::read_to_string(v060_spec()).unwrap()).unwrap()
+}

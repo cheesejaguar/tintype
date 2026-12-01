@@ -755,7 +755,9 @@ fn write_view_scores(path: &Path, n: usize, salt: u32) {
 fn refit_exit_checks_fits_and_never_writes_under_models() {
     let dir = common::scratch("cli-refit");
     // The tool reads the spec beside --weights and score files; it needs no weights and scores nothing.
-    let spec_text = std::fs::read_to_string(common::repo().join("models/tintype.json")).unwrap();
+    // The expected report below is written for v0.6.0's six views and schedule (a frozen copy).
+    let spec_text = std::fs::read_to_string(common::v060_spec()).unwrap();
+    let released = std::fs::read_to_string(common::repo().join("models/tintype.json")).unwrap();
     std::fs::write(dir.join("candidate.json"), &spec_text).unwrap();
     let weights = dir.join("candidate.safetensors");
     let (fit, report, decided) = (dir.join("fit.tsv"), dir.join("report.tsv"), dir.join("decided.tsv"));
@@ -801,7 +803,7 @@ fn refit_exit_checks_fits_and_never_writes_under_models() {
     let o = tintype(&["refit-exit", "--weights", "models/tintype.safetensors", "--fit", fit.to_str().unwrap(), "--report", report.to_str().unwrap(), "--write"]);
     assert!(!o.status.success());
     assert!(String::from_utf8_lossy(&o.stderr).contains("refusing to write") && o.stdout.is_empty(), "{}", String::from_utf8_lossy(&o.stderr));
-    assert_eq!(std::fs::read_to_string(common::repo().join("models/tintype.json")).unwrap(), spec_text);
+    assert_eq!(std::fs::read_to_string(common::repo().join("models/tintype.json")).unwrap(), released);
     let (lines, ok) = tintype::integrity::check_models(&common::repo());
     assert!(ok, "{}", lines.join("\n"));
     // A file scored with early exit does not hold every view.
@@ -905,7 +907,7 @@ fn interpolate_end_points_score_like_their_sources_and_nothing_is_written_to_mod
         let (reference, _) = score(&same_path);
         assert_eq!(end_point["logit"], reference["logit"], "alpha {alpha}");
         assert_eq!(end_point["score"], reference["score"], "alpha {alpha}");
-        assert_eq!(end_point["views"], 6, "{end_point}");
+        assert_eq!(end_point["views"].as_u64(), Some(tintype::detector::ModelSpec::load_for(&a).unwrap().views.len() as u64), "{end_point}");
         // The interpolant says on standard error that it is not calibrated; a finished model does not.
         assert!(warning.contains("is not calibrated (photo, fast, video)"), "{warning}");
         logits.push(end_point["logit"].as_f64().unwrap());
@@ -959,7 +961,7 @@ fn replay_pool_refits_each_pool_on_the_fit_file_and_reports_on_the_test_file() {
     // A test set may name several files, and a `*` in a file name matches (here test.all-views.tsv).
     std::fs::write(dir.join("empty.tsv"), "").unwrap();
     let test_arg = format!("held-out={},{}", dir.join("test.*.tsv").display(), dir.join("empty.tsv").display());
-    let spec = common::repo().join("models/tintype.json");
+    let spec = common::v060_spec(); // the expected tables are written for v0.6.0's six views
     let o = tintype(&["replay-pool", "--fit", fit.to_str().unwrap(), "--test", &test_arg, "--spec", spec.to_str().unwrap(), "--pool", "mean,median,top2,max,fitted", "--order", "shipped", "--order", "greedy", "--slice-by", "dataset", "--write-scores", dir.join("scores").to_str().unwrap()]);
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
     let out = stdout(&o);
@@ -1273,9 +1275,10 @@ fn work_counters_go_to_standard_error_only_when_asked_for() {
     let err = String::from_utf8_lossy(&asked.stderr).to_string();
     let line = err.lines().find(|l| l.starts_with("stats: ")).unwrap_or_else(|| panic!("no stats line in: {err}"));
     let value = |name: &str| -> u64 { line.split_whitespace().find_map(|f| f.strip_prefix(&format!("{name}="))).unwrap_or_else(|| panic!("no {name} in {line}")).parse().unwrap() };
-    // One photo, every view looked at: six logical views, no video frames.
-    assert_eq!(value("views_scored") + value("views_reused"), 6, "{line}");
-    assert!(value("views_materialised") <= 6 && value("views_materialised") >= 1, "{line}");
+    // One photo, every view looked at: the spec's logical views, no video frames.
+    let nv = tintype::detector::ModelSpec::load_for(&weights).unwrap().views.len() as u64;
+    assert_eq!(value("views_scored") + value("views_reused"), nv, "{line}");
+    assert!(value("views_materialised") <= nv && value("views_materialised") >= 1, "{line}");
     assert_eq!((value("frames_decoded"), value("frames_converted"), value("clips_reopened")), (0, 0, 0), "{line}");
     // The forward pass is divided among its parts: they are all there and
     // add up to no more than the pass (each is rounded to a millisecond).
@@ -1292,7 +1295,8 @@ fn a_photo_below_the_crop_size_is_scored_once_per_distinct_view_with_the_same_ou
     let png = dir.join("small.png");
     // 120 x 96: the centre crop and the four ranked windows are one upscaled crop.
     image::imageops::resize(&common::fixture_pixels(), 120, 96, image::imageops::FilterType::Triangle).save(&png).unwrap();
-    let weights = common::photo_weights();
+    // v0.6.0's six views and schedule (a frozen copy), where every early-exit run holds one view.
+    let weights = common::v060_weights(&dir);
     let run = |reuse: Option<&str>, extra: &[&str]| {
         let mut c = bin();
         c.args(["detect", "--device", "cpu", "--no-photo-second-opinion", "--json", "--weights", weights.to_str().unwrap()]).args(extra).arg(&png).current_dir(common::repo());
