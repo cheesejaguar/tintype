@@ -1,0 +1,2 @@
+02:47:15 folder: 2000 files, batch rows [2000, 2000], batch rows differing 0, batch output differs 0, served results differing 0, served vs batch disagreements 0, request seconds B 7.6 C 8.1, load 5.52
+done: files 2000 | batch rows differing 0 | batch output differs 0 | served results differing 0 | served vs batch disagreements 0

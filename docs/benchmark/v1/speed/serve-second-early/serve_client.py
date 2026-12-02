@@ -1,6 +1,8 @@
-"""Copied from ../serve-threads/ unchanged but for this line. Two settings come from the environment:
-PARITY_MODELS, the model directory (v0.6.0's models when unset), and PARITY_QUERY,
-a query added to every request (`mode=turbo` for the turbo gate; none when unset).
+"""Copied from ../serve-threads/ unchanged but for this line. Settings from the environment:
+PARITY_MODELS, the model directory (v0.6.0's models when unset); PARITY_QUERY,
+a query added to every request (`mode=turbo` for the turbo gate; none when unset);
+and PARITY_PER_REQUEST, photos per request (16 when unset; added by the amendment
+to gate 4, see PROTOCOL.md).
 
 A minimal client for `tintype serve`, shared by the parity and speed scripts here.
 
@@ -20,7 +22,8 @@ import urllib.request
 
 MODELS = os.environ.get('PARITY_MODELS', '/Users/aaron/Code/veracity-scratch/wt-main-3509325b/models')
 QUERY = os.environ.get('PARITY_QUERY', '')
-PER_REQUEST = 16
+# Photos per request: 16, or PARITY_PER_REQUEST (1 for gate 4's amended check, PROTOCOL.md).
+PER_REQUEST = int(os.environ.get('PARITY_PER_REQUEST', '16'))
 
 
 def multipart(files):

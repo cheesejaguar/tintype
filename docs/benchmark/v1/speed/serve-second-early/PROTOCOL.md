@@ -140,6 +140,42 @@ quiet check (see Speed).
    - each server's disagreements with its own `batch` rows on the same
      files for both binaries.
 
+**Amendment to gate 4, before any timed pass (02:56 on 2026-12-02).**
+
+- **What happened.** Gate 4's first run ([parity_turbo.txt](parity_turbo.txt))
+  had `batch --turbo` byte-identical. But 2 of 2,000 served turbo results
+  differed between B and C. Both were in one request, and both differed in
+  the last bits of the logit only (1.2851076 against 1.2851077, and
+  0.6083722 against 0.6083720), with no verdict changed.
+- **Why it can't be the change.** A turbo request has no second network
+  (`Job::execute` drops it), so on this branch `serve` takes main's path.
+- **What main does by itself.** The investigation
+  [turbo_repeat.py](turbo_repeat.py) ([turbo_repeat.txt](turbo_repeat.txt))
+  ran B as two servers and C as a third, each scoring the speed sample in
+  turbo twice.
+  - B's passes differed from each other on 0 or 1 files, the same way.
+  - C's passes differed from each other on 1 file.
+  - The files that differ change from pass to pass.
+  - So turbo serving is not deterministic on main. On the CPU engine a
+    view's sums depend on which views share its run. In a request, that
+    follows the order in which the two decode workers finish.
+- **Why the gate changes.** As written, gate 4 cannot hold even for B
+  against itself. It now reads:
+  1. `batch --turbo` byte-identical. This held in the first run.
+  2. Every served turbo result identical, with requests of one photo, so
+     that no photo shares a run with another's views. That makes the
+     comparison deterministic. The run is [parity_serve.py](parity_serve.py)
+     `folder` with `PARITY_PER_REQUEST=1`, a setting added to
+     [serve_client.py](serve_client.py) for this.
+  3. With requests of 16, the differing served results are reported, as in
+     the first run and the investigation. Each must differ in the logit's
+     last bits only, with no verdict changed.
+  4. Disagreements between `serve` and `batch --turbo` are on the same
+     files for both binaries, as before.
+- **Disclosure.** Round 3's disclosed finding may owe something to the same
+  effect: a first build there, which gave turbo every thread, changed 1
+  turbo result in 320.
+
 Gates 1 to 5 come before the timed runs. Gate 6 may run before or after
 them, but never during a timed pass, and its chunks resume where they
 stopped. The timed results count only if every gate passes.
