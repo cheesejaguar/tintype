@@ -1,0 +1,22 @@
+18:23:26 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 1 B: 11.887 s, 5.943 ms/image, load 1.84, gpu 0%, busy corespotlightd:334.7, same True
+18:23:53 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 1 C: 8.881 s, 4.440 ms/image, load 2.63, gpu 0%, busy -, same True
+18:24:17 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 2 C: 8.819 s, 4.409 ms/image, load 2.69, gpu 0%, busy -, same True
+18:24:41 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 2 B: 11.791 s, 5.895 ms/image, load 2.74, gpu 0%, busy -, same True
+18:25:08 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 3 B: 11.693 s, 5.847 ms/image, load 3.03, gpu 0%, busy -, same True
+18:25:35 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 3 C: 8.894 s, 4.447 ms/image, load 2.79, gpu 0%, busy -, same True
+18:25:59 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 4 C: 8.767 s, 4.383 ms/image, load 2.49, gpu 0%, busy -, same True
+18:26:23 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 4 B: 11.772 s, 5.886 ms/image, load 2.21, gpu 0%, busy diskimagesiod:94.7, same True
+18:26:50 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 5 B: 11.691 s, 5.846 ms/image, load 2.53, gpu 0%, busy -, same True
+18:27:16 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 5 C: 8.770 s, 4.385 ms/image, load 2.40, gpu 0%, busy -, same True
+B: median 11.772 s, 5.886 ms/image, 170 images/s, ratio to B 1.000
+C: median 8.819 s, 4.409 ms/image, 227 images/s, ratio to B 0.749

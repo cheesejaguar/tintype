@@ -1,0 +1,10 @@
+part	round	detector	seconds	ms_per_image	load1	gpu_before	busy	output
+c	1	Tintype main e38661af (B)	3.46	1.729	2.77	0	-	2000
+c	1	Tintype this branch (C)	3.49	1.743	2.98	0	Python:39.0	2000
+c	1	BSF (AIGIBench release)	5.63	2.816	3.23	0	diskimagesiod:95.7	BSF-main: scored 1984, flagged 1069
+c	2	Tintype this branch (C)	4.05	2.024	3.74	0	-	2000
+c	2	BSF (AIGIBench release)	5.53	2.764	4.68	0	com.apple.WebKit.WebContent:35.7;mediaanalysisd:109.6	BSF-main: scored 1984, flagged 1069
+c	2	Tintype main e38661af (B)	3.46	1.730	4.38	0	-	2000
+c	3	BSF (AIGIBench release)	5.74	2.870	3.51	0	mediaanalysisd:98.3	BSF-main: scored 1984, flagged 1069
+c	3	Tintype main e38661af (B)	3.41	1.704	2.66	0	corespotlightd:174.1;Python:45.0	2000
+c	3	Tintype this branch (C)	3.39	1.697	4.38	0	Python:28.3	2000
