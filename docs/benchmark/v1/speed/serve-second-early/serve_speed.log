@@ -1,0 +1,22 @@
+03:02:53 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 1 B: 8.650 s, 4.325 ms/image, load 2.65, gpu 0%, busy -, same True
+03:03:17 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 1 C: 8.311 s, 4.156 ms/image, load 2.40, gpu 0%, busy linkd:30.9, same True
+03:03:40 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 2 C: 8.097 s, 4.049 ms/image, load 1.86, gpu 0%, busy -, same True
+03:04:03 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 2 B: 8.542 s, 4.271 ms/image, load 1.65, gpu 0%, busy python:47.8, same True
+03:04:27 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 3 B: 8.429 s, 4.214 ms/image, load 2.55, gpu 0%, busy python:82.1, same True
+03:04:51 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 3 C: 8.167 s, 4.084 ms/image, load 2.16, gpu 0%, busy python:40.6, same True
+03:05:14 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 4 C: 8.222 s, 4.111 ms/image, load 1.71, gpu 0%, busy -, same True
+03:05:37 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 4 B: 8.536 s, 4.268 ms/image, load 1.87, gpu 0%, busy -, same True
+03:06:01 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 5 B: 8.461 s, 4.231 ms/image, load 1.62, gpu 0%, busy com.apple.WebKit.WebContent:63.8;python:82.1, same True
+03:06:25 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 5 C: 8.199 s, 4.099 ms/image, load 1.28, gpu 0%, busy diskimagesiod:60.0, same True
+B: median 8.536 s, 4.268 ms/image, 234 images/s, ratio to B 1.000
+C: median 8.199 s, 4.099 ms/image, 244 images/s, ratio to B 0.961

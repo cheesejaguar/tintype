@@ -1,0 +1,27 @@
+03:09:09 cargo, rustc or another tintype running, or the GPU busy; waiting
+03:09:25 cargo, rustc or another tintype running, or the GPU busy; waiting
+(c) round 1 Tintype main 3efdfec6 (B): 3.37 s, 1.684 ms/image, load 1.44, gpu 0%, busy -
+03:09:44 cargo, rustc or another tintype running, or the GPU busy; waiting
+03:10:00 cargo, rustc or another tintype running, or the GPU busy; waiting
+(c) round 1 Tintype this branch (C): 3.36 s, 1.682 ms/image, load 1.27, gpu 0%, busy -
+03:10:19 cargo, rustc or another tintype running, or the GPU busy; waiting
+03:10:39 cargo, rustc or another tintype running, or the GPU busy; waiting
+(c) round 1 BSF (AIGIBench release): 5.04 s, 2.522 ms/image, load 2.31, gpu 0%, busy -
+03:10:59 cargo, rustc or another tintype running, or the GPU busy; waiting
+03:11:15 cargo, rustc or another tintype running, or the GPU busy; waiting
+(c) round 2 Tintype this branch (C): 3.34 s, 1.669 ms/image, load 1.91, gpu 0%, busy -
+03:11:33 cargo, rustc or another tintype running, or the GPU busy; waiting
+03:11:52 cargo, rustc or another tintype running, or the GPU busy; waiting
+(c) round 2 BSF (AIGIBench release): 4.99 s, 2.496 ms/image, load 1.72, gpu 0%, busy -
+03:12:12 cargo, rustc or another tintype running, or the GPU busy; waiting
+03:12:27 cargo, rustc or another tintype running, or the GPU busy; waiting
+(c) round 2 Tintype main 3efdfec6 (B): 3.33 s, 1.665 ms/image, load 2.51, gpu 0%, busy -
+03:12:46 cargo, rustc or another tintype running, or the GPU busy; waiting
+03:13:05 cargo, rustc or another tintype running, or the GPU busy; waiting
+(c) round 3 BSF (AIGIBench release): 5.07 s, 2.533 ms/image, load 2.86, gpu 0%, busy -
+03:13:25 cargo, rustc or another tintype running, or the GPU busy; waiting
+03:13:40 cargo, rustc or another tintype running, or the GPU busy; waiting
+(c) round 3 Tintype main 3efdfec6 (B): 3.34 s, 1.672 ms/image, load 2.12, gpu 0%, busy -
+03:13:59 cargo, rustc or another tintype running, or the GPU busy; waiting
+03:14:14 cargo, rustc or another tintype running, or the GPU busy; waiting
+(c) round 3 Tintype this branch (C): 3.38 s, 1.689 ms/image, load 2.09, gpu 0%, busy mediaanalysisd:117.5
