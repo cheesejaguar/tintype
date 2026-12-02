@@ -929,6 +929,22 @@ fn score_uploads(
             (Some(_), Some(_)) => crate::detector::KeptPhotos::new(images.len(), SERVE_KEPT_BYTES),
             _ => crate::detector::KeptPhotos::none(),
         };
+        // The inference worker scores one request at a time, so for a network
+        // on the GPU a request's photos are decoded on every inference thread,
+        // as `batch` decodes on every processor (`RAYON_NUM_THREADS` sets that
+        // share where a host gives the server fewer processors than it shows).
+        // A network on the CPU engine (turbo, or a host without a GPU) keeps
+        // two decode workers: its threads are busy with the network itself,
+        // and its sums depend on how views are grouped into runs, which the
+        // number of workers changes. GPU runs give the same logits however
+        // views are grouped (`gpu_runs`).
+        let workers = |net: &Detector, n: usize| {
+            if net.device().is_cpu() {
+                2
+            } else {
+                rayon::current_num_threads().clamp(1, n.max(1))
+            }
+        };
         let decode_kept = |i: usize| {
             let image = decode_image(&images[i].1.bytes).ok().filter(|_| !cancelled())?;
             kept.keep(i, &image);
@@ -943,7 +959,7 @@ fn score_uploads(
             // Early exit takes each photo as `KeptPhotos` keeps it, shared
             // rather than copied, so that a photo's later views are cut out
             // only if a stage gets to them (as in `batch`).
-            Some(exit) => photo.score_staged_frames(images.len(), 2, exit, 1, |i| {
+            Some(exit) => photo.score_staged_frames(images.len(), workers(photo, images.len()), exit, 1, |i| {
                 if cancelled() {
                     return None;
                 }
@@ -951,7 +967,7 @@ fn score_uploads(
                 Some(vec![kept.keep_shared(i, image)])
             }),
             None => {
-                let (scores, time) = photo.score_stream(images.len(), 2, |i| {
+                let (scores, time) = photo.score_stream(images.len(), workers(photo, images.len()), |i| {
                     if cancelled() {
                         return None;
                     }
@@ -984,7 +1000,7 @@ fn score_uploads(
                 kept.discard(k);
             }
             if !pick.is_empty() {
-                let (res, _) = second.score_stream(pick.len(), 2, |j| {
+                let (res, _) = second.score_stream(pick.len(), workers(second, pick.len()), |j| {
                     if cancelled() {
                         return None;
                     }
