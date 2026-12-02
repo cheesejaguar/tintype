@@ -53,7 +53,8 @@ FIELDS = ["path", "label", "set", "generator", "source", "revision", "container"
 def read_manifest(path):
     with gzip.open(path, "rt", newline="") as f:
         rows = list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
-    if not rows or list(rows[0].keys()) != FIELDS:
+    # v2 manifests add trailing columns (`group`); the first ten are v1's
+    if not rows or list(rows[0].keys())[:len(FIELDS)] != FIELDS:
         sys.exit(f"{path}: expected columns {FIELDS}")
     return rows
 

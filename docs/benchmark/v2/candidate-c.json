@@ -1,0 +1,53 @@
+{
+ "candidate": "C",
+ "registered": "2026-12-01, before draw A's build starts (no v2 file listed yet)",
+ "protocol": "docs/benchmark/v2/PROTOCOL.md, section 'Candidate C'",
+ "build_commit": "23f44029678b16440aa90d6da1bc030d5968990b",
+ "build_branch": "exp/default-precision (PR #69, not merged)",
+ "spec": {
+  "path": "models/tintype.json",
+  "bytes": 3880,
+  "sha256": "a5df663ac39ffcff86212613ea2320917195594236e520c38a6b987f8b82a6c8",
+  "pinned_at": "8525f523 (unchanged at 23f44029; unchanged since 156d88bf)"
+ },
+ "model_files_at_build_commit": {
+  "models/tintype.safetensors": "1187032f067cba5543743109bf3cb0f0f6c10666d5f715715bfff5aec16c62d3",
+  "models/tintype.json": "a5df663ac39ffcff86212613ea2320917195594236e520c38a6b987f8b82a6c8",
+  "models/commfor-384.safetensors": "b89f36275f3bf5e2b040eee36597a8f19db051bff9a473a9cf7b2466284fb387"
+ },
+ "rows": {
+  "c-default": "score > 0.5",
+  "c-precise": "score > t_C, compared as f32 (the build's PRECISE_CUTOFF)"
+ },
+ "t_C": 0.9540287852287292,
+ "t_C_f32": "0.9540288",
+ "rule": "t2's rule (docs/benchmark/v1/tpb-strict-claim/PROTOCOL.md): the lowest cutoff with at most floor(G/2) = 45 of v1 open's 11,486 real files above it, G = 90 = GPTTrace's open-split false flags; fitted on v1 open only",
+ "fit_record": "docs/default-precision/precise_fit.json at 23f44029; research protocol d0b15268, fit 19ca07fc",
+ "open_split": {
+  "C_at_t2C": {
+   "precision": 99.59868010345136,
+   "recall": 82.87940630797773,
+   "tp": 11168,
+   "fp": 45
+  },
+  "C_at_0.5": {
+   "precision": 99.1518034086405,
+   "recall": 92.82374768089053,
+   "tp": 12508,
+   "fp": 107
+  },
+  "gpttrace": {
+   "precision": 99.10661107802264,
+   "recall": 74.09276437847866,
+   "tp": 9984,
+   "fp": 90
+  },
+  "v060_at_t2": {
+   "precision": 99.59985772719189,
+   "recall": 83.1243042671614,
+   "fp": 45
+  }
+ },
+ "ties_at_t_C": 1,
+ "how_scored": "the build at 23f44029, `batch --json --precise`, once over draw A in each condition; c-default from the same scores at 0.5; the read checks verdict == (score > t_C)"
+}
