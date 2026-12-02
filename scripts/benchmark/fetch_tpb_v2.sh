@@ -84,46 +84,40 @@ mediaeval() {
 sidset() {
   # Google Drive serves large files after a virus-scan notice; confirm=t skips it.
   # If it answers with a sign-in page instead, the file is dropped (Addendum 1).
-  local out="$SRC/sidset/test.zip"
-  get "https://drive.usercontent.google.com/download?id=1_ivsEV5e14efuv93tJgXjWOondYnEC2G&export=download&confirm=t" "$out" || return 1
-  if ! head -c 4 "$out" | xxd -p | grep -q '^504b0304'; then
-    say "SID-Set test.zip is not a zip (Google Drive refused?); see $out"; mv "$out" "$out.notzip"; rm -f "$out.ok"; return 1
-  fi
+  # A "Quota exceeded" page is Drive throttling a busy file, not a sign-in: retried every
+  # 30 minutes, up to SID_TRIES times (default 8). Only a real zip is recorded.
+  local out="$SRC/sidset/test.zip" t sha
+  local url="https://drive.usercontent.google.com/download?id=1_ivsEV5e14efuv93tJgXjWOondYnEC2G&export=download&confirm=t"
+  mkdir -p "$SRC/sidset"
+  [ -f "$out.ok" ] && { say "have $out"; return 0; }
+  for t in $(seq 1 "${SID_TRIES:-8}"); do
+    rm -f "$out.part"
+    curl -fL --retry 8 --retry-delay 20 --retry-all-errors -A "$UA" -o "$out.part" "$url" || { say "FAILED $url"; return 1; }
+    if head -c 4 "$out.part" | xxd -p | grep -q '^504b0304'; then
+      sha=$(shasum -a 256 "$out.part" | cut -d' ' -f1)
+      mv "$out.part" "$out" && touch "$out.ok"
+      printf '%s\t%s\t%s\t%s\n' "${out#$SRC/}" "$(stat -f %z "$out")" "$sha" "$url" >> "$SRC/fetched.tsv"
+      say "ok $out $sha"; return 0
+    fi
+    mv "$out.part" "$out.notzip"
+    if grep -q "Quota exceeded" "$out.notzip"; then
+      say "SID-Set: Google Drive quota exceeded (try $t); retrying in 30 minutes"; sleep 1800
+    else
+      say "SID-Set test.zip is not a zip (Google Drive refused?); see $out.notzip"; return 1
+    fi
+  done
+  say "SID-Set test.zip is not a zip (Google Drive quota still exceeded); see $out.notzip"; return 1
 }
 
 mllm() {
-  # the whole repository at the pin; each file then checked against its LFS SHA-256
+  # the whole repository at the pin, file by file at a fixed rate (Hugging Face limits
+  # anonymous API calls per IP); each LFS file checked against its SHA-256 as it streams
   local d="$SRC/mllm" rev=651a325f0ece2744c21d6c68280d2aaac227177b
   [ -f "$d/verified.ok" ] && { say "have mllm"; return 0; }
-  HF_HUB_DISABLE_TELEMETRY=1 "$PY" - "$d" "$rev" <<'EOF' 2>&1 | tee -a "$LOG"
-import hashlib, json, os, sys, urllib.request
-from concurrent.futures import ThreadPoolExecutor
-from huggingface_hub import snapshot_download
-d, rev = sys.argv[1], sys.argv[2]
-repo = "zr-zhang/MLLM-Generated-Image-Detection-Dataset"
-snapshot_download(repo, repo_type="dataset", revision=rev, local_dir=d, max_workers=16)
-files, url = [], f"https://huggingface.co/api/datasets/{repo}/tree/{rev}?recursive=true"
-while url:
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "tpb-v2-fetch/1"}), timeout=120) as r:
-        files += [f for f in json.loads(r.read()) if f["type"] == "file"]
-        nxt = [p.split(";")[0].strip("<> ") for p in r.headers.get("Link", "").split(",") if 'rel="next"' in p]
-        url = nxt[0] if nxt else None
-def check(f):
-    p = os.path.join(d, f["path"])
-    want = (f.get("lfs") or {}).get("oid")
-    if not want:
-        return None
-    h = hashlib.sha256(open(p, "rb").read()).hexdigest()
-    return None if h == want else f["path"]
-with ThreadPoolExecutor(16) as ex:
-    bad = [b for b in ex.map(check, files) if b]
-json.dump(files, open(os.path.join(d, "tree.json"), "w"))
-print(f"mllm: {len(files)} files, {len(bad)} LFS mismatches", bad[:5])
-if bad:
-    sys.exit(1)
-open(os.path.join(d, "verified.ok"), "w").close()
-EOF
-  [ -f "$d/verified.ok" ] && printf 'mllm/\t-\t-\thf:zr-zhang/MLLM-Generated-Image-Detection-Dataset@%s (per-file LFS SHA-256 checked)\n' "$rev" >> "$SRC/fetched.tsv"
+  "$PY" -I "$(dirname "$0")/hf_files.py" zr-zhang/MLLM-Generated-Image-Detection-Dataset "$rev" "$d" \
+    --rate "${HF_RATE:-6}" --workers "${HF_WORKERS:-16}" 2>&1 | tee -a "$LOG"
+  [ -f "$d/verified.ok" ] || return 1
+  printf 'mllm/\t-\t-\thf:zr-zhang/MLLM-Generated-Image-Detection-Dataset@%s (per-file LFS SHA-256 checked)\n' "$rev" >> "$SRC/fetched.tsv"
 }
 
 srcs=("$@"); [ ${#srcs[@]} -eq 0 ] && srcs=(mediaeval sidset rrdataset mllm csafe aigcguard)

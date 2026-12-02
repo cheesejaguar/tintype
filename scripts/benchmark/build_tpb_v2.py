@@ -270,8 +270,21 @@ def cmd_refs(a):
             if i % 20000 == 0:
                 out.flush()
                 print(f"  rule 5 refs {i}/{len(todo)}", flush=True)
-    n_bad = sum(1 for line in open(cache_p) if line.rstrip("\n").endswith("\t-"))
-    rep.append(f"rule 5 references hashed; {n_bad} unreadable (no hash)")
+    # a retried path is appended again: keep each path's last entry
+    last = {}
+    for line in open(cache_p):
+        p, h = line.rstrip("\n").split("\t")
+        last[p] = h
+    with open(str(cache_p) + ".part", "w") as out:
+        for p, h in last.items():
+            out.write(f"{p}\t{h}\n")
+    os.replace(str(cache_p) + ".part", cache_p)
+    bad = [p for p, h in last.items() if h == "-"]
+    gone = sum(1 for p in bad if not os.path.exists(p))
+    video = sum(1 for p in bad if os.path.exists(p) and re.search(r"\.(mp4|mov|webm|mkv|avi)$", p, re.I))
+    rep.append(f"rule 5 references hashed: {len(last) - len(bad)} with a pHash; {len(bad)} without one "
+               f"({gone} listed in a manifest but not on the share, {video} videos, "
+               f"{len(bad) - gone - video} undecodable). Those get rules 1-4 only.")
     (WORK / "refs-report.txt").write_text("\n".join(rep) + "\n")
     print(rep[-1])
 
@@ -315,8 +328,12 @@ def enumerate_source(name):
     if name == "aigcguard":
         parts = sorted(glob.glob(f"{SRC}/aigcguard/AIGCGuard.tar.part_0[0-8]"))
         gens = set(AIGCGUARD_GENERATORS)
+        dirs = collections.Counter()  # every member's folder, for the build report
         for m, read in tar_members(parts, "r|"):
             p = m.name
+            dirs[re.sub(r"[^/]+$", "", p)] += 1
+            if sum(dirs.values()) % 50000 == 0:
+                (WORK / "names-aigcguard-dirs.txt").write_text("".join(f"{v:8d} {k}\n" for k, v in sorted(dirs.items())))
             stem = Path(p).stem
             if "/real/" in p and is_image(p):
                 yield "aigcguard-real", "0", "real:aigcguard-real", p, "AIGCGuard.tar", f"aigcguard:{stem}", read
@@ -326,6 +343,7 @@ def enumerate_source(name):
                     yield f"aigcguard-{g.group(1)}", "1", g.group(1), p, "AIGCGuard.tar", f"aigcguard:{stem}", read
                 elif p.endswith(".jsonl") or p.endswith(".json"):
                     yield "_meta", "", "", p, "AIGCGuard.tar", "", read
+        (WORK / "names-aigcguard-dirs.txt").write_text("".join(f"{v:8d} {k}\n" for k, v in sorted(dirs.items())))
     elif name == "rrdataset":
         attr = rr_attribution()
         for m, read in tar_members(f"{SRC}/rrdataset/RRDataset_test.tar.gz", "r|gz"):
@@ -336,11 +354,13 @@ def enumerate_source(name):
                 if m.size < 64 << 20:
                     yield "_meta", "", "", p, "RRDataset_test.tar.gz", "", read
                 continue
-            if "/real_images/" in p:
+            # Addendum 1 calls these folders real_images/ and ai_images/; the archive names them
+            # original/real/ and original/ai/ (the same two classes; see the build report)
+            if re.search(r"/original/real(_images)?/", "/" + p):
                 keep, gen = attr["real"](p)
                 if keep:
                     yield "rrdataset-real", "0", "real:rrdataset-real", p, "RRDataset_test.tar.gz", f"rrdataset:{attr['group'](p)}", read
-            elif "/ai_images/" in p:
+            elif re.search(r"/original/ai(_images)?/", "/" + p):
                 keep, gen = attr["ai"](p)
                 if keep:
                     s = f"rrdataset-{slug(gen)}" if gen else "rrdataset-ai"
@@ -602,6 +622,14 @@ def cmd_select(a):
             top, n = by_src.most_common(1)[0]
             if n <= SOURCE_CAP * total:
                 break
+            if len(by_src) * SOURCE_CAP < 1:
+                # with 3 or fewer sources some source must hold over 30%: the cap cannot be met,
+                # and repeated cutting would only shrink every set towards zero
+                rep.append(f"30% cap, class {lab}: cannot be met with {len(by_src)} sources "
+                           f"({dict(by_src)}); the build stops here")
+                (WORK / "select-report.txt").write_text("\n".join(rep) + "\n")
+                print("\n".join(rep))
+                sys.exit(2)
             target = (3 * (total - n)) // 7
             keys = sorted(k for k in chosen if k[1] == lab and source_of[k[0]] == top)
             sizes_k = {k: len(chosen[k]) for k in keys}
@@ -808,7 +836,7 @@ LICENCES = {
 def cmd_report(a):
     """docs/benchmark/v2/blind-a-build.txt and SOURCES.md from the stages' outputs."""
     parts = []
-    for name in ("build-header.txt", "refs-report.txt"):
+    for name in ("build-header.txt", "build-notes.txt", "refs-report.txt"):
         p = WORK / name
         if p.exists():
             parts.append(p.read_text().rstrip())
