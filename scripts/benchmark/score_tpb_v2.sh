@@ -103,8 +103,13 @@ score)
       t0=$(date +%s)
       case $d in
         commfor|swinv2) $CMD --manifest $S/files.$c.manifest.tsv --out $o 2> $S/$d.$c.err || { echo "$d $c exited $?"; exit 1; } ;;
-        # 123: some batch had an input it could not decode (exit 1); those rows carry an `error`, and the read drops them
-        *) xargs -0 -n 1500 $CMD < $S/files.$c > $o 2> $S/$d.$c.err || [ $? -eq 123 ] ;;
+        # A batch with an input it could not decode exits 1; those rows carry an `error` and the read drops them. macOS
+        # xargs then exits 1 (GNU xargs: 123; the first run stopped here, after v060 as-delivered had written every row).
+        # Accept that only with a row for every file: a batch that stopped or crashed leaves rows missing, and stops.
+        *) xargs -0 -n 1500 $CMD < $S/files.$c > $o 2> $S/$d.$c.err || {
+             x=$?; n=$(tr -cd '\0' < $S/files.$c | wc -c | tr -d ' '); r=$(wc -l < $o | tr -d ' ')
+             [ $x -eq 1 ] && [ "$r" = "$n" ] || { echo "$d $c: xargs exited $x with $r of $n rows"; exit 1; }
+             echo "$d $c: xargs exited 1 with all $n rows (inputs it could not decode: $d.$c.err)"; } ;;
       esac
       dt=$(( $(date +%s) - t0 ))
       echo "$d $c: $(wc -l < $o | tr -d ' ') rows in $dt s; load $(uptime | sed 's/.*averages: //')"
