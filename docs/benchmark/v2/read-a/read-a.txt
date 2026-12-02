@@ -1,0 +1,199 @@
+fc: dropped from every comparison {'0': 2, '1': 0} (0: 0.014%, 1: 0.000%); unscored by detector {'gpttrace': {'0': 1, '1': 0}}; no fc copy 1
+  checks {'precise_verdict_not_score_above_t2': 0, 'precise_cutoff_not_t2': 0, 'c_precise_verdict_not_score_above_tC': 0, 'c_precise_cutoff_not_tC': 0, 'gpttrace_score_not_sigmoid': 0, 'duplicate_rows': {'v060': 0, 'c': 0, 'gpttrace': 0}}
+as-delivered: dropped from every comparison {'0': 4, '1': 0} (0: 0.028%, 1: 0.000%); unscored by detector {'precise': {'0': 1, '1': 0}, 'default': {'0': 1, '1': 0}, 'c-precise': {'0': 1, '1': 0}, 'c-default': {'0': 1, '1': 0}, 'gpttrace': {'0': 4, '1': 0}, 'commfor': {'0': 1, '1': 0}, 'swinv2': {'0': 1, '1': 0}}; no fc copy 0
+  checks {'precise_verdict_not_score_above_t2': 0, 'precise_cutoff_not_t2': 0, 'c_precise_verdict_not_score_above_tC': 0, 'c_precise_cutoff_not_tC': 0, 'gpttrace_score_not_sigmoid': 0, 'duplicate_rows': {'v060': 0, 'c': 0, 'gpttrace': 0}}
+
+t2 0.9899039268493652, t_C 0.9540287852287292; GPTTrace flagged at sigmoid(logit - 3.562) > 0.5; 46 of 46 sets format-flagged
+
+pooled (bar): 25742 files (11250 AI, 14492 real)
+  detector     precision [95%]          recall [95%]             real flagged %       recall at 1% FPR
+  precise      98.89 [98.61, 99.13]     53.61 [52.75, 54.55]      0.47 [0.37, 0.59]      n/a  
+  default      97.87 [97.54, 98.18]     68.11 [67.27, 68.99]      1.15 [0.98, 1.33]     65.97 [63.42, 68.48]
+  c-precise    99.00 [98.75, 99.22]     53.59 [52.70, 54.55]      0.42 [0.32, 0.52]      n/a  
+  c-default    98.55 [98.27, 98.81]     64.72 [63.83, 65.61]      0.74 [0.61, 0.88]     67.88 [66.07, 69.46]
+  gpttrace     98.44 [98.18, 98.70]     74.81 [73.99, 75.59]      0.92 [0.77, 1.08]     75.59 [73.56, 77.03]
+  commfor      92.25 [91.42, 93.06]     33.12 [32.26, 33.99]      2.16 [1.92, 2.41]     23.47 [21.06, 26.04]
+  swinv2       85.16 [84.46, 85.89]     59.65 [58.75, 60.52]      8.07 [7.62, 8.52]     40.61 [39.08, 42.58]
+  P           precise - gpttrace       precision +0.44 [+0.18, +0.71] | recall -21.20 [-22.00, -20.32] | fpr -0.45 [-0.59, -0.31]
+  D           default - gpttrace       precision -0.58 [-0.89, -0.26] | recall -6.70 [-7.43, -5.90] | fpr +0.23 [+0.06, +0.41] | recall_at_1pct_fpr -9.62 [-11.77, -7.00]
+  CP          c-precise - gpttrace     precision +0.55 [+0.28, +0.83] | recall -21.22 [-22.02, -20.31] | fpr -0.50 [-0.65, -0.36]
+  CD          c-default - gpttrace     precision +0.11 [-0.17, +0.39] | recall -10.09 [-10.84, -9.30] | fpr -0.18 [-0.34, -0.02] | recall_at_1pct_fpr -7.71 [-9.43, -5.74]
+  CR precise  c-precise - precise      precision +0.11 [-0.09, +0.31] | recall -0.02 [-0.60, +0.56] | fpr -0.05 [-0.13, +0.03]
+  CR default  c-default - default      precision +0.68 [+0.47, +0.91] | recall -3.39 [-3.83, -2.94] | fpr -0.41 [-0.54, -0.30] | recall_at_1pct_fpr +1.91 [+0.19, +3.56]
+
+pooled, other condition: 25740 files (11250 AI, 14490 real)
+  detector     precision [95%]          recall [95%]             real flagged %       recall at 1% FPR
+  precise      98.91 [98.70, 99.13]     72.08 [71.28, 72.94]      0.61 [0.49, 0.74]      n/a  
+  default      97.68 [97.39, 97.98]     86.09 [85.43, 86.76]      1.59 [1.38, 1.79]     80.80 [78.52, 83.15]
+  c-precise    99.08 [98.87, 99.29]     73.95 [73.13, 74.80]      0.53 [0.41, 0.66]      n/a  
+  c-default    98.27 [98.02, 98.54]     85.52 [84.86, 86.18]      1.17 [0.99, 1.35]     84.44 [82.96, 85.73]
+  gpttrace     98.58 [98.33, 98.84]     71.69 [70.84, 72.47]      0.80 [0.66, 0.95]     73.72 [72.07, 75.33]
+  commfor      93.70 [93.15, 94.29]     50.12 [49.22, 51.05]      2.62 [2.36, 2.86]     36.28 [34.11, 39.04]
+  swinv2       86.15 [85.50, 86.84]     70.00 [69.12, 70.82]      8.74 [8.26, 9.19]     45.19 [43.55, 46.73]
+  P           precise - gpttrace       precision +0.33 [+0.08, +0.59] | recall +0.39 [-0.53, +1.32] | fpr -0.19 [-0.33, -0.04]
+  D           default - gpttrace       precision -0.90 [-1.21, -0.58] | recall +14.40 [+13.56, +15.25] | fpr +0.79 [+0.58, +0.99] | recall_at_1pct_fpr +7.08 [+4.72, +9.49]
+  CP          c-precise - gpttrace     precision +0.50 [+0.27, +0.75] | recall +2.26 [+1.32, +3.18] | fpr -0.27 [-0.41, -0.14]
+  CD          c-default - gpttrace     precision -0.31 [-0.59, -0.01] | recall +13.83 [+12.99, +14.73] | fpr +0.37 [+0.18, +0.54] | recall_at_1pct_fpr +10.73 [+8.93, +12.36]
+  CR precise  c-precise - precise      precision +0.17 [-0.00, +0.35] | recall +1.87 [+1.28, +2.44] | fpr -0.08 [-0.19, +0.01]
+  CR default  c-default - default      precision +0.59 [+0.41, +0.77] | recall -0.57 [-0.89, -0.27] | fpr -0.42 [-0.55, -0.30] | recall_at_1pct_fpr +3.64 [+1.76, +5.40]
+
+without sources above 25% of either class: 8999 files (4500 AI, 4499 real)
+  detector     precision [95%]          recall [95%]             real flagged %       recall at 1% FPR
+  precise      99.70 [99.50, 99.86]     80.20 [79.07, 81.40]      0.24 [0.11, 0.40]      n/a  
+  default      98.99 [98.65, 99.30]     88.91 [88.00, 89.84]      0.91 [0.62, 1.22]     89.20 [87.58, 90.82]
+  c-precise    99.86 [99.72, 99.97]     80.53 [79.38, 81.73]      0.11 [0.02, 0.22]      n/a  
+  c-default    99.57 [99.35, 99.77]     87.40 [86.42, 88.40]      0.38 [0.20, 0.58]     89.47 [88.62, 90.38]
+  gpttrace     99.42 [99.18, 99.65]     94.64 [94.00, 95.31]      0.56 [0.33, 0.78]     95.58 [94.91, 96.20]
+  commfor      98.50 [98.04, 98.93]     59.93 [58.47, 61.42]      0.91 [0.64, 1.20]     60.36 [57.49, 63.13]
+  swinv2       89.85 [89.05, 90.68]     87.58 [86.67, 88.53]      9.89 [9.00, 10.76]    74.29 [72.29, 76.20]
+  P           precise - gpttrace       precision +0.28 [-0.01, +0.56] | recall -14.44 [-15.58, -13.29] | fpr -0.31 [-0.56, -0.04]
+  D           default - gpttrace       precision -0.43 [-0.82, -0.08] | recall -5.73 [-6.64, -4.82] | fpr +0.36 [+0.04, +0.71] | recall_at_1pct_fpr -6.38 [-7.96, -4.78]
+  CP          c-precise - gpttrace     precision +0.45 [+0.18, +0.70] | recall -14.11 [-15.24, -12.96] | fpr -0.44 [-0.67, -0.20]
+  CD          c-default - gpttrace     precision +0.15 [-0.14, +0.43] | recall -7.24 [-8.22, -6.29] | fpr -0.18 [-0.42, +0.09] | recall_at_1pct_fpr -6.11 [-6.98, -5.11]
+  CR precise  c-precise - precise      precision +0.17 [-0.03, +0.38] | recall +0.33 [-0.47, +1.09] | fpr -0.13 [-0.31, +0.02]
+  CR default  c-default - default      precision +0.58 [+0.31, +0.86] | recall -1.51 [-1.96, -1.07] | fpr -0.53 [-0.78, -0.29] | recall_at_1pct_fpr +0.27 [-0.93, +1.56]
+
+GPTTrace-unseen subset (AIGCGuard): 4875 files (3375 AI, 1500 real)
+  detector     precision [95%]          recall [95%]             real flagged %       recall at 1% FPR
+  precise      96.33 [95.32, 97.25]     39.64 [38.01, 41.21]      3.40 [2.53, 4.33]      n/a  
+  default      95.54 [94.72, 96.35]     62.22 [60.59, 63.91]      6.53 [5.33, 7.80]     15.17 [9.42, 20.30]
+  c-precise    96.70 [95.77, 97.60]     41.72 [40.03, 43.41]      3.20 [2.33, 4.13]      n/a  
+  c-default    96.32 [95.51, 97.07]     57.39 [55.79, 59.11]      4.93 [3.87, 6.07]     10.10 [6.37, 23.73]
+  gpttrace     96.18 [95.46, 96.90]     69.45 [67.94, 70.96]      6.20 [5.00, 7.47]     17.48 [13.60, 23.32]
+  commfor      95.14 [93.56, 96.72]     17.99 [16.74, 19.32]      2.07 [1.40, 2.80]      9.63 [4.59, 15.44]
+  swinv2       89.52 [88.30, 90.75]     53.42 [51.76, 55.11]     14.07 [12.33, 15.87]    8.30 [4.68, 13.45]
+  P           precise - gpttrace       precision +0.14 [-0.66, +0.92] | recall -29.81 [-31.67, -27.94] | fpr -2.80 [-3.80, -1.87]
+  D           default - gpttrace       precision -0.64 [-1.35, +0.07] | recall -7.23 [-8.95, -5.54] | fpr +0.33 [-0.80, +1.40] | recall_at_1pct_fpr -2.31 [-8.65, +3.50]
+  CP          c-precise - gpttrace     precision +0.52 [-0.25, +1.27] | recall -27.73 [-29.54, -25.81] | fpr -3.00 [-4.07, -2.07]
+  CD          c-default - gpttrace     precision +0.14 [-0.54, +0.87] | recall -12.06 [-13.81, -10.40] | fpr -1.27 [-2.40, -0.27] | recall_at_1pct_fpr -7.38 [-12.53, +5.30]
+  CR precise  c-precise - precise      precision +0.38 [-0.21, +0.98] | recall +2.07 [+0.86, +3.35] | fpr -0.20 [-0.80, +0.33]
+  CR default  c-default - default      precision +0.78 [+0.33, +1.28] | recall -4.83 [-5.84, -3.85] | fpr -1.60 [-2.33, -0.93] | recall_at_1pct_fpr -5.07 [-9.16, +7.50]
+
+without SID-Set (Addendum 2): 22742 files (9750 AI, 12992 real)
+  detector     precision [95%]          recall [95%]             real flagged %       recall at 1% FPR
+  precise      98.58 [98.24, 98.89]     47.06 [46.09, 48.06]      0.51 [0.39, 0.63]      n/a  
+  default      97.43 [97.02, 97.80]     63.35 [62.44, 64.30]      1.25 [1.07, 1.45]     59.63 [56.27, 62.52]
+  c-precise    98.68 [98.35, 98.98]     46.82 [45.85, 47.78]      0.47 [0.36, 0.59]      n/a  
+  c-default    98.22 [97.87, 98.53]     59.49 [58.53, 60.40]      0.81 [0.67, 0.97]     62.07 [59.90, 64.38]
+  gpttrace     98.13 [97.82, 98.43]     71.16 [70.24, 72.03]      1.02 [0.85, 1.19]     71.01 [68.43, 72.87]
+  commfor      89.80 [88.73, 90.87]     27.99 [27.14, 28.85]      2.39 [2.12, 2.65]     18.00 [16.04, 20.15]
+  swinv2       82.68 [81.83, 83.54]     53.53 [52.57, 54.45]      8.41 [7.93, 8.88]     31.60 [29.99, 33.73]
+  P           precise - gpttrace       precision +0.45 [+0.13, +0.78] | recall -24.10 [-25.04, -23.16] | fpr -0.51 [-0.67, -0.35]
+  D           default - gpttrace       precision -0.70 [-1.09, -0.30] | recall -7.81 [-8.67, -6.93] | fpr +0.24 [+0.03, +0.44] | recall_at_1pct_fpr -11.37 [-14.28, -8.41]
+  CP          c-precise - gpttrace     precision +0.55 [+0.22, +0.89] | recall -24.34 [-25.27, -23.35] | fpr -0.55 [-0.71, -0.39]
+  CD          c-default - gpttrace     precision +0.09 [-0.24, +0.43] | recall -11.67 [-12.52, -10.78] | fpr -0.21 [-0.38, -0.04] | recall_at_1pct_fpr -8.93 [-10.94, -6.22]
+  CR precise  c-precise - precise      precision +0.10 [-0.15, +0.35] | recall -0.24 [-0.85, +0.40] | fpr -0.04 [-0.13, +0.05]
+  CR default  c-default - default      precision +0.79 [+0.54, +1.05] | recall -3.87 [-4.37, -3.38] | fpr -0.45 [-0.58, -0.32] | recall_at_1pct_fpr +2.44 [+0.69, +4.96]
+
+per set, fc (one class each: recall for AI sets, real flagged for real sets)
+  aigcguard-doubao-seedream-4-0-250828         recall  precise  69.23 default  91.12 c-precise  70.41 c-default  91.12 gpttrace  83.43 commfor  52.07 swinv2  56.21
+  aigcguard-doubao-seedream-5-0-260128         recall  precise  33.73 default  64.50 c-precise  33.14 c-default  62.13 gpttrace  84.02 commfor  10.06 swinv2  30.77
+  aigcguard-ernie-image                        recall  precise  44.38 default  71.01 c-precise  46.15 c-default  65.09 gpttrace  76.92 commfor  17.75 swinv2  53.85
+  aigcguard-ernie-image-turbo                  recall  precise  23.67 default  57.99 c-precise  28.40 c-default  49.11 gpttrace  76.92 commfor   7.69 swinv2  46.75
+  aigcguard-fibo                               recall  precise  30.18 default  47.93 c-precise  34.32 c-default  45.56 gpttrace  71.60 commfor  10.65 swinv2  52.07
+  aigcguard-flux.2-dev                         recall  precise  43.20 default  72.78 c-precise  49.11 c-default  68.05 gpttrace  62.72 commfor  20.12 swinv2  57.99
+  aigcguard-flux.2-dev-turbo                   recall  precise  47.34 default  74.56 c-precise  55.62 c-default  72.78 gpttrace  85.80 commfor  10.06 swinv2  66.27
+  aigcguard-gemini-3.1-flash-image-preview     recall  precise  26.04 default  56.21 c-precise  30.77 c-default  47.93 gpttrace  66.27 commfor   8.28 swinv2  52.07
+  aigcguard-glm-image                          recall  precise  54.44 default  75.15 c-precise  55.03 c-default  75.15 gpttrace  95.86 commfor  31.36 swinv2  65.68
+  aigcguard-gpt-image-1.5                      recall  precise  30.18 default  55.03 c-precise  27.22 c-default  49.70 gpttrace  75.74 commfor   8.28 swinv2  59.17
+  aigcguard-gpt-image-2                        recall  precise  22.49 default  39.64 c-precise  21.89 c-default  32.54 gpttrace  43.20 commfor   3.55 swinv2  38.46
+  aigcguard-hidream-o1                         recall  precise  59.17 default  85.21 c-precise  66.27 c-default  84.62 gpttrace  95.27 commfor  18.34 swinv2  81.07
+  aigcguard-hunyuan-image-3.0                  recall  precise  89.35 default  95.27 c-precise  88.76 c-default  95.86 gpttrace  92.90 commfor  53.85 swinv2  68.05
+  aigcguard-ideogram-4-fp8                     recall  precise   6.51 default  15.98 c-precise   6.51 c-default  10.65 gpttrace  22.49 commfor   5.92 swinv2  14.79
+  aigcguard-longcat-image                      recall  precise  68.64 default  86.98 c-precise  71.01 c-default  86.39 gpttrace  84.62 commfor  40.24 swinv2  55.62
+  aigcguard-qwen-image-2.0                     recall  precise  11.31 default  27.38 c-precise   5.95 c-default  14.29 gpttrace  45.83 commfor   3.57 swinv2  53.57
+  aigcguard-qwen-image-2512                    recall  precise  38.10 default  66.07 c-precise  46.43 c-default  61.90 gpttrace  75.60 commfor  14.29 swinv2  62.50
+  aigcguard-real                               flagged precise   3.40 default   6.53 c-precise   3.20 c-default   4.93 gpttrace   6.20 commfor   2.07 swinv2  14.07
+  aigcguard-srpo                               recall  precise  21.43 default  44.64 c-precise  19.64 c-default  29.17 gpttrace  47.62 commfor   2.98 swinv2  63.69
+  aigcguard-z-image                            recall  precise  51.19 default  77.98 c-precise  53.57 c-default  72.62 gpttrace  44.64 commfor  33.33 swinv2  48.81
+  aigcguard-z-image-turbo                      recall  precise  22.02 default  38.69 c-precise  23.81 c-default  32.74 gpttrace  57.14 commfor   7.14 swinv2  41.07
+  csafe-iphone11                               flagged precise   0.09 default   0.09 c-precise   0.00 c-default   0.00 gpttrace   0.00 commfor   0.52 swinv2   0.35
+  csafe-note10                                 flagged precise   0.00 default   0.52 c-precise   0.00 c-default   0.26 gpttrace   0.00 commfor   9.89 swinv2  10.41
+  csafe-s20                                    flagged precise   0.09 default   0.26 c-precise   0.00 c-default   0.09 gpttrace   0.00 commfor   4.90 swinv2   5.86
+  csafe-s21                                    flagged precise   0.00 default   0.11 c-precise   0.00 c-default   0.00 gpttrace   0.00 commfor   6.22 swinv2   4.80
+  mediaeval-ai                                 recall  precise  69.73 default  83.13 c-precise  69.47 c-default  80.27 gpttrace  97.07 commfor  52.53 swinv2  92.20
+  mediaeval-real                               flagged precise   0.33 default   1.60 c-precise   0.20 c-default   0.47 gpttrace   1.07 commfor   1.47 swinv2  15.00
+  mllm-flux.2-hybrid-images                    recall  precise  80.57 default  95.05 c-precise  81.63 c-default  95.41 gpttrace  97.88 commfor  17.67 swinv2  80.21
+  mllm-flux.2-structure-images                 recall  precise  78.52 default  92.25 c-precise  79.23 c-default  91.90 gpttrace  99.30 commfor  50.70 swinv2  20.07
+  mllm-flux.2-texture-images                   recall  precise  80.43 default  85.87 c-precise  81.16 c-default  85.14 gpttrace 100.00 commfor  27.17 swinv2  64.13
+  mllm-gpt-image-2-hybrid-images               recall  precise   8.45 default  27.82 c-precise   8.45 c-default  17.61 gpttrace  22.89 commfor   3.52 swinv2  21.83
+  mllm-gpt-image-2-structure-images            recall  precise   0.35 default   6.69 c-precise   1.06 c-default   3.52 gpttrace   0.35 commfor   0.00 swinv2   0.00
+  mllm-gpt-image-2-texture-images              recall  precise  14.80 default  28.88 c-precise  13.00 c-default  23.47 gpttrace  16.61 commfor   2.17 swinv2  17.33
+  mllm-nano-banana-2-hybrid-images             recall  precise   4.93 default  16.55 c-precise   3.52 c-default  11.27 gpttrace  45.07 commfor   1.41 swinv2  31.69
+  mllm-nano-banana-2-structure-images          recall  precise   0.70 default   3.52 c-precise   0.70 c-default   2.11 gpttrace   5.63 commfor   0.70 swinv2   0.00
+  mllm-nano-banana-2-texture-images            recall  precise   2.17 default   5.78 c-precise   1.08 c-default   4.33 gpttrace  23.10 commfor   0.00 swinv2  11.55
+  mllm-qwen-image-2.1-hybrid-images            recall  precise  43.11 default  74.56 c-precise  40.28 c-default  61.13 gpttrace  88.34 commfor  13.07 swinv2  60.42
+  mllm-qwen-image-2.1-structure-images         recall  precise  62.19 default  80.57 c-precise  29.68 c-default  66.08 gpttrace  93.99 commfor  27.56 swinv2   9.19
+  mllm-qwen-image-2.1-texture-images           recall  precise   9.06 default  37.32 c-precise  14.86 c-default  39.86 gpttrace  51.45 commfor   5.80 swinv2  27.90
+  mllm-real-hybrid-images                      flagged precise   0.07 default   0.34 c-precise   0.20 c-default   0.20 gpttrace   0.67 commfor   0.20 swinv2  12.02
+  mllm-real-structure-images                   flagged precise   0.00 default   0.08 c-precise   0.00 c-default   0.08 gpttrace   0.00 commfor   0.33 swinv2   0.25
+  mllm-real-texture-images                     flagged precise   0.21 default   0.76 c-precise   0.35 c-default   0.56 gpttrace   0.35 commfor   0.14 swinv2   6.73
+  rrdataset-ai                                 recall  precise  74.67 default  84.60 c-precise  74.53 c-default  83.20 gpttrace  88.33 commfor  60.80 swinv2  71.07
+  rrdataset-real                               flagged precise   0.27 default   0.87 c-precise   0.13 c-default   0.53 gpttrace   0.53 commfor   1.07 swinv2   9.61
+  sidset-real                                  flagged precise   0.13 default   0.27 c-precise   0.00 c-default   0.13 gpttrace   0.07 commfor   0.20 swinv2   5.07
+  sidset-synthetic                             recall  precise  96.20 default  99.00 c-precise  97.60 c-default  98.73 gpttrace  98.53 commfor  66.47 swinv2  99.47
+per source, fc
+  ernie-research/AIGCGuard                     precise P  96.33 R  39.64 F   3.40 | default P  95.54 R  62.22 F   6.53 | c-precise P  96.70 R  41.72 F   3.20 | c-default P  96.32 R  57.39 F   4.93 | gpttrace P  96.18 R  69.45 F   6.20 | commfor P  95.14 R  17.99 F   2.07 | swinv2 P  89.52 R  53.42 F  14.07
+  figshare:26932084                            precise P   0.00 R   n/a  F   0.05 | default P   0.00 R   n/a  F   0.25 | c-precise P   n/a  R   n/a  F   0.00 | c-default P   0.00 R   n/a  F   0.09 | gpttrace P   n/a  R   n/a  F   0.00 | commfor P   0.00 R   n/a  F   5.34 | swinv2 P   0.00 R   n/a  F   5.38
+  gdrive:1_ivsEV5e14efuv93tJgXjWOondYnEC2G     precise P  99.86 R  96.20 F   0.13 | default P  99.73 R  99.00 F   0.27 | c-precise P 100.00 R  97.60 F   0.00 | c-default P  99.87 R  98.73 F   0.13 | gpttrace P  99.93 R  98.53 F   0.07 | commfor P  99.70 R  66.47 F   0.20 | swinv2 P  95.15 R  99.47 F   5.07
+  ever.iti.gr/MediaEval2025/itw-sm-sid-val.zip precise P  99.52 R  69.73 F   0.33 | default P  98.11 R  83.13 F   1.60 | c-precise P  99.71 R  69.47 F   0.20 | c-default P  99.42 R  80.27 F   0.47 | gpttrace P  98.91 R  97.07 F   1.07 | commfor P  97.28 R  52.53 F   1.47 | swinv2 P  86.01 R  92.20 F  15.00
+  zenodo:14963880                              precise P  99.64 R  74.67 F   0.27 | default P  98.99 R  84.60 F   0.87 | c-precise P  99.82 R  74.53 F   0.13 | c-default P  99.36 R  83.20 F   0.53 | gpttrace P  99.40 R  88.33 F   0.53 | commfor P  98.28 R  60.80 F   1.07 | swinv2 P  88.10 R  71.07 F   9.61
+  zhang/MLLM-Generated-Image-Detection-Dataset precise P  99.63 R  32.12 F   0.10 | default P  98.92 R  46.25 F   0.41 | c-precise P  99.20 R  29.54 F   0.19 | c-default P  99.16 R  41.81 F   0.29 | gpttrace P  99.18 R  53.72 F   0.36 | commfor P  97.91 R  12.50 F   0.22 | swinv2 P  77.61 R  28.65 F   6.73
+
+per set, as-delivered (one class each: recall for AI sets, real flagged for real sets)
+  aigcguard-doubao-seedream-4-0-250828         recall  precise  81.07 default  95.27 c-precise  86.39 c-default  95.86 gpttrace  82.25 commfor  50.30 swinv2  62.13
+  aigcguard-doubao-seedream-5-0-260128         recall  precise  37.28 default  65.68 c-precise  34.32 c-default  59.17 gpttrace  82.84 commfor  10.06 swinv2  30.18
+  aigcguard-ernie-image                        recall  precise  71.01 default  91.72 c-precise  73.37 c-default  92.90 gpttrace  71.60 commfor  43.20 swinv2  68.05
+  aigcguard-ernie-image-turbo                  recall  precise  59.76 default  86.39 c-precise  64.50 c-default  85.80 gpttrace  73.96 commfor  36.09 swinv2  63.91
+  aigcguard-fibo                               recall  precise  65.68 default  85.21 c-precise  62.72 c-default  86.39 gpttrace  55.03 commfor  32.54 swinv2  63.91
+  aigcguard-flux.2-dev                         recall  precise  68.05 default  85.21 c-precise  66.27 c-default  81.66 gpttrace  53.85 commfor  47.93 swinv2  68.64
+  aigcguard-flux.2-dev-turbo                   recall  precise  66.27 default  88.76 c-precise  77.51 c-default  88.17 gpttrace  81.07 commfor  28.99 swinv2  81.07
+  aigcguard-gemini-3.1-flash-image-preview     recall  precise  65.68 default  90.53 c-precise  71.60 c-default  92.31 gpttrace  66.86 commfor  36.09 swinv2  79.29
+  aigcguard-glm-image                          recall  precise  75.15 default  94.67 c-precise  76.92 c-default  93.49 gpttrace  86.98 commfor  53.25 swinv2  82.84
+  aigcguard-gpt-image-1.5                      recall  precise  58.58 default  88.17 c-precise  63.91 c-default  88.76 gpttrace  75.15 commfor  20.12 swinv2  71.01
+  aigcguard-gpt-image-2                        recall  precise  53.85 default  81.66 c-precise  56.80 c-default  82.25 gpttrace  41.42 commfor  23.08 swinv2  59.17
+  aigcguard-hidream-o1                         recall  precise  93.49 default 100.00 c-precise  98.82 c-default 100.00 gpttrace  94.67 commfor  53.25 swinv2  83.43
+  aigcguard-hunyuan-image-3.0                  recall  precise  97.63 default 100.00 c-precise  98.22 c-default 100.00 gpttrace  90.53 commfor  67.46 swinv2  81.07
+  aigcguard-ideogram-4-fp8                     recall  precise  28.99 default  47.93 c-precise  26.63 c-default  40.24 gpttrace  20.71 commfor  37.28 swinv2  30.18
+  aigcguard-longcat-image                      recall  precise  92.90 default  97.04 c-precise  92.90 c-default  96.45 gpttrace  77.51 commfor  68.05 swinv2  75.15
+  aigcguard-qwen-image-2.0                     recall  precise  51.79 default  79.76 c-precise  51.79 c-default  76.19 gpttrace  39.29 commfor  26.19 swinv2  72.62
+  aigcguard-qwen-image-2512                    recall  precise  66.67 default  91.07 c-precise  75.60 c-default  93.45 gpttrace  66.07 commfor  25.00 swinv2  75.00
+  aigcguard-real                               flagged precise   3.60 default   6.07 c-precise   3.67 c-default   5.00 gpttrace   5.80 commfor   2.33 swinv2  13.54
+  aigcguard-srpo                               recall  precise  43.45 default  66.07 c-precise  52.38 c-default  65.48 gpttrace  48.81 commfor  11.90 swinv2  76.19
+  aigcguard-z-image                            recall  precise  81.55 default  96.43 c-precise  86.90 c-default  96.43 gpttrace  36.31 commfor  57.74 swinv2  70.24
+  aigcguard-z-image-turbo                      recall  precise  48.21 default  72.02 c-precise  50.00 c-default  69.64 gpttrace  40.48 commfor  21.43 swinv2  58.33
+  csafe-iphone11                               flagged precise   0.09 default   0.09 c-precise   0.00 c-default   0.17 gpttrace   0.00 commfor   0.26 swinv2   1.22
+  csafe-note10                                 flagged precise   1.14 default   4.64 c-precise   0.87 c-default   4.02 gpttrace   0.00 commfor  12.95 swinv2  12.16
+  csafe-s20                                    flagged precise   0.09 default   0.17 c-precise   0.00 c-default   0.17 gpttrace   0.00 commfor   5.68 swinv2   6.73
+  csafe-s21                                    flagged precise   0.00 default   0.00 c-precise   0.00 c-default   0.11 gpttrace   0.00 commfor   7.64 swinv2   5.68
+  mediaeval-ai                                 recall  precise  69.67 default  82.87 c-precise  70.27 c-default  80.33 gpttrace  96.67 commfor  52.33 swinv2  92.00
+  mediaeval-real                               flagged precise   0.33 default   1.73 c-precise   0.13 c-default   0.80 gpttrace   0.80 commfor   1.87 swinv2  15.73
+  mllm-flux.2-hybrid-images                    recall  precise  97.53 default 100.00 c-precise  97.88 c-default 100.00 gpttrace  97.88 commfor  65.72 swinv2  95.41
+  mllm-flux.2-structure-images                 recall  precise  93.31 default  93.31 c-precise  93.31 c-default  93.31 gpttrace  98.94 commfor  92.25 swinv2  55.99
+  mllm-flux.2-texture-images                   recall  precise  78.99 default  90.58 c-precise  81.88 c-default  90.58 gpttrace 100.00 commfor  46.38 swinv2  72.46
+  mllm-gpt-image-2-hybrid-images               recall  precise  64.79 default  93.31 c-precise  75.00 c-default  96.13 gpttrace  22.18 commfor  11.62 swinv2  30.63
+  mllm-gpt-image-2-structure-images            recall  precise  68.31 default  97.18 c-precise  86.97 c-default  97.18 gpttrace   0.35 commfor  16.90 swinv2   9.86
+  mllm-gpt-image-2-texture-images              recall  precise  53.07 default  74.73 c-precise  49.46 c-default  77.62 gpttrace  14.44 commfor  20.22 swinv2  34.66
+  mllm-nano-banana-2-hybrid-images             recall  precise  48.24 default  67.96 c-precise  43.31 c-default  69.37 gpttrace  25.70 commfor   8.80 swinv2  42.61
+  mllm-nano-banana-2-structure-images          recall  precise  16.90 default  51.76 c-precise  21.48 c-default  49.65 gpttrace   1.76 commfor   5.63 swinv2   2.82
+  mllm-nano-banana-2-texture-images            recall  precise  10.47 default  20.22 c-precise   7.22 c-default  21.30 gpttrace  17.69 commfor   3.97 swinv2  26.71
+  mllm-qwen-image-2.1-hybrid-images            recall  precise  89.05 default  99.29 c-precise  93.64 c-default  99.29 gpttrace  79.51 commfor  27.56 swinv2  80.21
+  mllm-qwen-image-2.1-structure-images         recall  precise  91.17 default  91.87 c-precise  91.17 c-default  91.87 gpttrace  82.33 commfor  15.19 swinv2  33.22
+  mllm-qwen-image-2.1-texture-images           recall  precise  38.77 default  68.12 c-precise  41.67 c-default  68.48 gpttrace  50.72 commfor  24.64 swinv2  45.65
+  mllm-real-hybrid-images                      flagged precise   0.40 default   1.48 c-precise   0.34 c-default   1.01 gpttrace   0.54 commfor   0.20 swinv2  12.09
+  mllm-real-structure-images                   flagged precise   0.00 default   0.08 c-precise   0.00 c-default   0.08 gpttrace   0.00 commfor   0.08 swinv2   0.08
+  mllm-real-texture-images                     flagged precise   0.07 default   0.42 c-precise   0.14 c-default   0.28 gpttrace   0.07 commfor   0.14 swinv2   4.02
+  rrdataset-ai                                 recall  precise  84.93 default  93.40 c-precise  84.33 c-default  92.73 gpttrace  87.60 commfor  83.40 swinv2  81.60
+  rrdataset-real                               flagged precise   0.27 default   1.13 c-precise   0.13 c-default   0.40 gpttrace   0.47 commfor   1.07 swinv2  10.88
+  sidset-real                                  flagged precise   0.27 default   0.73 c-precise   0.07 c-default   0.33 gpttrace   0.07 commfor   0.53 swinv2   9.53
+  sidset-synthetic                             recall  precise  97.93 default  99.67 c-precise  99.00 c-default  99.53 gpttrace  97.87 commfor  92.20 swinv2  99.93
+per source, as-delivered
+  ernie-research/AIGCGuard                     precise P  97.61 R  65.36 F   3.60 | default P  96.93 R  85.19 F   6.07 | c-precise P  97.67 R  68.39 F   3.67 | c-default P  97.43 R  84.24 F   5.00 | gpttrace P  96.15 R  64.30 F   5.80 | commfor P  97.31 R  37.51 F   2.33 | swinv2 P  91.83 R  67.61 F  13.54
+  figshare:26932084                            precise P   0.00 R   n/a  F   0.35 | default P   0.00 R   n/a  F   1.29 | c-precise P   0.00 R   n/a  F   0.23 | c-default P   0.00 R   n/a  F   1.17 | gpttrace P   n/a  R   n/a  F   0.00 | commfor P   0.00 R   n/a  F   6.58 | swinv2 P   0.00 R   n/a  F   6.49
+  gdrive:1_ivsEV5e14efuv93tJgXjWOondYnEC2G     precise P  99.73 R  97.93 F   0.27 | default P  99.27 R  99.67 F   0.73 | c-precise P  99.93 R  99.00 F   0.07 | c-default P  99.67 R  99.53 F   0.33 | gpttrace P  99.93 R  97.87 F   0.07 | commfor P  99.42 R  92.20 F   0.53 | swinv2 P  91.29 R  99.93 F   9.53
+  ever.iti.gr/MediaEval2025/itw-sm-sid-val.zip precise P  99.52 R  69.67 F   0.33 | default P  97.95 R  82.87 F   1.73 | c-precise P  99.81 R  70.27 F   0.13 | c-default P  99.01 R  80.33 F   0.80 | gpttrace P  99.18 R  96.67 F   0.80 | commfor P  96.56 R  52.33 F   1.87 | swinv2 P  85.40 R  92.00 F  15.73
+  zenodo:14963880                              precise P  99.69 R  84.93 F   0.27 | default P  98.80 R  93.40 F   1.13 | c-precise P  99.84 R  84.33 F   0.13 | c-default P  99.57 R  92.73 F   0.40 | gpttrace P  99.47 R  87.60 F   0.47 | commfor P  98.74 R  83.40 F   1.07 | swinv2 P  88.25 R  81.60 F  10.88
+  zhang/MLLM-Generated-Image-Detection-Dataset precise P  99.67 R  62.67 F   0.17 | default P  98.93 R  79.14 F   0.70 | c-precise P  99.68 R  65.39 F   0.17 | c-default P  99.26 R  79.67 F   0.48 | gpttrace P  99.46 R  49.27 F   0.22 | commfor P  99.38 R  28.27 F   0.14 | swinv2 P  86.18 R  44.15 F   5.76
+
+bars (pooled, bar condition): P FAIL, D FAIL, CP FAIL, CD FAIL, CR PASS
+the read supports: v0.6.0 stays (CP, CD or CR failed)

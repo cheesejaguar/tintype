@@ -1,0 +1,9 @@
+2026-12-02 13:51:29.175 tintype[39512:84689700] 
+Error:
+
+ Error Domain=com.apple.appleneuralengine.compiler Code=1 "_ANECompiler : ANECCompile() FAILED" UserInfo={NSLocalizedDescription=_ANECompiler : ANECCompile() FAILED, NSUnderlyingError=0x79bd7ecba0 {Error Domain=com.apple.appleneuralengine.compiler Code=22 "ANECCompile(/var/folders/05/3yw8hlk51gl238gllbg62x6m0000gn/T/com.apple.MetalPerformanceShadersGraph/mpsgraph-39512-2026-12-02_13_51_24-3910239713/) FAILED: err=(
+    "Compiler internal error: Reshape layer dimension order is inconsistent with output tensor dimension order\n"
+)" UserInfo={NSLocalizedDescription=ANECCompile(/var/folders/05/3yw8hlk51gl238gllbg62x6m0000gn/T/com.apple.MetalPerformanceShadersGraph/mpsgraph-39512-2026-12-02_13_51_24-3910239713/) FAILED: err=(
+    "Compiler internal error: Reshape layer dimension order is inconsistent with output tensor dimension order\n"
+)}}}
+scored 25743 images (0 unreadable) in 336.7s: 76.5 img/s end-to-end, 90.3 img/s model-only, 1.00 views per image

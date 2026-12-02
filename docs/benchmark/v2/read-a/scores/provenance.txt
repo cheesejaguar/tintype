@@ -1,0 +1,21 @@
+date 2026-12-02T20:11:38Z; macOS 27.2; Apple M6
+binary d767052c18fcb080f95d140b0dd0972515530bb247349a351ff39b5f39a642c3  /Users/aaron/Code/veracity-scratch/target-tpbv2-v060/release/tintype
+binary 33dc3889283c5d3338fd5e9e4c916d6f21b7827ce421c80d799ffa9ca2672cde  /Users/aaron/Code/veracity-scratch/target-tpbv2-c/release/tintype
+binary dc1cd035fe916108cd19bb27758c5a5639ce31e7e8a0760755058ded3e8baf9e  /Users/aaron/.codex/worktrees/afe8/veracity/target/release/tintype
+binary d5322de2d03c98f8cde3fba87175ba8fdb39e56b1893ad3b08ee335a0e26e2b8  /Users/aaron/Code/veracity-scratch/release-040/target/release/tintype
+weights dbec0e1bfc8b0a280a54750dacf6b655eba725f69aeed5e9594577bbadf904c1  /Users/aaron/Code/veracity-scratch/tpb-v2-v060/models/LICENSE.md
+weights b89f36275f3bf5e2b040eee36597a8f19db051bff9a473a9cf7b2466284fb387  /Users/aaron/Code/veracity-scratch/tpb-v2-v060/models/commfor-384.safetensors
+weights 673e9040d941125691bfb80cbcf130e8efe2fdbf26a08f0b947450c4abca4e9c  /Users/aaron/Code/veracity-scratch/tpb-v2-v060/models/tintype-video.json
+weights 77010f7cd733b23a73f269e275dd9c974f266b32e3c38e0e4d4a12e1723c4881  /Users/aaron/Code/veracity-scratch/tpb-v2-v060/models/tintype-video.safetensors
+weights d9eab690fc19204811e65db8e6de55902c05bd2d98ffc64b731263d4fd78fe04  /Users/aaron/Code/veracity-scratch/tpb-v2-v060/models/tintype.json
+weights 1187032f067cba5543743109bf3cb0f0f6c10666d5f715715bfff5aec16c62d3  /Users/aaron/Code/veracity-scratch/tpb-v2-v060/models/tintype.safetensors
+weights dbec0e1bfc8b0a280a54750dacf6b655eba725f69aeed5e9594577bbadf904c1  /Users/aaron/Code/veracity-scratch/tpb-v2-c/models/LICENSE.md
+weights b89f36275f3bf5e2b040eee36597a8f19db051bff9a473a9cf7b2466284fb387  /Users/aaron/Code/veracity-scratch/tpb-v2-c/models/commfor-384.safetensors
+weights 673e9040d941125691bfb80cbcf130e8efe2fdbf26a08f0b947450c4abca4e9c  /Users/aaron/Code/veracity-scratch/tpb-v2-c/models/tintype-video.json
+weights 77010f7cd733b23a73f269e275dd9c974f266b32e3c38e0e4d4a12e1723c4881  /Users/aaron/Code/veracity-scratch/tpb-v2-c/models/tintype-video.safetensors
+weights a5df663ac39ffcff86212613ea2320917195594236e520c38a6b987f8b82a6c8  /Users/aaron/Code/veracity-scratch/tpb-v2-c/models/tintype.json
+weights 1187032f067cba5543743109bf3cb0f0f6c10666d5f715715bfff5aec16c62d3  /Users/aaron/Code/veracity-scratch/tpb-v2-c/models/tintype.safetensors
+weights a0adec67a62ed49357e976e9cb707053b1d2d15132e34ea08a6bec3d23c671c0  /Volumes/veracity-data/models/gpttrace-flag-pec-v3-e5e2423e/model.safetensors
+weights b89f36275f3bf5e2b040eee36597a8f19db051bff9a473a9cf7b2466284fb387  /Users/aaron/Code/veracity-scratch/baselines/commfor-384.safetensors
+weights 3a4439d47a41dc62ef1b4ca5067f2954da0652e8c3ced36705820adc6c1abe31  /Users/aaron/Code/veracity-scratch/baselines/swinv2-detector.safetensors
+v060 commit 8636dd5912348f801a3f4b86c20b41c6ebe003a4; c commit 23f44029678b16440aa90d6da1bc030d5968990b; gpttrace: the research build blind-3 and blind-4 used (binary dated Nov 19 21:21:01 2026)
