@@ -1,0 +1,11 @@
+round	server	seconds	ms_per_image	load1	gpu_before	busy	results	same_results
+1	B	8.650	4.325	2.65	0	-	2000	True
+1	C	8.311	4.156	2.40	0	linkd:30.9	2000	True
+2	C	8.097	4.049	1.86	0	-	2000	True
+2	B	8.542	4.271	1.65	0	python:47.8	2000	True
+3	B	8.429	4.214	2.55	0	python:82.1	2000	True
+3	C	8.167	4.084	2.16	0	python:40.6	2000	True
+4	C	8.222	4.111	1.71	0	-	2000	True
+4	B	8.536	4.268	1.87	0	-	2000	True
+5	B	8.461	4.231	1.62	0	com.apple.WebKit.WebContent:63.8;python:82.1	2000	True
+5	C	8.199	4.099	1.28	0	diskimagesiod:60.0	2000	True

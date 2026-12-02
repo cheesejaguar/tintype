@@ -77,6 +77,15 @@ const MAX_FILES: usize = 16;
 /// `detector::KeptPhotos`): one 48 MP photo, or a few phone photos. The
 /// hosted instances have 1 to 2 GiB, and requests run one at a time.
 const SERVE_KEPT_BYTES: usize = 160 << 20;
+
+/// The early-exit stage at which `serve` starts the second network on the
+/// photos still undecided (see `Detector::score_staged_with_early_second`):
+/// after the schedule's first two checks. With v0.6.0's model a photo still
+/// undecided there nearly always ends inside the second opinion's band (249
+/// of 250 on the speed sample), so few second scores are thrown away, and
+/// they fill slots of a run that would be padding otherwise.
+#[cfg(target_os = "macos")]
+const SECOND_FROM_STAGE: usize = 2;
 const MAX_ACTIVE: usize = 4;
 /// The most pixels an uploaded image may have, and the longest side. The
 /// detector reads native-resolution crops, so images are never downscaled
@@ -955,31 +964,68 @@ fn score_uploads(
             .early_exit
             .as_ref()
             .filter(|e| e.covers(photo.spec.views.len()));
-        let (scores, _) = match exit {
-            // Early exit takes each photo as `KeptPhotos` keeps it, shared
-            // rather than copied, so that a photo's later views are cut out
-            // only if a stage gets to them (as in `batch`).
-            Some(exit) => photo.score_staged_frames(images.len(), workers(photo, images.len()), exit, 1, |i| {
-                if cancelled() {
-                    return None;
-                }
-                let image = decode_image(&images[i].1.bytes).ok().filter(|_| !cancelled())?;
-                Some(vec![kept.keep_shared(i, image)])
-            }),
+        // On the GPU, with early exit and a second opinion, the second network
+        // starts while the first goes on with the photos still undecided at
+        // `SECOND_FROM_STAGE`: it runs once, for those and for the photos that
+        // finished inside the band (see
+        // `Detector::score_staged_with_early_second`). Every logit is the same,
+        // as GPU runs give the same logits whatever they are run with.
+        #[allow(unused_mut)]
+        let mut early: Option<(Vec<Option<Vec<f32>>>, Vec<Option<f32>>)> = None;
+        #[cfg(target_os = "macos")]
+        if let (Some(exit), Some((second, band))) = (exit, second.zip(photo.spec.second_opinion)) {
+            if !photo.device().is_cpu() && !second.device().is_cpu() {
+                early = Some(photo.score_staged_with_early_second(
+                    images.len(),
+                    workers(photo, images.len()),
+                    exit,
+                    second,
+                    &band,
+                    workers(second, images.len()),
+                    SECOND_FROM_STAGE,
+                    &kept,
+                    |i| {
+                        if cancelled() {
+                            return None;
+                        }
+                        let image = decode_image(&images[i].1.bytes).ok().filter(|_| !cancelled())?;
+                        Some(vec![kept.keep_shared(i, image)])
+                    },
+                    |i| decode_image(&images[i].1.bytes).ok().filter(|_| !cancelled()),
+                ));
+            }
+        }
+        let (scores, early_second) = match early {
+            Some((scores, second)) => (scores, Some(second)),
             None => {
-                let (scores, time) = photo.score_stream(images.len(), workers(photo, images.len()), |i| {
-                    if cancelled() {
-                        return None;
+                let (scores, _) = match exit {
+                    // Early exit takes each photo as `KeptPhotos` keeps it, shared
+                    // rather than copied, so that a photo's later views are cut out
+                    // only if a stage gets to them (as in `batch`).
+                    Some(exit) => photo.score_staged_frames(images.len(), workers(photo, images.len()), exit, 1, |i| {
+                        if cancelled() {
+                            return None;
+                        }
+                        let image = decode_image(&images[i].1.bytes).ok().filter(|_| !cancelled())?;
+                        Some(vec![kept.keep_shared(i, image)])
+                    }),
+                    None => {
+                        let (scores, time) = photo.score_stream(images.len(), workers(photo, images.len()), |i| {
+                            if cancelled() {
+                                return None;
+                            }
+                            decode_kept(i)
+                        });
+                        (
+                            scores
+                                .into_iter()
+                                .map(|s| s.map(|mut v| v.remove(0)))
+                                .collect(),
+                            time,
+                        )
                     }
-                    decode_kept(i)
-                });
-                (
-                    scores
-                        .into_iter()
-                        .map(|s| s.map(|mut v| v.remove(0)))
-                        .collect(),
-                    time,
-                )
+                };
+                (scores, None)
             }
         };
         if cancelled() {
@@ -996,25 +1042,36 @@ fn score_uploads(
             let pick: Vec<usize> = (0..images.len())
                 .filter(|&k| first[k].is_some_and(|z| band.wanted(z)))
                 .collect();
-            for k in (0..images.len()).filter(|&k| !first[k].is_some_and(|z| band.wanted(z))) {
-                kept.discard(k);
-            }
-            if !pick.is_empty() {
-                let (res, _) = second.score_stream(pick.len(), workers(second, pick.len()), |j| {
-                    if cancelled() {
-                        return None;
+            match early_second {
+                Some(logits) => {
+                    for &k in &pick {
+                        if let (Some(z1), Some(z2)) = (first[k], logits[k]) {
+                            blended[k] = Some(band.probability(z1, z2)).filter(|p| p.is_finite());
+                        }
                     }
-                    kept.take(pick[j])
-                        .or_else(|| decode_image(&images[pick[j]].1.bytes).ok())
-                        .filter(|_| !cancelled())
-                        .map(|image| vec![image])
-                });
-                if cancelled() {
-                    return None;
                 }
-                for (&k, r) in pick.iter().zip(res) {
-                    if let (Some(z1), Some(z2)) = (first[k], r.and_then(|mut v| v.pop()).and_then(|v| v.first().copied())) {
-                        blended[k] = Some(band.probability(z1, z2)).filter(|p| p.is_finite());
+                None => {
+                    for k in (0..images.len()).filter(|&k| !first[k].is_some_and(|z| band.wanted(z))) {
+                        kept.discard(k);
+                    }
+                    if !pick.is_empty() {
+                        let (res, _) = second.score_stream(pick.len(), workers(second, pick.len()), |j| {
+                            if cancelled() {
+                                return None;
+                            }
+                            kept.take(pick[j])
+                                .or_else(|| decode_image(&images[pick[j]].1.bytes).ok())
+                                .filter(|_| !cancelled())
+                                .map(|image| vec![image])
+                        });
+                        if cancelled() {
+                            return None;
+                        }
+                        for (&k, r) in pick.iter().zip(res) {
+                            if let (Some(z1), Some(z2)) = (first[k], r.and_then(|mut v| v.pop()).and_then(|v| v.first().copied())) {
+                                blended[k] = Some(band.probability(z1, z2)).filter(|p| p.is_finite());
+                            }
+                        }
                     }
                 }
             }

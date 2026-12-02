@@ -1,0 +1,10 @@
+part	round	detector	seconds	ms_per_image	load1	gpu_before	busy	output
+c	1	Tintype main 3efdfec6 (B)	3.37	1.684	1.44	0	-	2000
+c	1	Tintype this branch (C)	3.36	1.682	1.27	0	-	2000
+c	1	BSF (AIGIBench release)	5.04	2.522	2.31	0	-	BSF-main: scored 1984, flagged 1069
+c	2	Tintype this branch (C)	3.34	1.669	1.91	0	-	2000
+c	2	BSF (AIGIBench release)	4.99	2.496	1.72	0	-	BSF-main: scored 1984, flagged 1069
+c	2	Tintype main 3efdfec6 (B)	3.33	1.665	2.51	0	-	2000
+c	3	BSF (AIGIBench release)	5.07	2.533	2.86	0	-	BSF-main: scored 1984, flagged 1069
+c	3	Tintype main 3efdfec6 (B)	3.34	1.672	2.12	0	-	2000
+c	3	Tintype this branch (C)	3.38	1.689	2.09	0	mediaanalysisd:117.5	2000
