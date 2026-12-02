@@ -2,68 +2,131 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f6f3eb">
   <title>Privacy — Tintype</title>
-  <meta name="description" content="How the Tintype online demo handles your photo and your network address.">
+  <meta name="description" content="How the Tintype online checker handles your photo, what it keeps if you agree to contribute it, and how to remove it.">
   <link rel="canonical" href="https://cheesejaguar.github.io/tintype/privacy.html">
   <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="preload" href="assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=fonts">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header page-width">
     <a class="wordmark" href="./" aria-label="Tintype home">Tintype</a>
     <nav aria-label="Main navigation">
-      <a href="./#try">Try it</a>
-      <a href="./#quickstart">Quickstart</a>
+      <a href="./#try">Check a photo</a>
+      <a href="./#reading">Reading a result</a>
+      <a href="./#benchmark">Benchmark</a>
+      <a href="./#install">Install</a>
       <a href="https://github.com/cheesejaguar/tintype">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
   <main class="page-width legal" id="main">
     <h1>Privacy</h1>
-    <p class="updated">The online demo · last updated 17 November 2026</p>
+    <p class="updated">The online checker · last updated 2 December 2026</p>
 
-    <p>This notice covers the demo on this website, which scores one photo at a time on a server we run. Tintype itself runs on your own computer and sends nothing anywhere; this notice is only about the demo.</p>
+    <p>This notice covers the checker on this website, which scores one photo at a time on a server we run. Tintype itself runs on your own computer and sends nothing anywhere; this notice is only about the checker.</p>
 
-    <h2>Who runs the demo</h2>
-    <p>The Tintype maintainers, as a free, non-commercial open-source project. Contact us through <a href="https://github.com/cheesejaguar/tintype/issues">GitHub issues</a>.</p>
+    <h2>In short</h2>
+    <ul>
+      <li>A photo you check is sent to our server, scored in memory and discarded when the result comes back.</li>
+      <li>The one exception is a photo you agree to contribute. Then we keep a crop of it, at most 768 pixels a side, with its score and what you tell us about it, for 24 months, to train and test Tintype.</li>
+      <li>The checker works the same whether you contribute or not, and you can remove a contributed crop at any time.</li>
+      <li>There are no accounts, cookies, analytics or advertising.</li>
+    </ul>
 
-    <h2>What happens to your photo</h2>
+    <h2>Who runs the checker</h2>
+    <p>The Tintype maintainers, as a free, non-commercial open-source project. They decide how the checker handles data and are responsible for it. Contact us through <a href="https://github.com/cheesejaguar/tintype/issues">GitHub issues</a>. Issues are public: do not post a photo or a removal key there.</p>
+
+    <h2>What happens to a photo you check</h2>
     <ul>
       <li>When you choose a photo, your browser sends the original file over an encrypted (HTTPS) connection to our server on Google Cloud Run in the United States (region us-central1, Iowa).</li>
-      <li>The server reads the photo into memory, scores it, sends back the result and discards the photo. It is never written to disk, stored, shared, or used to train or improve any model.</li>
-      <li>The result (a verdict and a score) is sent to your browser and not kept on the server.</li>
+      <li>The server reads the photo into memory, scores it and sends back the result. Unless you agreed to contribute the photo, the server then discards it: it is never written to disk, stored, shared, or used to train or improve any model.</li>
+      <li>The result (a verdict and a score) is sent to your browser. The server keeps it only with a contributed crop.</li>
       <li>Your browser does not send the file's name: the page replaces it with the word "photo".</li>
-      <li>Metadata inside the file, such as the camera model, the date or a location, travels with the photo, because the demo needs the original file. The server does not record or keep it. If you would rather not send it, remove it before uploading, or install Tintype and run it locally.</li>
+      <li>Metadata inside the file, such as the camera model, the date or a location, travels with the photo, because the checker needs the original file. The server does not record or keep it, for contributed photos either. If you would rather not send it, remove it before uploading, or install Tintype and run it locally.</li>
     </ul>
+
+    <h2 id="contributions">Contributing photos</h2>
+    <p>Image generators change quickly, and Tintype learns to detect new ones from examples. When the checker is collecting examples, it asks you once, before your first photo is sent, whether it may keep a crop of the photos you check. If it does not ask, it is not collecting and nothing you check is kept.</p>
+
+    <h3>When a photo is kept</h3>
+    <ul>
+      <li>Only when you answered "Yes, keep a crop", for the photos you check after that; or when, under a result, you chose "Keep a crop and send my answer" for that one photo.</li>
+      <li>Saying no changes nothing about the check. The page remembers your answer and does not ask again. You can stop contributing with one click under the photo.</li>
+    </ul>
+
+    <h3>What is kept</h3>
+    <table>
+      <thead><tr><th scope="col">Kept</th><th scope="col">Not kept</th></tr></thead>
+      <tbody>
+        <tr><td>A crop of the photo's centre at its original resolution, at most 768 pixels a side, saved as a new image file</td><td>The original file, its name, and all of its metadata (camera, date, location, embedded previews)</td></tr>
+        <tr><td>The format, pixel dimensions and estimated JPEG quality of the original</td><td>Your network address, your browser's details, or anything else about your connection</td></tr>
+        <tr><td>The score and verdict Tintype gave, and the version of Tintype that gave them</td><td>Any account, name, email address or identifier: the checker has none</td></tr>
+        <tr><td>The day (UTC) of the contribution, and the version of the question you said yes to</td><td>The key that removes the crop: we keep only a one-way hash of it</td></tr>
+        <tr><td>If you answer the questions under the result: what the picture is, how you know, and which tool made it. A tool name you type may only contain letters, digits, spaces and a few punctuation marks</td><td></td></tr>
+      </tbody>
+    </table>
+    <p>Nothing we keep says who contributed a crop. But a picture can itself show people or places, so we treat every crop as personal data.</p>
+
+    <h3>Why, and on what basis</h3>
+    <p>We use contributed crops only to train and to test Tintype's detection models. We rely on your consent (Article 6(1)(a) of the GDPR). You can withdraw it at any time by removing your crops and choosing "Stop contributing"; withdrawing does not undo what happened before.</p>
+
+    <h3>Where it is kept and who can see it</h3>
+    <ul>
+      <li>In a private Google Cloud Storage bucket in the United States, which only the Tintype maintainers can read. If you are in the EU, the UK or elsewhere, contributing means the crop is stored in the United States, whose data-protection law differs from yours.</li>
+      <li>Crops are not published, sold or passed on, and are not used to identify anyone.</li>
+    </ul>
+
+    <h3>For how long</h3>
+    <p>24 months from the day of the contribution. The server then deletes the crop, its record and your answer. A model trained while a crop was held is not retrained when the crop is deleted; a model holds no copy of the crops it learned from.</p>
+
+    <h3>Removing a crop</h3>
+    <ul>
+      <li>Choose "Remove it" under the result, or "Remove" in the list of <a href="./#contribute">crops kept from this browser</a>. The crop, its record and your answer are deleted from storage straight away.</li>
+      <li>Removing needs the crop's key, which only your browser holds. If your browser's site data is cleared, the key is gone, and because nothing links a crop to you, we cannot tell which one is yours. It is still deleted when its 24 months are up. If you can show us the picture, contact us and we will delete the crop if we can find it.</li>
+    </ul>
+
+    <h3>What not to contribute</h3>
+    <p>Photos you do not have the right to share. Photos that show other people who have not agreed. Photos of children. Identity documents, medical images or anything similarly sensitive. Anything unlawful. You must be 18 or older to contribute.</p>
+
+    <h2>What your browser stores</h2>
+    <p>The page stores two things in your browser's local storage, and only once the checker has asked you about contributing: your answer to that question, and, for each crop kept, its removal key with its day, its verdict and your answer. They are not cookies and are sent nowhere, except that a key goes back to the checker when you label or remove its crop. "Remove all" and clearing this site's data in your browser delete them.</p>
 
     <h2>Your network address</h2>
     <ul>
-      <li>Your IP address reaches our server because that is how the response gets back to you. The server also uses it to enforce the demo's limits.</li>
-      <li>When you open the photo picker, or drag a file over it, the page also sends an empty request that wakes the server, so that a photo you then choose is scored sooner. That request carries no photo and nothing else about you, counts toward no limit and is not recorded, but your address reaches the server with it even if you choose nothing.</li>
-      <li>For that, it keeps a keyed hash of the address (for IPv6, of its first 64 bits), not the address itself. The key is random, made when the server starts and never stored, so once the server stops, nobody can match the hash to an address.</li>
-      <li>The hash is held only in memory. Once a new UTC day starts (and your 10-minute window, if it runs past midnight, has ended), the hash is dropped the next time the server runs. Everything it holds is lost when the server stops, which it does by itself within about 15 minutes of its last visitor.</li>
-      <li>The server does not write your address, your browser's details, the photo, its contents, its metadata or any fingerprint of it to its logs. Its only log line about the demo is an hourly count of photos scored and requests refused.</li>
+      <li>Your IP address reaches our server because that is how the response gets back to you. The server also uses it to enforce the checker's limits.</li>
+      <li>When the page loads, it sends an empty request that asks the server whether it is collecting contributions and wakes it, so that a photo you then choose is scored sooner. The page may repeat it when you open the photo picker. That request carries no photo and nothing else about you, counts toward no limit and is not recorded, but your address reaches the server with it even if you choose nothing.</li>
+      <li>For its limits, the server keeps a keyed hash of the address (for IPv6, of its first 64 bits), not the address itself. The key is random, made when the server starts and never stored, so once the server stops, nobody can match the hash to an address.</li>
+      <li>The hash is held only in memory, and never with a contributed crop. Once a new UTC day starts (and your 10-minute window, if it runs past midnight, has ended), the hash is dropped the next time the server runs. Everything it holds is lost when the server stops, which it does by itself within about 15 minutes of its last visitor.</li>
+      <li>The server does not write your address, your browser's details, the photo, its contents, its metadata or any fingerprint of it to its logs. Its log lines about the checker are an hourly count (photos scored, requests refused, crops kept, labelled and removed) and, if storage fails, an error that names no visitor.</li>
     </ul>
 
     <h2>Google, as our host</h2>
     <ul>
-      <li>Google Cloud runs the server. Google's network receives your connection first, decrypts it and passes the request on, so Google handles your IP address and the request on our behalf, under its own <a href="https://cloud.google.com/terms/data-processing-addendum">Cloud Data Processing Addendum</a> and <a href="https://cloud.google.com/terms/cloud-privacy-notice">privacy notice</a>.</li>
-      <li>By default Cloud Run writes a log entry for every request, including the caller's IP address and browser. We have set our project to discard those entries for the demo instead of storing them.</li>
+      <li>Google Cloud runs the server and stores the contributed crops. Google's network receives your connection first, decrypts it and passes the request on, so Google handles your IP address, the request and the stored crops on our behalf, under its own <a href="https://cloud.google.com/terms/data-processing-addendum">Cloud Data Processing Addendum</a> and <a href="https://cloud.google.com/terms/cloud-privacy-notice">privacy notice</a>.</li>
+      <li>By default Cloud Run writes a log entry for every request, including the caller's IP address and browser. We have set our project to discard those entries for the checker instead of storing them.</li>
+      <li>Google's storage records when each stored file was written. We do not copy that time into the crop's record or use it.</li>
       <li>We cannot see or control what Google's own systems do with traffic in passing, for example to protect its network from abuse.</li>
     </ul>
 
     <h2>This website</h2>
-    <p>GitHub Pages hosts this website, and GitHub may log visits for security under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>. The site uses no cookies, analytics, advertising, third-party scripts or web fonts, and the demo stores nothing in your browser.</p>
+    <p>GitHub Pages hosts this website, and GitHub may log visits for security under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>. The site uses no cookies, analytics or advertising, and loads nothing from third parties: its scripts and fonts are served from this website itself.</p>
 
-    <h2>Your choices</h2>
-    <p>Because the demo keeps no photos, results or addresses, there is nothing for us to look up, export or delete afterwards. If you have a question, open an issue on GitHub. To check photos without sending them anywhere, <a href="./#install">install Tintype</a>.</p>
+    <h2>Your rights and choices</h2>
+    <ul>
+      <li>If you never contributed, we hold no photos, results or addresses of yours: there is nothing to look up, export or delete.</li>
+      <li>If you contributed, you can remove your crops yourself, as described above. Where the GDPR or a similar law applies to you, you also have the right to ask for access to your data, for its correction or deletion, and to restrict or object to its use, and to complain to your data-protection authority. Because nothing we keep identifies a contributor, we can act on a request only with the crop's removal key or the picture itself.</li>
+      <li>To check photos without sending them anywhere, <a href="./#install">install Tintype</a>.</li>
+    </ul>
 
     <h2>Changes</h2>
-    <p>If the demo changes how it handles data, this page will change first, with a new date at the top. Its history is public in the <a href="https://github.com/cheesejaguar/tintype/commits/main/site/privacy.html">project repository</a>.</p>
+    <p>If the checker changes how it handles data, this page will change first, with a new date at the top, and the checker will ask about contributing again before it keeps anything under new terms. This page's history is public in the <a href="https://github.com/cheesejaguar/tintype/commits/main/site/privacy.html">project repository</a>.</p>
   </main>
 
   <footer class="site-footer page-width">

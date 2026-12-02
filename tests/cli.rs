@@ -1445,8 +1445,10 @@ fn demo_mode_cannot_start_without_its_origin_or_beside_a_token() {
 fn the_demo_scores_one_real_photo_and_reports_its_limits() {
     use std::io::{BufRead, BufReader};
     let weights = common::photo_weights();
+    let kept = common::scratch("demo-contributions");
     let mut child = bin()
         .args(["serve", "--device", "cpu", "--weights", weights.to_str().unwrap(), "--bind", "127.0.0.1:0", "--demo", "--demo-origin", "http://localhost:8000"])
+        .args(["--contributions", kept.to_str().unwrap()])
         .env_remove("TINTYPE_API_TOKEN")
         .current_dir(common::repo())
         .stderr(std::process::Stdio::piped())
@@ -1464,6 +1466,8 @@ fn the_demo_scores_one_real_photo_and_reports_its_limits() {
     let photo = std::fs::read(common::repo().join("site/assets/demo.png")).unwrap();
     let mut body = b"--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"demo.png\"\r\n\r\n".to_vec();
     body.extend_from_slice(&photo);
+    // Offered as a contribution, with the consent the page shows.
+    body.extend_from_slice(format!("\r\n--b\r\nContent-Disposition: form-data; name=\"consent\"\r\n\r\n{}", tintype::contribute::CONSENT_VERSION).as_bytes());
     body.extend_from_slice(b"\r\n--b--\r\n");
     let response = ureq::post(&format!("http://{address}/v1/detect"))
         .header("Content-Type", "multipart/form-data; boundary=b")
@@ -1472,7 +1476,7 @@ fn the_demo_scores_one_real_photo_and_reports_its_limits() {
         .unwrap();
     let header = |name: &str| response.headers().get(name).unwrap().to_str().unwrap().to_owned();
     assert_eq!(header("access-control-allow-origin"), "http://localhost:8000");
-    assert_eq!(header("ratelimit-remaining"), "4");
+    assert_eq!(header("ratelimit-remaining"), (tintype::demo::LIMITS.short - 1).to_string());
     assert_eq!(header("cache-control"), "no-store");
     let row: serde_json::Value = serde_json::from_reader(response.into_body().into_reader()).unwrap();
     // The same score the CLI gives this file.
@@ -1484,8 +1488,18 @@ fn the_demo_scores_one_real_photo_and_reports_its_limits() {
     assert_eq!(row["name"], "photo.png");
     assert_eq!(row["verdict"], expected["verdict"]);
     assert!((row["score"].as_f64().unwrap() - score_of(expected).unwrap()).abs() < 1e-6, "{row} against {expected}");
+    // The contributed photo: a crop of at most 768 pixels a side and its record, nothing else.
+    assert_eq!(row["contribution"]["stored"], true, "{row}");
+    let id = row["contribution"]["id"].as_str().unwrap();
+    let day = kept.join(&id[..4]).join(&id[4..6]).join(&id[6..8]);
+    let crop = image::open(day.join(format!("{id}.png"))).unwrap();
+    assert_eq!((crop.width(), crop.height()), (768, 660), "the 880 by 660 sample, cut to the kept width");
+    let record: serde_json::Value = serde_json::from_slice(&std::fs::read(day.join(format!("{id}.json"))).unwrap()).unwrap();
+    assert_eq!(record["result"]["score"], row["score"]);
+    assert_eq!(std::fs::read_dir(&day).unwrap().count(), 2);
     child.kill().unwrap();
     child.wait().unwrap();
+    let _ = std::fs::remove_dir_all(&kept);
 }
 
 /// `--edit-check` names a second network that only the Apple GPU engine

@@ -1,0 +1,50 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "instrument sans",
+        "createdAt": "2026-12-02T09:58:23.577Z",
+        "reason": "user confirmed 2026-12-02: keep the existing identity, whose stylesheet names Instrument Sans"
+      },
+      {
+        "rule": "overused-font",
+        "value": "instrument serif",
+        "createdAt": "2026-12-02T09:58:23.592Z",
+        "reason": "user confirmed 2026-12-02: keep the existing identity, whose stylesheet names Instrument Serif"
+      },
+      {
+        "rule": "em-dash-overuse",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-02T09:58:23.607Z",
+        "reason": "agent: the page has one em-dash (the title); the detector counts the -- of shell flags in the command blocks"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "site/*.html"
+        ],
+        "createdAt": "2026-12-02T09:58:29.995Z",
+        "reason": "user confirmed 2026-12-02: keep the existing identity (paper, ink, red) and rebuild the layout"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "instrument serif fallback",
+        "createdAt": "2026-12-02T10:26:46.205Z",
+        "reason": "agent: not a typeface of its own. It is a local system font (Times New Roman / Arial) declared with size-adjust so text does not move when the self-hosted face loads"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "instrument sans fallback",
+        "createdAt": "2026-12-02T10:26:46.215Z",
+        "reason": "agent: not a typeface of its own. It is a local system font (Times New Roman / Arial) declared with size-adjust so text does not move when the self-hosted face loads"
+      }
+    ]
+  }
+}

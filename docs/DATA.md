@@ -53,6 +53,22 @@ implementation is checked and recorded here and in
 [NOTICE.md](../NOTICE.md) first. See
 [the processing-chains runbook](runbooks/processing-chains.md).
 
+### Contributed photos
+
+Photos that visitors of the website's checker agreed to contribute, with what
+they say those photos are. This is the one source that is not public and not
+fetched by a plan: it lives in the checker's private bucket and reaches the
+data share by a sync that deletes what the bucket no longer holds. A crop its
+contributor removed, or one older than 24 months, must not be trained on, so
+sync again before every use and keep no second copy.
+`scripts/contributions-manifest.py` writes the store's `manifest.tsv`
+(generator `contributed:<tool>` or `real:contributed`, dataset
+`contributed`) from the answers of contributors who could know. Licence: the
+checker's terms of use, a permission to store, train and test that ends when
+the crop is deleted; not redistributable. Training data only, and only after
+its crops have been compared against the frozen evaluation sets. See
+[CONTRIBUTIONS.md](CONTRIBUTIONS.md).
+
 ### Partial-edit stores
 
 A store of partially edited images (or clips) is a manifest with these

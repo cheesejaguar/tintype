@@ -2,58 +2,73 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f6f3eb">
   <title>Terms of use — Tintype</title>
-  <meta name="description" content="Terms of use for the Tintype online demo: non-commercial, rate limited, no warranty.">
+  <meta name="description" content="Terms of use for the Tintype online checker: non-commercial, rate limited, optional contributions, no warranty.">
   <link rel="canonical" href="https://cheesejaguar.github.io/tintype/terms.html">
   <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="preload" href="assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=fonts">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header page-width">
     <a class="wordmark" href="./" aria-label="Tintype home">Tintype</a>
     <nav aria-label="Main navigation">
-      <a href="./#try">Try it</a>
-      <a href="./#quickstart">Quickstart</a>
+      <a href="./#try">Check a photo</a>
+      <a href="./#reading">Reading a result</a>
+      <a href="./#benchmark">Benchmark</a>
+      <a href="./#install">Install</a>
       <a href="https://github.com/cheesejaguar/tintype">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
   <main class="page-width legal" id="main">
     <h1>Terms of use</h1>
-    <p class="updated">The online demo · last updated 16 November 2026</p>
+    <p class="updated">The online checker · last updated 2 December 2026</p>
 
-    <p>These terms cover the demo on this website. Tintype's code and model weights have their own licences, in the <a href="https://github.com/cheesejaguar/tintype">repository</a>.</p>
+    <p>These terms cover the checker on this website. Tintype's code and model weights have their own licences, in the <a href="https://github.com/cheesejaguar/tintype">repository</a>.</p>
 
-    <h2>A free, non-commercial demo</h2>
-    <p>The demo is free and offered so you can try Tintype. Use it only for personal, educational, research or other non-commercial purposes, in line with the <a href="https://github.com/cheesejaguar/tintype/blob/main/models/LICENSE.md">non-commercial licence</a> of the model weights. Do not build it into a product or service, and do not use it to process photos in bulk: install Tintype instead.</p>
+    <h2>A free, non-commercial checker</h2>
+    <p>The checker is free. It tells you how likely a photo is to be AI-generated and, where you agree, collects examples that Tintype is trained on. Use it only for personal, educational, research or other non-commercial purposes, in line with the <a href="https://github.com/cheesejaguar/tintype/blob/main/models/LICENSE.md">non-commercial licence</a> of the model weights. Do not build it into a product or service, and do not use it to process photos in bulk: install Tintype instead.</p>
 
     <h2>What you may upload</h2>
     <ul>
       <li>Only photos you have the right to share, and only for a lawful purpose.</li>
       <li>Nothing unlawful, including sexual images of children, intimate images shared without consent, or material that infringes someone else's rights.</li>
-      <li>Think twice before uploading photos of other people. The demo keeps nothing, but you are still sending their image to a server.</li>
+      <li>Think twice before uploading photos of other people. Unless you contribute a photo the checker keeps nothing, but you are still sending their image to a server.</li>
     </ul>
+
+    <h2>Contributing photos</h2>
+    <p>The checker may ask whether it can keep a crop of the photos you check. Contributing is optional and the checker works the same without it. If you contribute a photo:</p>
+    <ul>
+      <li>You confirm that you are 18 or older, that you have the right to share the photo, and that it does not show other people who have not agreed, children, identity documents, medical images or anything unlawful.</li>
+      <li>You give the Tintype maintainers a non-exclusive, royalty-free permission to store a crop of the photo, at most 768 pixels a side, and to use it to train and test Tintype's detection models. You keep every right you have in the photo.</li>
+      <li>The permission ends when the crop is deleted: when you remove it, or after 24 months. A model trained while the crop was held is not retrained.</li>
+      <li>Crops are not published, sold or passed on. Models trained with them are released under Tintype's own licences.</li>
+      <li>Answer the questions about a photo truthfully: say "I don't know" or "It's my guess" when that is the case.</li>
+    </ul>
+    <p>What is kept, where, and how to remove it are set out in the <a href="privacy.html#contributions">privacy notice</a>.</p>
 
     <h2>Limits</h2>
     <ul>
       <li>Photos only: one JPEG, PNG or WebP file per request, up to 10 MB and 50 megapixels.</li>
-      <li>From one network: 5 photos per 10 minutes, starting with the first, and 20 photos per day. The day starts at midnight UTC.</li>
-      <li>In total: the demo runs on a small hosting budget, so it scores a fixed number of photos per day across all visitors. When they are used up it pauses until midnight UTC, and says so.</li>
+      <li>From one network: 30 photos per 10 minutes, starting with the first, and 200 photos per day. The day starts at midnight UTC.</li>
+      <li>In total: the checker runs on a fixed hosting budget, so it scores a fixed number of photos per day across all visitors. When they are used up it pauses until midnight UTC, and says so.</li>
     </ul>
-    <p>Photos the demo refuses before scoring, because they are too large, have too many pixels or are not a supported photo, do not count. Every photo it accepts counts, including one it cannot read. The demo tells you how many you have left after each photo. Do not try to get around the limits, for example by switching addresses or automating requests. We may change the limits, pause the demo or end it at any time.</p>
+    <p>Photos the checker refuses before scoring, because they are too large, have too many pixels or are not a supported photo, do not count. Every photo it accepts counts, including one it cannot read. The checker tells you how many you have left after each photo. Do not try to get around the limits, for example by switching addresses or automating requests. We may change the limits, pause the checker or end it at any time.</p>
 
     <h2>What a result means</h2>
-    <p>A result is one statistical signal from a model, and it can be wrong either way. At the demo's setting, Tintype flagged 1.2% of real photos and missed 10.3% of AI-generated ones in its blind benchmark, and it does worse on resized, re-saved or screenshotted copies. A result is not proof that a photo is or is not AI-generated. Do not use it as the only basis for any decision about a person, such as hiring, discipline, grading, moderation, publication or a legal claim.</p>
+    <p>A result is one statistical signal from a model, and it can be wrong either way. At the checker's setting, Tintype flagged 1.2% of real photos and missed 10.3% of AI-generated ones in its blind benchmark, and it does worse on resized, re-saved or screenshotted copies. A result is not proof that a photo is or is not AI-generated. Do not use it as the only basis for any decision about a person, such as hiring, discipline, grading, moderation, publication or a legal claim.</p>
 
     <h2>No warranty</h2>
-    <p>The demo is provided "as is" and "as available", without warranties of any kind, including accuracy, availability or fitness for a particular purpose. To the extent the law allows, the Tintype maintainers are not liable for any loss or damage arising from your use of the demo or its results. Some places do not allow these limits, so they may not all apply to you.</p>
+    <p>The checker is provided "as is" and "as available", without warranties of any kind, including accuracy, availability or fitness for a particular purpose. To the extent the law allows, the Tintype maintainers are not liable for any loss or damage arising from your use of the checker or its results. Some places do not allow these limits, so they may not all apply to you.</p>
 
     <h2>Privacy</h2>
-    <p>How the demo handles your photo and your network address is set out in the <a href="privacy.html">privacy notice</a>.</p>
+    <p>How the checker handles your photo, your network address and anything you contribute is set out in the <a href="privacy.html">privacy notice</a>.</p>
 
     <h2>Changes</h2>
     <p>We may update these terms. The date at the top changes when they do, and their history is public in the <a href="https://github.com/cheesejaguar/tintype/commits/main/site/terms.html">project repository</a>.</p>
