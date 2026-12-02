@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Matched `batch` speed rounds (PROTOCOL.md, Speed (c)), copied from ../gpu-fed-2/ but for this line and the detectors.
+"""Matched `batch` speed rounds (PROTOCOL.md, Speed (c)), copied from ../gpu-fed-2/ but for this line, the detectors and
+one amendment before any timed pass (a stopped `tintype`, such as a paused training job, does not count as running; see
+PROTOCOL.md).
 
 Usage: speed_run.py OUT.tsv B_BINARY C_BINARY BSF_DIR CACHES
 
@@ -39,8 +41,14 @@ def gpu():
     return int(m[1]) if m else -1
 
 
-def quiet():  # runs are sequential, so any tintype process alive here is someone else's
-    while any(subprocess.run(['pgrep', '-x', n], capture_output=True).returncode == 0 for n in ('cargo', 'rustc', 'tintype')) or gpu() >= 30:
+def running(name):
+    """Processes called `name` that are not stopped (state T): a paused job does not run."""
+    ps = subprocess.run(['ps', '-Ao', 'stat=,comm='], capture_output=True, text=True).stdout.splitlines()
+    return sum(1 for l in ps if l.split(None, 1)[1:] and os.path.basename(l.split(None, 1)[1].strip()) == name and not l.split(None, 1)[0].startswith('T'))
+
+
+def quiet():  # runs are sequential, so any tintype process running here is someone else's
+    while any(subprocess.run(['pgrep', '-x', n], capture_output=True).returncode == 0 for n in ('cargo', 'rustc')) or running('tintype') or gpu() >= 30:
         print(time.strftime('%H:%M:%S'), 'cargo, rustc or another tintype running, or the GPU busy; waiting', flush=True)
         time.sleep(15)
 

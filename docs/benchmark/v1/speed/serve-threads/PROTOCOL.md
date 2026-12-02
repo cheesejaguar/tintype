@@ -112,6 +112,15 @@ It records the 1-minute load, the processes above 20% CPU and the GPU's
 utilisation. The speed sample (2,000 files) and its warm-up are on
 `/Volumes/TPBRAM`.
 
+**Amendment before any timed pass (18:24 on 2026-12-01).** The first
+start, at 18:12, waited ten minutes without timing anything: the scripts
+counted D's training as "another `tintype` process". That process is a
+`tintype` which the photo-precision session had stopped (state `T`) for
+the timed run. A stopped process does not run, so the scripts now count
+only `tintype` processes that are not stopped. The GPU check and every
+other condition are unchanged. That first start's logs are overwritten:
+they held only waiting lines.
+
 - **(a) `serve`, v0.6.0's models:** [serve_speed.py](serve_speed.py), B and
   C, five rounds in alternating order. Each server starts once and scores
   the warm-up. Each round, each server scores the 2,000 files over HTTP in

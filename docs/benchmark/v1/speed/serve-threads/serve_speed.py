@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Interleaved timing of `tintype serve` (PROTOCOL.md, Speed (a) and (b)), copied from ../gpu-fed-2/ but for
-this line, the cache names and the models: serve_client.py's MODELS (PARITY_MODELS), v0.6.0's when unset.
+this line, the cache names, the models and one amendment before any timed pass (a stopped `tintype`, such as a
+paused training job, does not count as running; see PROTOCOL.md): serve_client.py's MODELS (PARITY_MODELS), v0.6.0's when unset.
 
 Usage: serve_speed.py OUT.tsv CACHES ROUNDS NAME=BINARY [NAME=BINARY ...]
 
@@ -45,9 +46,14 @@ def gpu():
     return int(m[1]) if m else -1
 
 
+def running(name):
+    """Processes called `name` that are not stopped (state T): a paused job does not run."""
+    ps = subprocess.run(['ps', '-Ao', 'stat=,comm='], capture_output=True, text=True).stdout.splitlines()
+    return sum(1 for l in ps if l.split(None, 1)[1:] and os.path.basename(l.split(None, 1)[1].strip()) == name and not l.split(None, 1)[0].startswith('T'))
+
+
 def other_tintype():
-    p = subprocess.run(['pgrep', '-x', 'tintype'], capture_output=True, text=True)
-    return max(0, len(p.stdout.split()) - len(bins))
+    return max(0, running('tintype') - len(bins))
 
 
 def quiet():
