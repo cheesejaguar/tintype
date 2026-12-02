@@ -1,0 +1,59 @@
+14:57:48 cargo, rustc or another tintype running, or the GPU busy; waiting
+14:58:05 cargo, rustc or another tintype running, or the GPU busy; waiting
+(a) round 1 Tintype main fac5409d (B): 4.68 s, 2.340 ms/image, load 8.92, gpu 0%, busy WindowServer:35.6;NotificationCenter:28.6;com.apple.WebKit.WebContent:37.9
+14:58:24 cargo, rustc or another tintype running, or the GPU busy; waiting
+14:58:41 cargo, rustc or another tintype running, or the GPU busy; waiting
+(a) round 1 Tintype PR #70 cf730210 (C1): 3.47 s, 1.735 ms/image, load 7.18, gpu 0%, busy Riot Client Helper (Renderer):27.3
+14:58:59 cargo, rustc or another tintype running, or the GPU busy; waiting
+14:59:15 cargo, rustc or another tintype running, or the GPU busy; waiting
+(a) round 1 Tintype this branch (C2): 3.83 s, 1.916 ms/image, load 5.42, gpu 0%, busy -
+14:59:34 cargo, rustc or another tintype running, or the GPU busy; waiting
+14:59:55 cargo, rustc or another tintype running, or the GPU busy; waiting
+15:00:10 cargo, rustc or another tintype running, or the GPU busy; waiting
+15:00:25 cargo, rustc or another tintype running, or the GPU busy; waiting
+15:00:40 cargo, rustc or another tintype running, or the GPU busy; waiting
+(a) round 1 BSF (AIGIBench release): 5.41 s, 2.707 ms/image, load 3.91, gpu 0%, busy RiotClientServices:39.6
+15:01:01 cargo, rustc or another tintype running, or the GPU busy; waiting
+15:01:16 cargo, rustc or another tintype running, or the GPU busy; waiting
+15:01:31 cargo, rustc or another tintype running, or the GPU busy; waiting
+(a) round 2 Tintype PR #70 cf730210 (C1): 3.67 s, 1.834 ms/image, load 4.48, gpu 11%, busy Riot Client Helper (Renderer):37.7;Codex (Aperitif Renderer):94.9
+15:01:50 cargo, rustc or another tintype running, or the GPU busy; waiting
+15:02:06 cargo, rustc or another tintype running, or the GPU busy; waiting
+(a) round 2 Tintype this branch (C2): 3.45 s, 1.727 ms/image, load 3.72, gpu 0%, busy Riot Client Helper (Renderer):28.0
+15:02:24 cargo, rustc or another tintype running, or the GPU busy; waiting
+15:02:43 cargo, rustc or another tintype running, or the GPU busy; waiting
+(a) round 2 BSF (AIGIBench release): 5.92 s, 2.959 ms/image, load 3.60, gpu 0%, busy TGOnDeviceInferenceProviderService:45.5;Riot Client Helper (Renderer):21.3;Codex (Aperitif Renderer):22.8
+15:03:04 cargo, rustc or another tintype running, or the GPU busy; waiting
+15:03:20 cargo, rustc or another tintype running, or the GPU busy; waiting
+(a) round 2 Tintype main fac5409d (B): 4.13 s, 2.066 ms/image, load 3.44, gpu 0%, busy Mail:42.1
+15:03:39 cargo, rustc or another tintype running, or the GPU busy; waiting
+15:03:55 cargo, rustc or another tintype running, or the GPU busy; waiting
+(a) round 3 Tintype this branch (C2): 3.45 s, 1.727 ms/image, load 2.88, gpu 0%, busy Riot Client Helper (Renderer):31.3
+15:04:13 cargo, rustc or another tintype running, or the GPU busy; waiting
+15:04:28 cargo, rustc or another tintype running, or the GPU busy; waiting
+15:04:47 cargo, rustc or another tintype running, or the GPU busy; waiting
+(a) round 3 BSF (AIGIBench release): 5.17 s, 2.584 ms/image, load 3.57, gpu 0%, busy -
+15:05:08 cargo, rustc or another tintype running, or the GPU busy; waiting
+15:05:23 cargo, rustc or another tintype running, or the GPU busy; waiting
+(a) round 3 Tintype main fac5409d (B): 3.96 s, 1.982 ms/image, load 3.28, gpu 0%, busy com.apple.WebKit.WebContent:54.9;Battle.net Helper:55.0
+15:05:42 cargo, rustc or another tintype running, or the GPU busy; waiting
+15:05:58 cargo, rustc or another tintype running, or the GPU busy; waiting
+(a) round 3 Tintype PR #70 cf730210 (C1): 3.45 s, 1.724 ms/image, load 3.03, gpu 0%, busy -
+15:06:16 cargo, rustc or another tintype running, or the GPU busy; waiting
+15:06:33 cargo, rustc or another tintype running, or the GPU busy; waiting
+(c) round 1 Tintype main fac5409d, candidate C spec (B): 4.21 s, 2.103 ms/image, load 3.77, gpu 0%, busy -
+15:06:52 cargo, rustc or another tintype running, or the GPU busy; waiting
+15:07:08 cargo, rustc or another tintype running, or the GPU busy; waiting
+(c) round 1 Tintype this branch, candidate C spec (C2): 3.62 s, 1.808 ms/image, load 3.34, gpu 0%, busy -
+15:07:27 cargo, rustc or another tintype running, or the GPU busy; waiting
+15:07:42 cargo, rustc or another tintype running, or the GPU busy; waiting
+(c) round 2 Tintype this branch, candidate C spec (C2): 3.69 s, 1.847 ms/image, load 2.85, gpu 0%, busy -
+15:08:01 cargo, rustc or another tintype running, or the GPU busy; waiting
+15:08:17 cargo, rustc or another tintype running, or the GPU busy; waiting
+(c) round 2 Tintype main fac5409d, candidate C spec (B): 4.14 s, 2.070 ms/image, load 2.96, gpu 0%, busy -
+15:08:36 cargo, rustc or another tintype running, or the GPU busy; waiting
+15:08:52 cargo, rustc or another tintype running, or the GPU busy; waiting
+(c) round 3 Tintype main fac5409d, candidate C spec (B): 4.52 s, 2.258 ms/image, load 3.58, gpu 0%, busy com.apple.WebKit.WebContent:126.2;python:23.0
+15:09:11 cargo, rustc or another tintype running, or the GPU busy; waiting
+15:09:27 cargo, rustc or another tintype running, or the GPU busy; waiting
+(c) round 3 Tintype this branch, candidate C spec (C2): 4.03 s, 2.014 ms/image, load 3.37, gpu 0%, busy WindowServer:23.7

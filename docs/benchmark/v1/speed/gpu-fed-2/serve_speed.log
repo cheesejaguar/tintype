@@ -1,0 +1,33 @@
+15:09:52 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 1 B: 15.335 s, 7.668 ms/image, load 5.90, gpu 0%, busy -, same True
+15:10:23 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 1 C1: 15.473 s, 7.736 ms/image, load 5.51, gpu 0%, busy mediaanalysisd:106.7, same True
+15:10:54 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 1 C2: 13.882 s, 6.941 ms/image, load 5.08, gpu 0%, busy spotlightknowledged.updater:86.8, same True
+15:11:23 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 2 C1: 17.526 s, 8.763 ms/image, load 5.86, gpu 0%, busy mediaanalysisd:108.1;TGOnDeviceInferenceProviderService:45.3, same True
+15:11:55 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 2 C2: 14.222 s, 7.111 ms/image, load 5.41, gpu 0%, busy TGOnDeviceInferenceProviderService:50.4;python:82.9, same True
+15:12:25 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 2 B: 18.205 s, 9.102 ms/image, load 4.86, gpu 0%, busy mediaanalysisd:101.5;TGOnDeviceInferenceProviderService:49.6;python:39.2, same True
+15:12:58 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 3 C2: 14.349 s, 7.175 ms/image, load 5.07, gpu 0%, busy TGOnDeviceInferenceProviderService:64.2;python:50.4, same True
+15:13:28 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 3 B: 17.242 s, 8.621 ms/image, load 5.21, gpu 0%, busy mediaanalysisd:98.7;TGOnDeviceInferenceProviderService:43.5;python:73.7, same True
+15:14:00 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 3 C1: 15.312 s, 7.656 ms/image, load 4.65, gpu 17%, busy diskimagesiod:96.9, same True
+15:14:30 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 4 B: 14.724 s, 7.362 ms/image, load 4.15, gpu 22%, busy diskimagesiod:97.8, same True
+15:15:00 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 4 C1: 15.186 s, 7.593 ms/image, load 3.92, gpu 0%, busy WallpaperAerialsExtension:20.6;python:86.9, same True
+15:15:31 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 4 C2: 12.767 s, 6.383 ms/image, load 4.47, gpu 17%, busy WindowServer:23.3;diskimagesiod:91.9, same True
+15:15:59 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 5 C1: 15.230 s, 7.615 ms/image, load 4.15, gpu 16%, busy WindowServer:25.4;diskimagesiod:70.0, same True
+15:16:29 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 5 C2: 12.564 s, 6.282 ms/image, load 4.10, gpu 0%, busy WindowServer:21.5, same True
+15:16:57 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 5 B: 14.945 s, 7.472 ms/image, load 4.37, gpu 0%, busy -, same True
+B: median 15.335 s, 7.668 ms/image, 130 images/s, ratio to B 1.000
+C1: median 15.312 s, 7.656 ms/image, 131 images/s, ratio to B 0.999
+C2: median 13.882 s, 6.941 ms/image, 144 images/s, ratio to B 0.905

@@ -940,14 +940,16 @@ fn score_uploads(
             .as_ref()
             .filter(|e| e.covers(photo.spec.views.len()));
         let (scores, _) = match exit {
-            Some(exit) => {
-                photo.score_staged(images.len(), 2, exit, 1, |i| {
-                    if cancelled() {
-                        return None;
-                    }
-                    decode_kept(i)
-                })
-            }
+            // Early exit takes each photo as `KeptPhotos` keeps it, shared
+            // rather than copied, so that a photo's later views are cut out
+            // only if a stage gets to them (as in `batch`).
+            Some(exit) => photo.score_staged_frames(images.len(), 2, exit, 1, |i| {
+                if cancelled() {
+                    return None;
+                }
+                let image = decode_image(&images[i].1.bytes).ok().filter(|_| !cancelled())?;
+                Some(vec![kept.keep_shared(i, image)])
+            }),
             None => {
                 let (scores, time) = photo.score_stream(images.len(), 2, |i| {
                     if cancelled() {
