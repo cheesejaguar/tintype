@@ -1,0 +1,8 @@
+inference threads: 12 (12 processors visible)
+Tintype HTTP listening on 127.0.0.1:18731
+inference threads: 12 (12 processors visible)
+Tintype HTTP listening on 127.0.0.1:18732
+note: turbo mode scores photos on the eight-bit CPU engine; on this Mac the GPU engine (mode=standard) is faster
+turbo mode: photos run on the eight-bit engine, kernel: NEON dot product (SDOT), four rows by four
+note: turbo mode scores photos on the eight-bit CPU engine; on this Mac the GPU engine (mode=standard) is faster
+turbo mode: photos run on the eight-bit engine, kernel: NEON dot product (SDOT), four rows by four
