@@ -26,7 +26,7 @@ timed.
 |---|---|---|
 | 1 | `cargo test --release`, and the ignored GPU tests | 325 passed, 0 failed (14 ignored as usual); `second_beside`, `drain_fill` and `view_reuse` passed ([tests.txt](tests.txt)) |
 | 2 | speed sample, 2,000 files: `batch` and `serve` | 0 rows differ, standard output byte-identical; 0 of 2,000 served results differ; every served result agrees with its binary's `batch` row ([parity_sample.txt](parity_sample.txt)) |
-| 3 | all 24,961 open-split files, 50 chunks of 500, SHA-256 checked | running when this was written: the first 6 chunks (3,000 files) gave 0 differing rows, byte-identical output and 0 differing served results; this row is updated when it finishes ([parity_all.txt](parity_all.txt)) |
+| 3 | all 24,961 open-split files, staged in 50 chunks of 500 from `data/fresh10`, every SHA-256 checked | B and C2 each wrote 24,961 rows; **0 rows differ**, every chunk's standard output byte-identical; **0 of 24,961 served results differ**; every served result agrees with its binary's `batch` row except two, the same two for both binaries and the same two as in `../gpu-fed/`: `sofake-ood` photos that `serve`'s 50-megapixel decode limit refuses. No copy was retried. Finished 17:10 ([parity_all.txt](parity_all.txt)) |
 | 4 | mixed folder, 1,000 photos and 300 clips | standard output byte-identical ([parity_mixed.txt](parity_mixed.txt)) |
 | 5 | `detect --json` on 16 single photos | all identical ([parity.txt](parity.txt)) |
 | 6 | speed sample, warm-up, large cohort; warm-up with five profiles | all byte-identical ([parity.txt](parity.txt)) |
