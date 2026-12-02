@@ -1,0 +1,303 @@
+candidate C registered before listing: t_C 0.9540288 (0.9540287852287292), build 23f44029678b16440aa90d6da1bc030d5968990b, spec a5df663ac39ffcff86212613ea2320917195594236e520c38a6b987f8b82a6c8; registration commit 26ab6ad88c706a06c676df20325a94fa501d57e3 2026-12-01T15:06:48-08:00
+
+Candidates in draw A: v0.6.0 (precise, default), GPTTrace, and candidate C (c-default, c-precise) as registered in
+docs/benchmark/v2/candidate-c.json. No other candidate was registered before draw A's build started. The
+photo-precision session's candidate D was not ready in time for draw A, then failed its own fold-B read
+(research worktree, 25c057cc), so it will not be registered for draw B either.
+
+earlier manifest v1-open: 24961 rows, files at /Volumes/veracity-data/data/fresh10
+earlier manifest v1-openfake: 6990 rows, files at /Volumes/veracity-data/data/fresh10
+earlier manifest v1-blind: 23843 rows, files not on the share
+earlier manifest blind3: 41702 rows, files at /Volumes/veracity-data/data/tpb-blind3
+earlier manifest fs3: 3360 rows, files at /Volumes/veracity-data/data/tpb-blind3
+earlier manifest blind4: 11570 rows, files at /Volumes/veracity-data/data/tpb-blind4
+earlier manifest blind2: 62360 rows, files at /Volumes/veracity-data/data/tpb-blind2
+docs/manifests: 11 frozen manifests, 151295 rows
+batches 7-9: 91 manifests, 76368 rows
+training stores: 39 manifests (excluded sources skipped by name), 908328 rows, 395915 real
+rule 4 size table: 879226 training files on disk
+rule 5 references: 395915 training reals, 87553 evaluation reals; 468822 cached, 14646 to hash
+rule 5 references hashed: 468822 with a pHash; 14646 without one (12638 listed in a manifest but not on the share, 650 videos, 1358 undecodable). Those get rules 1-4 only.
+
+listed aigcguard: {"members": 65100, "A": 33810, "B": 31290, "meta": 1}
+
+listed rrdataset: {"members": 17000, "A": 8608, "B": 8392, "meta": 0}
+
+listed mllm: {"members": 45103, "A": 22469, "B": 22634, "meta": 0}
+
+listed csafe: {"members": 16985, "A": 6399, "B": 10586, "meta": 0}
+
+listed mediaeval: {"members": 10000, "A": 5006, "B": 4994, "meta": 0}
+
+listed sidset: {"members": 40000, "A": 19901, "B": 20099, "meta": 0}
+
+rr-attribution.json (the Addendum 1 rule as applied to the archive's names): {"note": "RRDataset_test.tar.gz holds RRDataset_final/{original,transfer,redigital}/{ai,real}/ (8,500 images each; redigital/real 8,499) and no other members. Addendum 1's real_images/ and ai_images/ are original/real/ and original/ai/ here. Names carry only a theme (real_N; normal_N, production_N, War_&_Conflict_Scenes_N and four other themes on the AI side): no generator, no photo source, no pairing (the AI and real numbers overlap only as chance predicts). So every original real photo is kept under rule 5, rrdataset-ai is kept whole, and each file is its own group.", "drop_real": [], "generators": [], "drop_generators": [], "pair": null}
+
+sid-classes.json (the Addendum 1 rule as applied to the archive's names): {"note": "SID-Set's test.zip holds real/, full_synthetic/, tampered/ and masks/ (20,000 files each). Addendum 1: real and fully synthetic only; tampered images (and their masks) are dropped.", "real": "^real/", "synthetic": "^full_synthetic/"}
+
+TPB v2 draw A build, select stage. Rule 5 references: 468822 hashes.
+MediaEval 2025's validation zip (itw-sm-sid-val.zip) is taken to be ITW-SM's data and is used under ITW-SM's terms: non-commercial research, no redistribution (TPB publishes paths and hashes only).
+aigcguard: 65100 candidate members, 33810 on draw A's side, 31290 on draw B's
+rrdataset: 17000 candidate members, 8608 on draw A's side, 8392 on draw B's
+mllm: 45103 candidate members, 22469 on draw A's side, 22634 on draw B's
+csafe: 16985 candidate members, 6399 on draw A's side, 10586 on draw B's
+mediaeval: 10000 candidate members, 5006 on draw A's side, 4994 on draw B's
+sidset: 40000 candidate members, 19901 on draw A's side, 20099 on draw B's
+rule 2 (CRC-32/size of earlier members of the same archives): no earlier manifest uses a v2 archive, 0 checks
+  aigcguard-doubao-seedream-4-0-250828 class 1: 1610 eligible on side A (no drops)
+  aigcguard-doubao-seedream-5-0-260128 class 1: 1610 eligible on side A (no drops)
+  aigcguard-ernie-image class 1: 1610 eligible on side A (no drops)
+  aigcguard-ernie-image-turbo class 1: 1610 eligible on side A (no drops)
+  aigcguard-fibo class 1: 1610 eligible on side A (no drops)
+  aigcguard-flux.2-dev class 1: 1610 eligible on side A (no drops)
+  aigcguard-flux.2-dev-turbo class 1: 1610 eligible on side A (no drops)
+  aigcguard-gemini-3.1-flash-image-preview class 1: 1610 eligible on side A (no drops)
+  aigcguard-glm-image class 1: 1610 eligible on side A (no drops)
+  aigcguard-gpt-image-1.5 class 1: 1610 eligible on side A (no drops)
+  aigcguard-gpt-image-2 class 1: 1610 eligible on side A (no drops)
+  aigcguard-hidream-o1 class 1: 1610 eligible on side A (no drops)
+  aigcguard-hunyuan-image-3.0 class 1: 1610 eligible on side A (no drops)
+  aigcguard-ideogram-4-fp8 class 1: 1610 eligible on side A (no drops)
+  aigcguard-longcat-image class 1: 1610 eligible on side A (no drops)
+  aigcguard-qwen-image-2.0 class 1: 1610 eligible on side A (no drops)
+  aigcguard-qwen-image-2512 class 1: 1610 eligible on side A (no drops)
+  aigcguard-real class 0: 1599 eligible on side A (rule5 near-duplicate: 11)
+  aigcguard-srpo class 1: 1610 eligible on side A (no drops)
+  aigcguard-z-image class 1: 1610 eligible on side A (no drops)
+  aigcguard-z-image-turbo class 1: 1610 eligible on side A (no drops)
+  csafe-iphone11 class 0: 1600 eligible on side A (no drops)
+  csafe-note10 class 0: 2008 eligible on side A (not an image file (macOS AppleDouble): 2)
+  csafe-s20 class 0: 1589 eligible on side A (no drops)
+  csafe-s21 class 0: 1200 eligible on side A (no drops)
+  mediaeval-ai class 1: 2520 eligible on side A (no drops)
+  mediaeval-real class 0: 2479 eligible on side A (duplicate within v2: 6, rule5 near-duplicate: 1)
+  mllm-flux.2-hybrid-images class 1: 1493 eligible on side A (no drops)
+  mllm-flux.2-structure-images class 1: 1530 eligible on side A (no drops)
+  mllm-flux.2-texture-images class 1: 1461 eligible on side A (no drops)
+  mllm-gpt-image-2-hybrid-images class 1: 1498 eligible on side A (no drops)
+  mllm-gpt-image-2-structure-images class 1: 1542 eligible on side A (no drops)
+  mllm-gpt-image-2-texture-images class 1: 1464 eligible on side A (no drops)
+  mllm-nano-banana-2-hybrid-images class 1: 1506 eligible on side A (no drops)
+  mllm-nano-banana-2-structure-images class 1: 1539 eligible on side A (no drops)
+  mllm-nano-banana-2-texture-images class 1: 1468 eligible on side A (no drops)
+  mllm-qwen-image-2.1-hybrid-images class 1: 1493 eligible on side A (no drops)
+  mllm-qwen-image-2.1-structure-images class 1: 1530 eligible on side A (no drops)
+  mllm-qwen-image-2.1-texture-images class 1: 1461 eligible on side A (no drops)
+  mllm-real-hybrid-images class 0: 1489 eligible on side A (duplicate within v2: 2, rule5 near-duplicate: 2)
+  mllm-real-structure-images class 0: 1216 eligible on side A (duplicate within v2: 314)
+  mllm-real-texture-images class 0: 1441 eligible on side A (duplicate within v2: 6, rule5 near-duplicate: 14)
+  rrdataset-ai class 1: 4151 eligible on side A (rule3 earlier evaluation: 184)
+  rrdataset-real class 0: 4146 eligible on side A (duplicate within v2: 11, rule3 earlier evaluation: 75, rule5 near-duplicate: 41)
+  sidset-real class 0: 9675 eligible on side A (rule3 earlier evaluation: 149, rule4 training duplicate: 50, rule5 near-duplicate: 56)
+  sidset-synthetic class 1: 9890 eligible on side A (rule4 training duplicate: 81)
+30% cap, class 0: csafe cut from 5700 to 4348 of 14494
+30% cap, class 1: aigcguard cut from 30000 to 9573 of 31911
+30% cap, class 1: mllm cut from 17838 to 6031 of 20104
+30% cap, class 1: aigcguard cut from 9573 to 4513 of 15044
+30% cap, class 1: mllm cut from 6031 to 3862 of 12875
+30% cap, class 1: aigcguard cut from 4513 to 3583 of 11945
+30% cap, class 1: mllm cut from 3862 to 3464 of 11547
+30% cap, class 1: aigcguard cut from 3583 to 3413 of 11377
+30% cap, class 1: mllm cut from 3464 to 3391 of 11304
+30% cap, class 1: aigcguard cut from 3413 to 3381 of 11272
+30% cap, class 1: mllm cut from 3391 to 3377 of 11258
+30% cap, class 1: aigcguard cut from 3381 to 3375 of 11252
+30% cap, class 1: mllm cut from 3377 to 3375 of 11250
+chosen per set and class, with file formats (by magic bytes):
+  aigcguard-doubao-seedream-4-0-250828 class 1: 169; jpeg 100.0%
+  aigcguard-doubao-seedream-5-0-260128 class 1: 169; jpeg 100.0%
+  aigcguard-ernie-image class 1: 169; png 100.0%
+  aigcguard-ernie-image-turbo class 1: 169; png 100.0%
+  aigcguard-fibo class 1: 169; png 100.0%
+  aigcguard-flux.2-dev class 1: 169; png 100.0%
+  aigcguard-flux.2-dev-turbo class 1: 169; png 100.0%
+  aigcguard-gemini-3.1-flash-image-preview class 1: 169; png 100.0%
+  aigcguard-glm-image class 1: 169; png 100.0%
+  aigcguard-gpt-image-1.5 class 1: 169; png 100.0%
+  aigcguard-gpt-image-2 class 1: 169; png 100.0%
+  aigcguard-hidream-o1 class 1: 169; png 100.0%
+  aigcguard-hunyuan-image-3.0 class 1: 169; png 100.0%
+  aigcguard-ideogram-4-fp8 class 1: 169; png 100.0%
+  aigcguard-longcat-image class 1: 169; png 100.0%
+  aigcguard-qwen-image-2.0 class 1: 168; png 100.0%
+  aigcguard-qwen-image-2512 class 1: 168; png 100.0%
+  aigcguard-real class 0: 1500; jpeg 93.1%, png 4.9%, webp 1.9%, other 0.1%
+  aigcguard-srpo class 1: 168; png 100.0%
+  aigcguard-z-image class 1: 168; png 100.0%
+  aigcguard-z-image-turbo class 1: 168; png 100.0%
+  csafe-iphone11 class 0: 1144; jpeg 100.0%
+  csafe-note10 class 0: 1144; jpeg 100.0%
+  csafe-s20 class 0: 1144; jpeg 100.0%
+  csafe-s21 class 0: 916; jpeg 100.0%
+  mediaeval-ai class 1: 1500; jpeg 99.3%, png 0.5%, gif 0.3%
+  mediaeval-real class 0: 1500; jpeg 99.5%, png 0.4%, gif 0.1%
+  mllm-flux.2-hybrid-images class 1: 283; png 100.0%
+  mllm-flux.2-structure-images class 1: 284; png 100.0%
+  mllm-flux.2-texture-images class 1: 276; png 100.0%
+  mllm-gpt-image-2-hybrid-images class 1: 284; png 100.0%
+  mllm-gpt-image-2-structure-images class 1: 284; png 100.0%
+  mllm-gpt-image-2-texture-images class 1: 277; png 100.0%
+  mllm-nano-banana-2-hybrid-images class 1: 284; png 97.9%, jpeg 2.1%
+  mllm-nano-banana-2-structure-images class 1: 284; png 100.0%
+  mllm-nano-banana-2-texture-images class 1: 277; png 97.5%, jpeg 2.5%
+  mllm-qwen-image-2.1-hybrid-images class 1: 283; png 100.0%
+  mllm-qwen-image-2.1-structure-images class 1: 283; png 100.0%
+  mllm-qwen-image-2.1-texture-images class 1: 276; png 100.0%
+  mllm-real-hybrid-images class 0: 1489; jpeg 73.3%, png 26.7%
+  mllm-real-structure-images class 0: 1216; jpeg 99.8%, png 0.2%, gif 0.1%
+  mllm-real-texture-images class 0: 1441; jpeg 100.0%
+  rrdataset-ai class 1: 1500; png 89.9%, jpeg 10.1%
+  rrdataset-real class 0: 1500; jpeg 99.9%, png 0.1%
+  sidset-real class 0: 1500; jpeg 100.0%
+  sidset-synthetic class 1: 1500; png 100.0%
+real: 14494 files; by source csafe 4348 (30.0%), mllm 4146 (28.6%), aigcguard 1500 (10.3%), mediaeval 1500 (10.3%), rrdataset 1500 (10.3%), sidset 1500 (10.3%)
+generated: 11250 files; by source aigcguard 3375 (30.0%), mllm 3375 (30.0%), mediaeval 1500 (13.3%), rrdataset 1500 (13.3%), sidset 1500 (13.3%)
+AI sets with at least 300 files: 3: mediaeval-ai, rrdataset-ai, sidset-synthetic
+minimum of 8000 per class: met
+
+format-controlled copies: 25743 made, 1 could not be decoded by Pillow
+ICC profiles: {'none': 22135, 'converted': 3575, 'unusable': 33}
+Pillow 11.3.0, libjpeg 6.2, littlecms 2.17
+  could not decode: csafe-note10/note10/note10_5/natural/wide2.4/note10_5_natural_wide2.4_corrupt/20230614_104932.jpg (OSError('image file is truncated (90 bytes not processed)'))
+
+Metadata-only label probe over 656784 files; columns: format, jpeg_quality, jpeg_tables, subsampling, progressive, exif, icc, jfif, xmp_or_adobe, c2pa, png_text, bytes_per_pixel.
+5 folds, seed 1, 200 bootstrap replicates over clusters, at most 30000 files per fit.
+
+| Dataset | Real | AI | Real sources | AI generators | AUROC, item folds | AUROC, group folds | AUROC, fitted on the other datasets | Strongest single columns (item folds) |
+|---|---|---|---|---|---|---|---|---|
+| aigcguard-doubao-seedream-4-0-250828 | 14494 | 169 | 11 | 1 | 0.999 [0.999, 1.000]† | – | 0.758 [0.648, 0.870]† | subsampling 0.944, jpeg_quality 0.934, c2pa 0.808 |
+| aigcguard-doubao-seedream-5-0-260128 | 14494 | 169 | 11 | 1 | 1.000 [1.000, 1.000]† | – | 0.990 [0.977, 1.000]† | c2pa 1.000, jpeg_quality 0.901, bytes_per_pixel 0.744 |
+| aigcguard-ernie-image | 14494 | 169 | 11 | 1 | 0.996 [0.991, 1.000]† | – | 0.995 [0.987, 1.000]† | png_text 0.983, format 0.983, subsampling 0.982 |
+| aigcguard-ernie-image-turbo | 14494 | 169 | 11 | 1 | 0.998 [0.994, 1.000]† | – | 0.996 [0.991, 1.000]† | png_text 0.983, format 0.983, progressive 0.982 |
+| aigcguard-fibo | 14494 | 169 | 11 | 1 | 0.996 [0.990, 1.000]† | – | 0.996 [0.991, 1.000]† | png_text 0.983, format 0.983, subsampling 0.982 |
+| aigcguard-flux.2-dev | 14494 | 169 | 11 | 1 | 0.997 [0.992, 1.000]† | – | 0.996 [0.988, 1.000]† | png_text 0.984, format 0.983, progressive 0.982 |
+| aigcguard-flux.2-dev-turbo | 14494 | 169 | 11 | 1 | 0.998 [0.996, 1.000]† | – | 0.997 [0.993, 1.000]† | bytes_per_pixel 0.990, png_text 0.983, format 0.983 |
+| aigcguard-gemini-3.1-flash-image-preview | 14494 | 169 | 11 | 1 | 1.000 [1.000, 1.000]† | – | 1.000 [1.000, 1.000]† | c2pa 1.000, png_text 1.000, format 0.983 |
+| aigcguard-glm-image | 14494 | 169 | 11 | 1 | 0.995 [0.986, 1.000]† | – | 0.994 [0.985, 1.000]† | png_text 0.983, format 0.983, subsampling 0.982 |
+| aigcguard-gpt-image-1.5 | 14494 | 169 | 11 | 1 | 1.000 [1.000, 1.000]† | – | 1.000 [1.000, 1.000]† | c2pa 1.000, png_text 0.984, format 0.983 |
+| aigcguard-gpt-image-2 | 14494 | 169 | 11 | 1 | 1.000 [1.000, 1.000]† | – | 1.000 [1.000, 1.000]† | c2pa 1.000, png_text 0.983, format 0.983 |
+| aigcguard-hidream-o1 | 14494 | 169 | 11 | 1 | 0.996 [0.990, 1.000]† | – | 0.994 [0.987, 1.000]† | png_text 0.984, format 0.983, progressive 0.982 |
+| aigcguard-hunyuan-image-3.0 | 14494 | 169 | 11 | 1 | 0.998 [0.996, 1.000]† | – | 0.997 [0.993, 1.000]† | bytes_per_pixel 0.991, png_text 0.984, format 0.983 |
+| aigcguard-ideogram-4-fp8 | 14494 | 169 | 11 | 1 | 0.996 [0.991, 1.000]† | – | 0.994 [0.985, 1.000]† | png_text 0.983, format 0.983, progressive 0.982 |
+| aigcguard-longcat-image | 14494 | 169 | 11 | 1 | 0.998 [0.994, 1.000]† | – | 0.997 [0.994, 1.000]† | bytes_per_pixel 0.987, png_text 0.983, format 0.983 |
+| aigcguard-qwen-image-2.0 | 14494 | 168 | 11 | 1 | 1.000 [1.000, 1.000]† | – | 0.996 [0.991, 1.000]† | png_text 1.000, bytes_per_pixel 0.988, format 0.983 |
+| aigcguard-qwen-image-2512 | 14494 | 168 | 11 | 1 | 0.998 [0.994, 1.000]† | – | 0.998 [0.995, 1.000]† | bytes_per_pixel 0.988, png_text 0.984, format 0.983 |
+| aigcguard-real | 1500 | 11250 | 1 | 27 | 0.967 [0.946, 0.983]† | – | 0.964 [0.939, 0.990]† | progressive 0.923, jpeg_quality 0.917, jpeg_tables 0.895 |
+| aigcguard-srpo | 14494 | 168 | 11 | 1 | 0.997 [0.993, 1.000]† | – | 0.997 [0.993, 1.000]† | bytes_per_pixel 0.988, png_text 0.983, format 0.983 |
+| aigcguard-z-image | 14494 | 168 | 11 | 1 | 0.997 [0.993, 1.000]† | – | 0.997 [0.993, 1.000]† | png_text 0.983, format 0.983, bytes_per_pixel 0.982 |
+| aigcguard-z-image-turbo | 14494 | 168 | 11 | 1 | 0.997 [0.993, 1.000]† | – | 0.996 [0.991, 1.000]† | png_text 0.983, format 0.983, progressive 0.982 |
+| csafe-iphone11 | 1144 | 11250 | 1 | 27 | 1.000 [1.000, 1.000]† | – | 1.000 [1.000, 1.000]† | jfif 1.000, jpeg_quality 0.994, exif 0.993 |
+| csafe-note10 | 1144 | 11250 | 1 | 27 | 1.000 [1.000, 1.000]† | – | 1.000 [1.000, 1.000]† | jfif 1.000, jpeg_quality 0.999, exif 0.993 |
+| csafe-s20 | 1144 | 11250 | 1 | 27 | 1.000 [1.000, 1.000]† | – | 1.000 [1.000, 1.000]† | jfif 1.000, jpeg_quality 1.000, exif 0.993 |
+| csafe-s21 | 916 | 11250 | 1 | 27 | 1.000 [1.000, 1.000]† | – | 1.000 [1.000, 1.000]† | jfif 1.000, jpeg_quality 1.000, exif 0.993 |
+| mediaeval-ai | 14494 | 1500 | 11 | 1 | 0.951 [0.874, 0.996]† | – | 0.907 [0.837, 0.965]† | jpeg_quality 0.870, progressive 0.856, bytes_per_pixel 0.696 |
+| mediaeval-real | 1500 | 11250 | 1 | 27 | 0.968 [0.905, 1.000]† | – | 0.946 [0.881, 0.998]† | jpeg_quality 0.941, progressive 0.920, jpeg_tables 0.912 |
+| mllm-flux.2-hybrid-images | 14494 | 283 | 11 | 1 | 0.989 [0.972, 1.000]† | – | 0.983 [0.958, 0.999]† | png_text 0.984, format 0.983, subsampling 0.982 |
+| mllm-flux.2-structure-images | 14494 | 284 | 11 | 1 | 0.995 [0.984, 1.000]† | – | 0.973 [0.933, 0.999]† | png_text 0.984, format 0.983, subsampling 0.982 |
+| mllm-flux.2-texture-images | 14494 | 276 | 11 | 1 | 0.998 [0.995, 1.000]† | – | 0.998 [0.995, 1.000]† | bytes_per_pixel 0.991, png_text 0.984, format 0.983 |
+| mllm-gpt-image-2-hybrid-images | 14494 | 284 | 11 | 1 | 1.000 [0.999, 1.000]† | – | 1.000 [0.999, 1.000]† | png_text 0.984, format 0.983, subsampling 0.982 |
+| mllm-gpt-image-2-structure-images | 14494 | 284 | 11 | 1 | 1.000 [0.999, 1.000]† | – | 1.000 [1.000, 1.000]† | bytes_per_pixel 0.987, png_text 0.984, format 0.984 |
+| mllm-gpt-image-2-texture-images | 14494 | 277 | 11 | 1 | 1.000 [1.000, 1.000]† | – | 1.000 [1.000, 1.000]† | bytes_per_pixel 0.991, png_text 0.983, format 0.983 |
+| mllm-nano-banana-2-hybrid-images | 14494 | 284 | 11 | 1 | 1.000 [1.000, 1.000]† | – | 0.999 [0.998, 1.000]† | c2pa 0.998, png_text 0.988, jpeg_quality 0.981 |
+| mllm-nano-banana-2-structure-images | 14494 | 284 | 11 | 1 | 1.000 [1.000, 1.000]† | – | 1.000 [1.000, 1.000]† | png_text 0.998, c2pa 0.995, bytes_per_pixel 0.989 |
+| mllm-nano-banana-2-texture-images | 14494 | 277 | 11 | 1 | 1.000 [1.000, 1.000]† | – | 1.000 [0.999, 1.000]† | c2pa 1.000, bytes_per_pixel 0.994, png_text 0.986 |
+| mllm-qwen-image-2.1-hybrid-images | 14494 | 283 | 11 | 1 | 0.995 [0.987, 1.000]† | – | 0.993 [0.985, 1.000]† | png_text 0.983, format 0.983, subsampling 0.982 |
+| mllm-qwen-image-2.1-structure-images | 14494 | 283 | 11 | 1 | 0.991 [0.975, 1.000]† | – | 0.982 [0.953, 1.000]† | png_text 0.984, format 0.983, subsampling 0.982 |
+| mllm-qwen-image-2.1-texture-images | 14494 | 276 | 11 | 1 | 0.998 [0.995, 1.000]† | – | 0.998 [0.995, 1.000]† | bytes_per_pixel 0.991, png_text 0.983, format 0.983 |
+| mllm-real-hybrid-images | 1489 | 11250 | 1 | 27 | 0.969 [0.953, 0.987]† | – | 0.923 [0.855, 0.970]† | bytes_per_pixel 0.876, progressive 0.848, jpeg_quality 0.837 |
+| mllm-real-structure-images | 1216 | 11250 | 1 | 27 | 0.991 [0.978, 1.000]† | – | 0.981 [0.964, 0.994]† | jpeg_quality 0.976, progressive 0.962, jpeg_tables 0.928 |
+| mllm-real-texture-images | 1441 | 11250 | 1 | 27 | 1.000 [1.000, 1.000]† | – | 0.990 [0.976, 1.000]† | jpeg_quality 0.985, progressive 0.967, jpeg_tables 0.935 |
+| rrdataset-ai | 14494 | 1500 | 11 | 1 | 0.988 [0.976, 0.997]† | – | 0.967 [0.948, 0.986]† | jpeg_quality 0.970, bytes_per_pixel 0.967, jpeg_tables 0.952 |
+| rrdataset-real | 1500 | 11250 | 1 | 27 | 0.988 [0.974, 0.999]† | – | 0.978 [0.957, 0.998]† | jpeg_quality 0.965, subsampling 0.946, jpeg_tables 0.945 |
+| sidset-real | 1500 | 11250 | 1 | 27 | 0.997 [0.993, 1.000]† | – | 0.988 [0.977, 1.000]† | progressive 0.967, jpeg_quality 0.966, subsampling 0.959 |
+| sidset-synthetic | 14494 | 1500 | 11 | 1 | 0.998 [0.995, 1.000]† | – | 0.997 [0.993, 1.000]† | png_text 0.984, format 0.983, bytes_per_pixel 0.983 |
+
+Pooled over 46 datasets: 521784 real files from 11 sources, 135000 AI files from 27 generators.
+
+| Pooled | AUROC [95% interval over clusters] |
+|---|---|
+| item folds | 0.977 [0.952, 0.996] |
+| group folds | 0.932 [0.840, 0.996] |
+| fitted on the other datasets, scores pooled | 0.976 [0.946, 0.995] |
+
+| Column alone | AUROC, item folds | AUROC, group folds |
+|---|---|---|
+| jpeg_quality | 0.941 | 0.925 |
+| progressive | 0.937 | 0.872 |
+| jfif | 0.922 | 0.962 |
+| jpeg_tables | 0.907 | 0.945 |
+| subsampling | 0.898 | 0.905 |
+| png_text | 0.896 | 0.913 |
+| format | 0.895 | 0.913 |
+| bytes_per_pixel | 0.879 | 0.856 |
+| exif | 0.666 | 0.687 |
+| c2pa | 0.606 | 0.588 |
+| icc | 0.601 | 0.615 |
+| xmp_or_adobe | 0.516 | 0.520 |
+
+Largest weights of the model fitted on all files (positive means AI):
+
+| Column | Bin | Weight |
+|---|---|---|
+| jpeg_quality | 60-70 | +2.28 |
+| c2pa | 0 | -2.13 |
+| c2pa | 1 | +2.13 |
+| bytes_per_pixel | 0.8-1.6 | +1.41 |
+| bytes_per_pixel | 1.6-3.2 | +1.36 |
+| progressive | 0 | -1.28 |
+| jpeg_quality | 70-75 | -1.25 |
+| progressive | 1 | +0.98 |
+| bytes_per_pixel | 0.2-0.4 | -0.93 |
+| jpeg_quality | >=98 | -0.86 |
+| jfif | 0 | -0.85 |
+| jpeg_quality | 90-93 | +0.75 |
+| jpeg_quality | 96-98 | -0.75 |
+| png_text | none | -0.59 |
+| format | png | +0.59 |
+
+Disclosures (written after the stages ran, from the share's files, 2026-12-02)
+
+Sources in and out of draw A
+- In draw A: all six of Addendum 1's sources (AIGCGuard, RRDataset, MLLM-Generated, CSAFE, MediaEval 2025 validation, SID-Set test). Each was fetched and checked; none was dropped. Licences are in SOURCES.md.
+- Not in draw A: AIGI-26, ITW-SM and Chameleon. No access was requested. They can be added only by a later addendum, to draw B, after the user obtains access personally; ITW-SM's files would then be checked against draw A by SHA-256 like any earlier manifest. AIGI-Now and TrueFake stay in reserve for draw B. Part G is not funded.
+- Parts of archives left out under Addendum 1: RRDataset's transfer/ and redigital/ folders (original/ only), and SID-Set's tampered/ and masks/ folders. No candidate set was dropped: every set kept at least 100 files.
+
+A builder fix after the first copy (before anything was committed or scored)
+- The first selection chose one macOS AppleDouble file, csafe-note10's note10/note10_5/natural/wide2.4/note10_5_natural_wide2.4_corrupt/._20230614_104932.jpg. It has a .jpg name but holds Finder metadata (magic 00 05 16 07), so it is not an image file under PROTOCOL.md's member rule. The format-controlled stage found it, because Pillow could not open it.
+- The fix: the member rule now skips ._ files and __MACOSX/ folders. Select, copy and the format-controlled copies were rerun. Only CSAFE's picks could change. The first run's select report and chosen list are kept on the share as select-report-with-appledouble.txt and chosen-with-appledouble.json.
+- No other listed file in any source fails the member rule. One aigcguard-real file is a PPM image named .jpg; it is an image and Pillow decodes it, so it stays.
+- The same CSAFE folder (named _corrupt by CSAFE) holds a truncated JPEG, 20230614_104932.jpg. It is an image file under the member rule, so it stays in the manifest. Pillow cannot decode it, so it has no format-controlled copy. At the read, PROTOCOL.md's unscored-file rule drops any file a detector cannot decode, and counts it.
+
+RRDataset's folder names
+- Addendum 1 named the folders real_images/ and ai_images/. The archive has RRDataset_final/original/real/ and original/ai/ (8,500 files each). The builder matches both spellings.
+- The names give a theme only: no generator, photo source or pairing. So rrdataset-ai is one set and each file is its own group (rr-attribution.json above).
+
+SID-Set
+- Fetched from Google Drive (file 1_ivsEV5e14efuv93tJgXjWOondYnEC2G, linked from hzlsaber/SIDA@6b1c3aa9). Drive answered "Quota exceeded" (throttling, not a sign-in) seven times, 30 minutes apart; the eighth try succeeded. test.zip is 36,517,886,323 bytes; its SHA-256 is in SOURCES.md. Hugging Face's copy (saberzl/SID_Set) has train and validation splits only.
+- Its reals are Open Images photos, named by Open Images ID. 270 of the 20,000 test reals share an ID with a rule-5 reference photo. None of the 1,500 chosen does.
+- Rule 4 found byte-identical copies of SID-Set test files in Tintype's training stores: 50 real and 81 synthetic on draw A's side, all dropped. Every match is in the So-Fake-Set training store (data/store/sofake-set), which keeps 12 of So-Fake-Set's 2,343 shards (every 200th). So-Fake-Set comes from SID-Set's group and holds SID-Set test files byte for byte, so its other 2,331 shards, which Tintype did not train on, probably hold more. Rule 5 is not applied to AI classes, so a re-encoded copy of a SID-Set synthetic image in training would not be caught.
+- GPTTrace: the pinned flag-pec-v3's card does not list SID-Set. Its later checkpoints pec-v5c and v7 (no cards) do (SCOPE.md). The read uses flag-pec-v3.
+
+MLLM-Generated
+- Hugging Face rate-limited this machine's anonymous API calls (HTTP 429) after huggingface_hub's per-file calls. The 45,105 files were fetched with scripts/benchmark/hf_files.py at the pinned revision: one tree listing, then each file's resolve URL at a fixed rate, with each LFS file's SHA-256 checked against its oid as it streamed.
+
+MediaEval 2025 validation
+- The zip is ITW-SM's data and is used under ITW-SM's terms (the select report above): non-commercial research, no redistribution. TPB publishes paths and hashes only.
+
+v1's blind split
+- v1-blind's files are not on the share. Rules 1 and 3 (paths, and SHA-256 from its manifest) were applied against it. Rule 5 (pHash) could not be, since its reals cannot be hashed; they are among the references without a pHash in the refs line above.
+
+Class sizes against SCOPE.md
+- Generated: 11,250 files, not SCOPE.md's ~20,000. RRDataset's AI side is one set with no generator names, so under the 30% cap the two big AI sources (AIGCGuard, MLLM) are each held to 3,375. AIGCGuard's 20 generators get 168 or 169 files each, not the ~300 SCOPE.md expected.
+- Real: 14,494. The minimum of 8,000 per class is met for both.
+
+Recent-generator goal (PROTOCOL.md: at least 6 generators released in 2025 or 2026, each with at least 300 files; a goal, not a stop rule): not met. 4 reach 300: MLLM's FLUX.2, GPT Image 2, Nano Banana 2 and Qwen Image 2.1, each about 843 files over MLLM's three sets (hybrid, structure, texture). AIGCGuard's matching flux.2-dev, gpt-image-2 and gemini-3.1-flash-image-preview (Nano Banana 2) sets add 169 each. AIGCGuard's other generators have 168 or 169 each. mediaeval-ai and rrdataset-ai name no generator. SID-Set's synthetic images are FLUX.1 only (SCOPE.md). The select report's "AI sets with at least 300 files: 3" counts sets, not generators.
+
+Format audit (PROTOCOL.md: a set at AUROC 0.90 or above is format-flagged and enters the bar as its format-controlled copies; computed before any detector runs)
+- How: scripts/metadata-probe.py --by dataset --columns encoding, item folds (5, seed 1). "encoding" is the probe's own set for "the header without the size columns": format, jpeg_quality, jpeg_tables, subsampling, progressive, exif, icc, jfif, xmp_or_adobe, c2pa, png_text, bytes_per_pixel (a compression ratio, which the probe keeps in this set). Every v2 set has one class, so each is audited against the pooled files of the other class (PROTOCOL.md, "Real-only and AI-only sets").
+- Result: all 46 sets are format-flagged. Item-fold AUROCs run from 0.951 (mediaeval-ai) to 1.000. The next lowest are aigcguard-real 0.967, mediaeval-real 0.968 and mllm-real-hybrid-images 0.969, so no set is near the 0.90 line. The † intervals resample files because the set is one cluster, so they are too narrow; the point estimates alone clear 0.90.
+- So the whole of draw A enters the bars as its format-controlled copies (blind-a-fc.tsv.gz). The as-delivered files are the reported "other condition" for every set.
+- For reference only (not the flag): in the "fitted on the other datasets" column, aigcguard-doubao-seedream-4-0-250828 is at 0.758, and every other set is at 0.907 or above.
+- Format-controlled copies: 25,743 of 25,744 rows. The missing one is CSAFE's truncated JPEG (above), which the read's unscored-file rule handles.
+
+Nothing has been scored. Scoring and the read need the user's yes.

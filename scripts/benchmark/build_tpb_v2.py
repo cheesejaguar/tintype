@@ -85,7 +85,9 @@ def slug(s):
 
 
 def is_image(name, data=None):
-    return bool(IMAGE.search(name))
+    """PROTOCOL.md's member rule: an image file by extension. macOS's AppleDouble files (`._name.jpg`,
+    `__MACOSX/`) carry an image extension but hold Finder metadata, so they are not members."""
+    return bool(IMAGE.search(name)) and not Path(name).name.startswith("._") and "__MACOSX/" not in name
 
 
 # ------------------------------------------------------------------ rule 5
@@ -571,6 +573,9 @@ def cmd_select(a):
             source_of[st] = s
             key = (st, lab)
             path = f"{st}/{r['member']}"
+            if not is_image(r["member"]):  # listed before is_image skipped AppleDouble files
+                drops[(key, "not an image file (macOS AppleDouble)")] += 1
+                continue
             if (src, r["member"]) in src_members or tail3(r["member"]) in paths:
                 drops[(key, "rule1 path")] += 1
                 continue
@@ -705,7 +710,14 @@ def cmd_copy(a):
         tmp = dst.with_name(dst.name + ".part")
         tmp.write_bytes(data)
         os.replace(tmp, dst)
+    def in_place(r):
+        dst = Path(OUT_A) / r["path"]
+        return dst.exists() and dst.stat().st_size == int(r["bytes"]) and tpb.sha256_file(str(dst)) == r["sha256"]
     for s, w in want.items():
+        with ThreadPoolExecutor(16) as ex:
+            if all(ex.map(in_place, w.values())):
+                print(f"{s}: {len(w)} of {len(w)} already in place (each SHA-256 checked)", flush=True)
+                continue
         got = 0
         for st, lab, gen, mem, cont, group, read in enumerate_source(s):
             if st != "_meta" and mem in w:
@@ -713,6 +725,11 @@ def cmd_copy(a):
                 got += 1
         print(f"{s}: {got} of {len(w)} copied", flush=True)
         assert got == len(w), s
+    keep = {r["path"] for r in rows}
+    stale = [p for p in Path(OUT_A).rglob("*") if p.is_file() and str(p.relative_to(OUT_A)) not in keep]
+    for p in stale:  # copies an earlier run chose that this selection does not
+        p.unlink()
+    print(f"removed {len(stale)} stale copies from {OUT_A}")
     out = [{k: (str(r[k]) if k != "bytes" else str(r["bytes"])) for k in FIELDS} for r in sorted(rows, key=lambda r: r["path"])]
     write_manifest(DOCS / "blind-a.tsv.gz", out)
     print(f"blind-a.tsv.gz: {len(out)} rows")
@@ -780,6 +797,10 @@ def cmd_fc(a):
             o.update(path=r["path"] + ".q90.jpg", sha256=hashlib.sha256(data).hexdigest(), bytes=str(len(data)))
             out.append(o)
     write_manifest(DOCS / "blind-a-fc.tsv.gz", out)
+    keep = {o["path"] for o in out}
+    stale = [p for p in Path(OUT_FC).rglob("*") if p.is_file() and str(p.relative_to(OUT_FC)) not in keep]
+    for p in stale:  # copies of files an earlier selection chose
+        p.unlink()
     lines = [f"format-controlled copies: {len(out)} made, {len(fail)} could not be decoded by Pillow",
              f"ICC profiles: {dict(icc)}",
              f"Pillow {Image.__version__}, libjpeg {features.version('jpg')}, littlecms {features.version('littlecms2')}"]
@@ -847,7 +868,7 @@ def cmd_report(a):
         p = WORK / name
         if p.exists():
             parts.append(f"{name} (the Addendum 1 rule as applied to the archive's names): {p.read_text().strip()}")
-    for name in ("select-report.txt", "fc-report.txt", "audit-report.txt"):
+    for name in ("select-report.txt", "fc-report.txt", "audit-report.txt", "build-disclosures.txt"):
         p = WORK / name
         if p.exists():
             parts.append(p.read_text().rstrip())
@@ -868,6 +889,13 @@ def cmd_report(a):
             rows.append(f"| [{title}]({url}) | {lic} | `{src}` @ {rev} | not fetched: dropped from draw A | | |")
         for k in arch:
             f = fetched[k]
+            tree = Path(SRC) / k / "tree.json"
+            if f[1] == "-" and tree.exists():  # a Hugging Face file tree (hf_files.py), not one archive
+                t = json.loads(tree.read_text())
+                rows.append(f"| [{title}]({url}) | {lic} | `{src}` @ {rev} | `{k}`: {len(t)} files, the repository tree at the pin "
+                            f"(saved as `{k}tree.json`); each LFS file's SHA-256 checked against its oid | {sum(x['size'] for x in t)} | "
+                            f"`{hashlib.sha256(tree.read_bytes()).hexdigest()}` (of `tree.json`) |")
+                continue
             rows.append(f"| [{title}]({url}) | {lic} | `{src}` @ {rev} | `{k}` | {f[1]} | `{f[2]}` |")
     (DOCS / "SOURCES.md").write_text("\n".join(rows) + "\n")
     print(f"wrote {DOCS / 'blind-a-build.txt'} and {DOCS / 'SOURCES.md'}")
