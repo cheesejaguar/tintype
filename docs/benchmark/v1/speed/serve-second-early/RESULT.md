@@ -34,7 +34,7 @@ main itself (see below). Each timed run was its only one.
 | 3 | Gate 2 with candidate C's spec | Passed, with the same counts: all 0 ([parity_candC.txt](parity_candC.txt)) |
 | 4 | Turbo, as amended | Passed, with one disclosed exception in code this change does not reach; see below ([parity_turbo.txt](parity_turbo.txt), [parity_turbo_single.txt](parity_turbo_single.txt), [turbo_repeat.txt](turbo_repeat.txt), [turbo_batch_repeat.txt](turbo_batch_repeat.txt)) |
 | 5 | Mixed folder of 1,000 photos and 300 clips, `batch` and `serve` | Passed. `batch` is byte-identical ([parity_mixed.txt](parity_mixed.txt)). 0 served results differ. The 600 serve-vs-batch disagreements are the 300 clips for each binary, as in `../serve-threads/` ([parity_mixed_serve.txt](parity_mixed_serve.txt)). A first attempt is not counted; see below |
-| 6 | All 24,961 open-split files, 50 chunks of 500, SHA-256 checked | Running at the time of writing; this row will be updated when it finishes ([parity_all.txt](parity_all.txt)) |
+| 6 | All 24,961 open-split files, 50 chunks of 500, SHA-256 checked | Passed. B and C each wrote 24,961 rows. 0 rows differ, and every chunk's output is byte-identical. 0 of 24,961 served results differ. Every served result agrees with its binary's `batch` row except two, the same two for both binaries and the same two as in `../serve-threads/`: `sofake-ood` photos that `serve`'s 50-megapixel decode limit refuses. Ran 03:15 to 03:23, after the timed runs; no chunk was retried ([parity_all.txt](parity_all.txt)) |
 
 ### Gate 4, turbo
 
