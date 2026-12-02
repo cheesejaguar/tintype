@@ -21,7 +21,7 @@ flate2 = "1.1.11"
 gemm = "0.19"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "bmp", "tiff"] }
 matroska-demuxer = "=0.8.1"
-parquet = { version = "60.1.0", default-features = false, features = ["snap", "zstd", "lz4", "flate2", "brotli", "flate2-rust_backend"] }
+parquet = { version = "60.2.0", default-features = false, features = ["snap", "zstd", "lz4", "flate2", "brotli", "flate2-rust_backend"] }
 rayon = "1.12.0"
 rust_h264 = "0.6.1"
 rust_h265 = "0.4.1"
