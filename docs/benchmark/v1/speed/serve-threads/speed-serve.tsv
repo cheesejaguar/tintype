@@ -1,0 +1,11 @@
+round	server	seconds	ms_per_image	load1	gpu_before	busy	results	same_results
+1	B	11.887	5.943	1.84	0	corespotlightd:334.7	2000	True
+1	C	8.881	4.440	2.63	0	-	2000	True
+2	C	8.819	4.409	2.69	0	-	2000	True
+2	B	11.791	5.895	2.74	0	-	2000	True
+3	B	11.693	5.847	3.03	0	-	2000	True
+3	C	8.894	4.447	2.79	0	-	2000	True
+4	C	8.767	4.383	2.49	0	-	2000	True
+4	B	11.772	5.886	2.21	0	diskimagesiod:94.7	2000	True
+5	B	11.691	5.846	2.53	0	-	2000	True
+5	C	8.770	4.385	2.40	0	-	2000	True
