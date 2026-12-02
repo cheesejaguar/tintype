@@ -451,9 +451,15 @@ impl KeptPhotos {
     /// Item `i`'s kept photo, if there is one; its room is given back. A
     /// photo shared with a first stage that still holds it is copied.
     pub fn take(&self, i: usize) -> Option<Rgb> {
+        self.take_shared(i).map(|image| std::sync::Arc::try_unwrap(image).unwrap_or_else(|shared| (*shared).clone()))
+    }
+
+    /// Item `i`'s kept photo as it is held, still shared with a first stage
+    /// that holds it, so never copied; its room is given back.
+    pub fn take_shared(&self, i: usize) -> Option<std::sync::Arc<Rgb>> {
         let image = self.slots.get(i)?.lock().expect("kept photo").take()?;
         self.room.fetch_add(image.data.len(), Ordering::AcqRel);
-        Some(std::sync::Arc::try_unwrap(image).unwrap_or_else(|shared| (*shared).clone()))
+        Some(image)
     }
 
     /// Forget item `i`'s photo (it is not asked about).
@@ -1725,7 +1731,7 @@ impl Detector {
                 } else {
                     kept.discard(i);
                 }
-            });
+            }, None);
             // Nothing more to ask: the second stage finishes what it has.
             drop(ask);
             (first, scoring.join().expect("the second-opinion thread finishes"))
@@ -1736,6 +1742,110 @@ impl Detector {
             .filter_map(|(i, r)| Some((i, band.probability(self.calibrated_logit(first[i].as_ref()?), r?.first()?[0]))))
             .collect();
         (first, probabilities)
+    }
+
+    /// Early exit over a few photos at once (one `serve` request) with the
+    /// photo second opinion started before the first stage is over. On the
+    /// GPU a run of the second network costs the same for one photo as for
+    /// the few its smallest batch holds, so it runs once, as soon as it is
+    /// known which photos may be asked about: once each photo has either
+    /// finished or is still undecided at stage `from_stage` (the index of
+    /// the check it is working towards). It then scores the photos that finished inside `band`
+    /// and every photo still undecided, while the first stage goes on with
+    /// the undecided ones on the GPU. A photo that ends outside the band has
+    /// its second score thrown away.
+    ///
+    /// `load` gives each photo for the first stage, keeping it in `kept`
+    /// (see [`KeptPhotos::keep_shared`]); the second stage takes it from
+    /// there without copying it, or from `reload` if it was not kept.
+    /// Returns the first stage's logits, as [`Detector::score_staged_frames`]
+    /// does, and the second network's logit for each photo whose first
+    /// calibrated logit is inside `band`.
+    ///
+    /// The GPU engine only, where a view's logit does not depend on what it
+    /// is run with (see [`Detector::run_size_changes_logits`]): every logit
+    /// is what running the two stages one after the other gives, and only
+    /// when the second network runs, and with which photos, changes.
+    #[cfg(target_os = "macos")]
+    #[allow(clippy::too_many_arguments)]
+    pub fn score_staged_with_early_second<F, R>(&self, n_items: usize, threads: usize, exit: &EarlyExit, second: &Detector, band: &PhotoSecondOpinion, second_threads: usize, from_stage: usize, kept: &KeptPhotos, load: F, reload: R) -> (Vec<Option<Vec<f32>>>, Vec<Option<f32>>)
+    where
+        F: Fn(usize) -> Option<Vec<crate::video::Frame>> + Sync,
+        R: Fn(usize) -> Option<Rgb> + Sync,
+    {
+        assert!(
+            matches!(self.engine, Engine::Mps { .. }) && matches!(second.engine, Engine::Mps { .. }),
+            "the second opinion starts early on the GPU engine only"
+        );
+        let (tx, asked) = crossbeam_channel::unbounded::<usize>();
+        // Both callbacks run on this thread: asking is open until the photos
+        // that may be asked about are known.
+        let ask = std::cell::RefCell::new(Some(tx));
+        let was_asked = std::cell::RefCell::new(vec![false; n_items]);
+        let send = |i: usize| {
+            if let Some(tx) = ask.borrow().as_ref() {
+                was_asked.borrow_mut()[i] = true;
+                tx.send(i).expect("the second-opinion thread takes photos until asking is over");
+            }
+        };
+        let (first, scored) = std::thread::scope(|s| {
+            let lent = OneThreadAtATime(second);
+            let reload = &reload;
+            let scoring = s.spawn(move || {
+                let second = lent;
+                let queue = 2 * second.0.batch.max(1);
+                second.0.score_stream_from(n_items, second_threads, || asked.recv().ok(), queue, |i| Some(vec![kept.take_shared(i).or_else(|| reload(i).map(std::sync::Arc::new))?])).0
+            });
+            let (first, _) = self.score_staged_frames_then(
+                n_items,
+                threads,
+                exit,
+                1,
+                load,
+                &mut |i, seen| {
+                    if band.wanted(self.calibrated_logit(seen)) {
+                        send(i);
+                    } else if !was_asked.borrow()[i] {
+                        // Asked while undecided, it is the second stage's to take.
+                        kept.discard(i);
+                    }
+                },
+                // Once no photo left is short of `from_stage`, the photos
+                // that may be asked about are known: those asked already and
+                // those left.
+                Some(&mut |left: &[(usize, usize)]| {
+                    if !left.iter().all(|&(_, stage)| stage >= from_stage) {
+                        return false;
+                    }
+                    for &(i, _) in left {
+                        send(i);
+                    }
+                    drop(ask.borrow_mut().take());
+                    true
+                }),
+            );
+            drop(ask.borrow_mut().take());
+            (first, scoring.join().expect("the second-opinion thread finishes"))
+        });
+        let wanted = |i: usize| first[i].as_ref().is_some_and(|l| band.wanted(self.calibrated_logit(l)));
+        let mut logits: Vec<Option<f32>> = scored.into_iter().map(|r| r.and_then(|mut v| v.pop()).and_then(|v| v.first().copied())).collect();
+        // Every photo that ends inside the band was asked about, finished or
+        // undecided; none is left over. Were one left, it is scored now.
+        let was_asked = was_asked.into_inner();
+        let missed: Vec<usize> = (0..n_items).filter(|&i| wanted(i) && !was_asked[i]).collect();
+        debug_assert!(missed.is_empty(), "photos inside the band that were not asked about: {missed:?}");
+        if !missed.is_empty() {
+            let (res, _) = second.score_stream(missed.len(), second_threads, |j| Some(vec![kept.take(missed[j]).or_else(|| reload(missed[j]))?]));
+            for (&i, r) in missed.iter().zip(res) {
+                logits[i] = r.and_then(|mut v| v.pop()).and_then(|v| v.first().copied());
+            }
+        }
+        for (i, l) in logits.iter_mut().enumerate() {
+            if !wanted(i) {
+                *l = None;
+            }
+        }
+        (first, logits)
     }
 
     /// Score clips with early exit over frames. `exit` is written in frames:
@@ -1862,12 +1972,17 @@ impl Detector {
     where
         F: Fn(usize) -> Option<Vec<crate::video::Frame>> + Sync,
     {
-        self.score_staged_frames_then(n_items, threads, exit, images, load, &mut |_, _| {})
+        self.score_staged_frames_then(n_items, threads, exit, images, load, &mut |_, _| {}, None)
     }
 
     /// [`Detector::score_staged_frames`], handing each item's logits to
-    /// `done` as soon as the item is finished, on the calling thread.
-    fn score_staged_frames_then<F>(&self, n_items: usize, threads: usize, exit: &EarlyExit, images: usize, load: F, done: &mut dyn FnMut(usize, &[f32])) -> (Vec<Option<Vec<f32>>>, Timing)
+    /// `done` as soon as the item is finished, on the calling thread. Once
+    /// every item has come in, `watch` hears which items are left, each with
+    /// the stage it is working towards, in index order (none when every item
+    /// is finished), and again whenever that may have changed, until it
+    /// returns true.
+    #[allow(clippy::too_many_arguments)]
+    fn score_staged_frames_then<F>(&self, n_items: usize, threads: usize, exit: &EarlyExit, images: usize, load: F, done: &mut dyn FnMut(usize, &[f32]), mut watch: Option<&mut dyn FnMut(&[(usize, usize)]) -> bool>) -> (Vec<Option<Vec<f32>>>, Timing)
     where
         F: Fn(usize) -> Option<Vec<crate::video::Frame>> + Sync,
     {
@@ -1967,6 +2082,15 @@ impl Detector {
             let mut ran: Option<(Vec<f32>, f64)> = None;
             let mut spare: Vec<Vec<u8>> = vec![Vec::new(), Vec::new(), Vec::new()];
             loop {
+                if !open {
+                    if let Some(w) = watch.as_mut() {
+                        let mut left: Vec<(usize, usize)> = items.iter().map(|(&i, it)| (i, it.stage)).collect();
+                        left.sort_unstable();
+                        if w(&left) {
+                            watch = None;
+                        }
+                    }
+                }
                 // The next batches: a full one whenever there is room for it,
                 // and one that is not full only when nothing more is coming
                 // and the network has nothing else, so that the views the
@@ -2223,10 +2347,11 @@ impl Detector {
     /// [`Detector::score_stream`] over the items that `next` hands out (each
     /// at most once, all below `n_items`) until it returns `None`; `queue`
     /// items may wait, prepared, between the workers and the network.
-    fn score_stream_from<N, F>(&self, n_items: usize, threads: usize, next: N, queue: usize, load: F) -> (Vec<Option<Vec<Vec<f32>>>>, Timing)
+    fn score_stream_from<N, F, T>(&self, n_items: usize, threads: usize, next: N, queue: usize, load: F) -> (Vec<Option<Vec<Vec<f32>>>>, Timing)
     where
         N: Fn() -> Option<usize> + Sync,
-        F: Fn(usize) -> Option<Vec<Rgb>> + Sync,
+        F: Fn(usize) -> Option<Vec<T>> + Sync,
+        T: std::borrow::Borrow<Rgb>,
     {
         let nv = self.spec.views.len();
         let pre = self.preprocessor();
@@ -2248,7 +2373,7 @@ impl Detector {
                         let mut at = Vec::with_capacity(imgs.len() * nv);
                         let mut v = Vec::with_capacity(imgs.len() * nv * vl);
                         for im in &imgs {
-                            let (own, views) = pre.distinct(im, reuse, true);
+                            let (own, views) = pre.distinct(std::borrow::Borrow::<Rgb>::borrow(im), reuse, true);
                             at.extend(own.iter().map(|k| v.len() / vl + k));
                             v.extend_from_slice(&views);
                         }
