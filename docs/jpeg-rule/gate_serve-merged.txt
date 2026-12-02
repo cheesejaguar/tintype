@@ -1,0 +1,1 @@
+serve vs batch on 2000 files: 0 mismatches in score, verdict, views or jpeg_quality (200 in bin J); refused by serve's decode limit: 0 []

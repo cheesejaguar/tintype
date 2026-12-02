@@ -1,0 +1,43 @@
+round	binary	seconds	ms_per_image	load1	busy	other_processes	rows	same_rows
+1	B	8.187	4.094	4.11	tintype:22.3	tintype; pgrep: 51325 /Users/aaron/.codex/worktrees/afe8/veracity/target/release/tintype score --weights runs/land26l2/F/last.safetensors --all-views --manifest runs/land26l2/cdfdiag/cdf-b4.manifest.tsv --out runs/land26l2/cdfdiag/F-allviews.tsv	2000	True
+1	J	3.764	1.882	3.86	-	-; pgrep: none	2000	True
+1	B2	3.734	1.867	3.79	-	-; pgrep: none	2000	True
+1	J2	3.819	1.909	3.49	-	-; pgrep: none	2000	True
+1	Jnr	3.753	1.877	3.61	-	-; pgrep: none	2000	True
+1	Jnt	3.778	1.889	3.40	-	-; pgrep: none	2000	True
+2	J	3.905	1.952	3.77	-	-; pgrep: none	2000	True
+2	B2	3.965	1.982	3.71	-	-; pgrep: none	2000	True
+2	J2	4.002	2.001	3.71	-	-; pgrep: none	2000	True
+2	Jnr	4.060	2.030	3.73	-	-; pgrep: none	2000	True
+2	Jnt	4.087	2.043	5.59	-	-; pgrep: none	2000	True
+2	B	8.091	4.045	5.14	-	tintype; pgrep: 51468 /Users/aaron/.codex/worktrees/afe8/veracity/target/release/tintype score --weights runs/land26l2/F/step_001000.safetensors --all-views --manifest runs/land26l2/cdfdiag/cdf-b4.manifest.tsv --out runs/land26l2/cdfdiag/F001000-allviews.tsv	2000	True
+3	B2	9.252	4.626	4.99	corespotlightd:76.9;suggestd:36.8;tintype:39.0	tintype; pgrep: 51480 /Users/aaron/.codex/worktrees/afe8/veracity/target/release/tintype score --weights runs/land26l2/F/step_002000.safetensors --all-views --manifest runs/land26l2/cdfdiag/cdf-b4.manifest.tsv --out runs/land26l2/cdfdiag/F002000-allviews.tsv	2000	True
+3	J2	9.575	4.787	4.53	duetexpertd:97.5;tintype:23.1	tintype; pgrep: 51501 /Users/aaron/.codex/worktrees/afe8/veracity/target/release/tintype score --weights runs/land26l2/F/step_004000.safetensors --all-views --manifest runs/land26l2/cdfdiag/cdf-b4.manifest.tsv --out runs/land26l2/cdfdiag/F004000-allviews.tsv	2000	True
+3	Jnr	4.349	2.174	3.83	contactsd:65.6;icloudmailagent:77.7;tintype:24.3;Mail:30.2	tintype; pgrep: 51518 /Users/aaron/.codex/worktrees/afe8/veracity/target/release/tintype score --weights runs/land26l2/F/step_006000.safetensors --all-views --manifest runs/land26l2/cdfdiag/cdf-b4.manifest.tsv --out runs/land26l2/cdfdiag/F006000-allviews.tsv	2000	True
+3	Jnt	4.270	2.135	4.73	corespotlightd:131.1;TGOnDeviceInferenceProviderService:42.2	-; pgrep: none	2000	True
+3	B	4.258	2.129	4.83	corespotlightd:168.0	-; pgrep: none	2000	True
+3	J	4.324	2.162	5.08	corespotlightd:313.6	-; pgrep: none	2000	True
+4	J2	4.198	2.099	5.88	corespotlightd:169.0	-; pgrep: none	2000	True
+4	Jnr	4.169	2.085	5.64	-	-; pgrep: none	2000	True
+4	Jnt	4.129	2.065	5.43	-	-; pgrep: none	2000	True
+4	B	4.147	2.074	5.43	-	-; pgrep: none	2000	True
+4	J	4.119	2.059	5.08	-	-; pgrep: none	2000	True
+4	B2	4.116	2.058	4.91	-	-; pgrep: none	2000	True
+5	Jnr	4.117	2.059	4.76	-	-; pgrep: none	2000	True
+5	Jnt	4.321	2.161	4.46	aned:25.6;TGOnDeviceInferenceProviderService:22.1	-; pgrep: none	2000	True
+5	B	4.106	2.053	5.46	-	-; pgrep: none	2000	True
+5	J	4.115	2.057	5.10	-	-; pgrep: none	2000	True
+5	B2	4.090	2.045	4.94	-	-; pgrep: none	2000	True
+5	J2	4.080	2.040	4.78	-	-; pgrep: none	2000	True
+6	Jnt	4.068	2.034	4.72	-	-; pgrep: none	2000	True
+6	B	4.061	2.031	4.72	-	-; pgrep: none	2000	True
+6	J	4.072	2.036	4.42	-	-; pgrep: none	2000	True
+6	B2	4.047	2.024	4.31	claude:22.6	-; pgrep: none	2000	True
+6	J2	4.050	2.025	4.92	-	-; pgrep: none	2000	True
+6	Jnr	4.050	2.025	4.77	-	-; pgrep: none	2000	True
+7	B	4.086	2.043	6.47	-	-; pgrep: none	2000	True
+7	J	4.143	2.072	5.95	Claude Helper (Renderer):27.8	-; pgrep: none	2000	True
+7	B2	4.086	2.043	5.71	-	-; pgrep: none	2000	True
+7	J2	4.037	2.018	5.58	-	-; pgrep: none	2000	True
+7	Jnr	4.059	2.029	5.29	-	-; pgrep: none	2000	True
+7	Jnt	4.033	2.017	5.29	-	-; pgrep: none	2000	True
