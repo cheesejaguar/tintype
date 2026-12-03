@@ -18,3 +18,5 @@ The historical control reproduced all 19,326 archived two-stage verdicts. Skippi
 | Skip on one view | 9,104 | 87 | 9,639 | 496 | 99.05% | 94.83% | 4,171 |
 
 The recall loss was 0.50 percentage points, twice the registered allowance. Stop this candidate here. Reproduce the read with `python3 scripts/route-after-first-view.py` from the checkout. All inputs are in the repository.
+
+There is also a direct check on relevance to v0.6.0. Its recorded 2,000-photo speed sample contained **zero** one-view exits inside the second-opinion band. This rule would save zero network calls on that sample. The same report found 516 in-band exits after two or more views. [v0.6.0 stage counts](../benchmark/v1/speed/serve-second-early/RESULT.md)
