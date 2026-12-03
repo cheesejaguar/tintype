@@ -587,7 +587,7 @@ impl Scan {
             // From the view logits already scored: no further inference.
             for (row, values) in rows.iter_mut().zip(&logits) {
                 if let (Some(values), true) = (values, row.score.is_some()) {
-                    row.review = Some(band.reason(row.calibrated, values, threshold));
+                    row.apply_photo_review(band, values, threshold);
                 }
             }
         }
@@ -1119,6 +1119,11 @@ impl Row {
         self.cutoff = PRECISE_CUTOFF;
     }
 
+    fn apply_photo_review(&mut self, band: Review, views: &[f32], first_stage_threshold: f32) {
+        let margin_logit = self.calibrated - review::logit_of(self.cutoff);
+        self.review = Some(band.reason(margin_logit, views, first_stage_threshold));
+    }
+
     fn failed(path: PathBuf, kind: &'static str, error: String) -> Self {
         let mut row = Self::empty(&path, kind, "");
         row.error = Some(error);
@@ -1392,6 +1397,30 @@ mod tests {
         middling.precise();
         assert!(!middling.flagged());
         assert_eq!(written(&middling, false), "likely real    0.900  a.jpg\n");
+    }
+
+    #[test]
+    fn photo_review_margin_follows_the_final_verdict_cutoff() {
+        let band = Review { margin: 0.2, view_disagreement: Some(0.5) };
+        for (score, precise, expected) in [
+            (PRECISE_CUTOFF, true, Some(Reason::Margin)),
+            (0.5, true, None),
+            (0.5, false, Some(Reason::Margin)),
+            (PRECISE_CUTOFF, false, None),
+        ] {
+            let mut row = photo(score);
+            row.calibrated = review::logit_of(score);
+            if precise {
+                row.precise();
+            }
+            row.apply_photo_review(band, &[1.0], 0.0);
+            assert_eq!(row.review, Some(expected));
+        }
+        let mut row = photo(0.5);
+        row.precise();
+        row.calibrated = 0.0;
+        row.apply_photo_review(band, &[-1.0, 1.0], 0.0);
+        assert_eq!(row.review, Some(Some(Reason::ViewDisagreement)));
     }
 
     #[test]
