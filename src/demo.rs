@@ -35,17 +35,23 @@ pub struct Limits {
 /// `docs/API.md`; `the_pages_state_the_limits_the_server_enforces` fails
 /// until all three agree.
 ///
-/// `daily_total` is what a $25 monthly budget buys on the hosted demo, with
+/// The limits per network are sized for a person, not for a script: a
+/// visitor working through a thread or an album checks a few dozen photos
+/// in a sitting, and a household, office or campus behind one address
+/// shares the daily allowance.
+///
+/// `daily_total` is what a $100 monthly budget buys on the hosted demo, with
 /// a margin: costed at 1.6 s of a 2 vCPU, 1 GiB Cloud Run instance per
 /// photo (a photo that needs all six views and the second opinion), or
-/// $0.0000812, it is about 10,200 photos a day. Photos that skip the second
+/// $0.0000812, it is about 41,000 photos a day. Photos that skip the second
 /// opinion measured about 0.17 s, and those that take it 0.74 to 1.55 s
-/// (docs/HOSTING.md).
+/// (docs/HOSTING.md). Storing a contributed photo adds processing that this
+/// figure does not include.
 pub const LIMITS: Limits = Limits {
-    short: 5,
+    short: 30,
     short_window_s: 600,
-    daily_per_ip: 20,
-    daily_total: 10_000,
+    daily_per_ip: 200,
+    daily_total: 40_000,
     max_bytes: 10_000_000,
 };
 
@@ -504,7 +510,7 @@ mod tests {
             Limits { max_bytes: 0, ..LIMITS },
             Limits { short_window_s: 0, ..LIMITS },
             Limits { short_window_s: DAY + 1, ..LIMITS },
-            Limits { short: 30, ..LIMITS },
+            Limits { short: LIMITS.daily_per_ip + 1, ..LIMITS },
             Limits { daily_per_ip: LIMITS.daily_total + 1, ..LIMITS },
         ] {
             assert!(Limiter::new(broken).is_err(), "{broken:?}");
@@ -617,17 +623,17 @@ mod tests {
         let headers: HashMap<_, _> = status.headers().into_iter().collect();
         assert_eq!(
             headers["ratelimit-policy"],
-            format!("\"ip-short\";q=5;w=600, \"ip-daily\";q=20;w=86400, \"global-daily\";q={};w=86400", LIMITS.daily_total)
+            format!("\"ip-short\";q=30;w=600, \"ip-daily\";q=200;w=86400, \"global-daily\";q={};w=86400", LIMITS.daily_total)
         );
         assert_eq!(
             headers["ratelimit"],
-            format!("\"ip-short\";r=4;t=600, \"ip-daily\";r=19;t=43200, \"global-daily\";r={};t=43200", LIMITS.daily_total - 1)
+            format!("\"ip-short\";r=29;t=600, \"ip-daily\";r=199;t=43200, \"global-daily\";r={};t=43200", LIMITS.daily_total - 1)
         );
-        assert_eq!(headers["ratelimit-limit"], "5");
-        assert_eq!(headers["ratelimit-remaining"], "4");
+        assert_eq!(headers["ratelimit-limit"], "30");
+        assert_eq!(headers["ratelimit-remaining"], "29");
         assert_eq!(headers["ratelimit-reset"], "600");
         assert_eq!(status.retry_after(), None);
-        for t in 1..5 {
+        for t in 1..30 {
             limiter.take(a, START + t).unwrap();
         }
         let refused = limiter.take(a, START + 100).unwrap_err();
@@ -641,7 +647,7 @@ mod tests {
     fn a_refusal_says_which_limit_and_when_to_try_again() {
         let limiter = Limiter::new(LIMITS).unwrap();
         let a = limiter.key(ip("192.0.2.1"));
-        for t in 0..5 {
+        for t in 0..30 {
             limiter.take(a, START + t).unwrap();
         }
         let body = limiter.take(a, START + 180).unwrap_err().refusal().unwrap();
@@ -652,24 +658,25 @@ mod tests {
         assert_eq!(error["reset_at"], "2025-11-16T12:10:00Z");
         assert_eq!(
             error["message"],
-            "You have used the 5 photos allowed per 10 minutes from your network. Try again in 7 minutes, at 12:10 UTC."
+            "You have used the 30 photos allowed per 10 minutes from your network. Try again in 7 minutes, at 12:10 UTC."
         );
 
         let daily = Limiter::new(LIMITS).unwrap();
         let b = daily.key(ip("192.0.2.2"));
-        for t in 0..20 {
-            daily.take(b, START + t * 600).unwrap();
+        // One every 20 s: 30 in each 10-minute window, the most the short window allows.
+        for t in 0..200 {
+            daily.take(b, START + t * 20).unwrap();
         }
-        let now = START + 20 * 600; // 15:20 UTC
+        let now = START + 200 * 20; // 13:06:40 UTC
         let body = daily.take(b, now).unwrap_err().refusal().unwrap();
         assert_eq!(body["error"]["limit"], "ip_daily");
         assert_eq!(body["error"]["reset_at"], "2025-11-17T00:00:00Z");
         assert_eq!(
             body["error"]["message"],
-            "You have used the 20 photos allowed per day from your network. The allowance starts again at midnight UTC, in 8 hours 40 minutes."
+            "You have used the 200 photos allowed per day from your network. The allowance starts again at midnight UTC, in 10 hours 54 minutes."
         );
 
-        let global = Limiter::new(Limits { daily_total: 20, ..LIMITS }).unwrap();
+        let global = Limiter::new(Limits { short: 20, daily_per_ip: 20, daily_total: 20, ..LIMITS }).unwrap();
         for i in 0..20u32 {
             global.take(global.key(IpAddr::from([10, 0, 0, i as u8])), START).unwrap();
         }

@@ -26,5 +26,11 @@ Third-party work this project builds on:
   matrices for the CPU engine off macOS. H.264 and HEVC are covered by
   patents in some countries; whether a licence is needed to distribute a
   build that decodes them is for whoever distributes it to check.
+- **Instrument Serif** and **Instrument Sans** (The Instrument Serif and
+  Instrument Sans Project Authors) and **IBM Plex Mono** (IBM Corp.), all
+  under the SIL Open Font License 1.1, are the website's typefaces. Their
+  WOFF2 files, as served by Google Fonts, and the licence texts are in
+  [site/assets/fonts](site/assets/fonts) and are served from the website
+  itself.
 - Datasets are fetched from their original hosts and are not redistributed;
   see [docs/DATA.md](docs/DATA.md) for sources and licences.

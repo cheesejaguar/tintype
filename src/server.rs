@@ -1,10 +1,11 @@
+use crate::contribute;
 use crate::demo::{self, ClientAddress, Limiter, Origin};
 use crate::detector::{Detector, Device};
 use crate::review::{self, Review, ReviewArgs};
 use crate::{image_io, video};
 use anyhow::{bail, ensure, Context, Result};
 use axum::{
-    extract::{multipart::MultipartRejection, ConnectInfo, DefaultBodyLimit, Multipart, Request, State},
+    extract::{multipart::MultipartRejection, rejection::JsonRejection, ConnectInfo, DefaultBodyLimit, Multipart, Path as UrlPath, Request, State},
     http::{header, HeaderValue, Method, StatusCode, Uri},
     middleware::{self, Next},
     response::{IntoResponse, Response},
@@ -61,6 +62,13 @@ pub struct ServeArgs {
     /// Cloud Run's).
     #[arg(long, value_enum, default_value = "peer", requires = "demo")]
     client_address: ClientAddress,
+    /// Keep the photos that visitors of the demo agree to contribute, for
+    /// training: a native-resolution crop, the result and the visitor's
+    /// label, under this directory (on Cloud Run, a mounted bucket). Only a
+    /// request that carries the page's consent is kept. Without this flag
+    /// the demo stores nothing. See docs/CONTRIBUTIONS.md.
+    #[arg(long, value_name = "DIR", requires = "demo")]
+    contributions: Option<PathBuf>,
 }
 
 /// The review bands in use, for photos and for clips. `None` leaves the
@@ -149,10 +157,31 @@ struct Demo {
     address: ClientAddress,
     scored: AtomicU64,
     refused: [AtomicU64; 3],
+    /// Where contributed photos go (`--contributions`), or `None`: then
+    /// nothing is ever stored, whatever a request says.
+    store: Option<Arc<contribute::Store>>,
+    /// One contributed photo is cut down at a time: a decoded photo can
+    /// be 150 MB.
+    preparing: Arc<Semaphore>,
+    /// The limit on feedback and deletion requests per network.
+    actions: Limiter,
+    /// Contributions stored, labelled and deleted since the process started.
+    contributed: [AtomicU64; 3],
 }
 
+/// Feedback and deletion requests per network: far more than a person
+/// sends, few enough that guessing keys or filling the logs is pointless.
+/// They carry no photo and cost no inference.
+const ACTION_LIMITS: demo::Limits = demo::Limits {
+    short: 120,
+    short_window_s: 600,
+    daily_per_ip: 1_000,
+    daily_total: 400_000,
+    max_bytes: 4_096,
+};
+
 impl Demo {
-    fn new(origin: &str, address: ClientAddress) -> Result<Self> {
+    fn new(origin: &str, address: ClientAddress, contributions: Option<&std::path::Path>) -> Result<Self> {
         Ok(Self {
             // `LIMITS` only: there is no way to start the demo without them.
             limiter: Limiter::new(demo::LIMITS)?,
@@ -160,7 +189,25 @@ impl Demo {
             address,
             scored: AtomicU64::new(0),
             refused: Default::default(),
+            store: match contributions {
+                Some(dir) => Some(Arc::new(contribute::Store::open(dir).context("opening --contributions")?)),
+                None => None,
+            },
+            preparing: Arc::new(Semaphore::new(1)),
+            actions: Limiter::new(ACTION_LIMITS)?,
+            contributed: Default::default(),
         })
+    }
+
+    /// The limiter key of a request's caller.
+    fn caller(&self, limiter: &Limiter, request: &Request) -> demo::Key {
+        let peer = request.extensions().get::<ConnectInfo<SocketAddr>>().map(|c| c.0);
+        // No address at all only happens off the network (tests); such callers share one key.
+        let ip = self
+            .address
+            .resolve(request.headers(), peer)
+            .unwrap_or(std::net::Ipv4Addr::UNSPECIFIED.into());
+        limiter.key(ip)
     }
 
     /// The largest request body: one photo at the cap, plus the multipart framing.
@@ -168,10 +215,11 @@ impl Demo {
         self.limiter.limits().max_bytes + 64 * 1024
     }
 
-    fn counts(&self) -> (u64, [u64; 3]) {
+    fn counts(&self) -> (u64, [u64; 3], [u64; 3]) {
         (
             self.scored.load(Ordering::Relaxed),
             self.refused.each_ref().map(|c| c.load(Ordering::Relaxed)),
+            self.contributed.each_ref().map(|c| c.load(Ordering::Relaxed)),
         )
     }
 
@@ -351,7 +399,7 @@ pub fn run(
                 token.is_none(),
                 "demo mode is public: unset TINTYPE_API_TOKEN, and run the API as a separate service"
             );
-            Some(Arc::new(Demo::new(origin, args.client_address)?))
+            Some(Arc::new(Demo::new(origin, args.client_address, args.contributions.as_deref())?))
         }
         (true, None) => bail!("demo mode needs --demo-origin"),
         (false, _) => None,
@@ -474,6 +522,28 @@ pub fn run(
                 "Tintype demo listening on {}: photos only, {} per {} s and {} per day per network, {} per day in total, {} bytes at most",
                 listener.local_addr()?, l.short, l.short_window_s, l.daily_per_ip, l.daily_total, l.max_bytes
             );
+            match &demo.store {
+                Some(_) => eprintln!(
+                    "contributions: on. Photos sent with consent {} are kept as crops of at most {} pixels a side for {} days",
+                    contribute::CONSENT_VERSION, contribute::KEEP_SIDE, contribute::RETENTION_DAYS
+                ),
+                None => eprintln!("contributions: off. No photo is stored"),
+            }
+            if let Some(store) = demo.store.clone() {
+                // Retention: at start and every six hours the server runs.
+                tokio::spawn(async move {
+                    let mut tick = tokio::time::interval(Duration::from_secs(6 * 3600));
+                    loop {
+                        tick.tick().await;
+                        let store = store.clone();
+                        match tokio::task::spawn_blocking(move || store.prune(unix_now())).await {
+                            Ok(Ok(0)) | Err(_) => {}
+                            Ok(Ok(days)) => eprintln!("contributions: deleted {days} day(s) past the retention period"),
+                            Ok(Err(error)) => eprintln!("contributions: retention could not run: {error:#}"),
+                        }
+                    }
+                });
+            }
             tokio::spawn(hourly_summary(demo.clone()));
             // Where the host only gives CPU during requests (Cloud Run), this
             // runs when the server next runs; an idle instance is stopped anyway.
@@ -507,10 +577,11 @@ async fn hourly_summary(demo: Arc<Demo>) {
         tick.tick().await;
         let now = demo.counts();
         let refused: [u64; 3] = std::array::from_fn(|i| now.1[i] - last.1[i]);
+        let kept: [u64; 3] = std::array::from_fn(|i| now.2[i] - last.2[i]);
         if now != last {
             eprintln!(
-                "demo, last hour: scored {} photos; refused {} over the short-window limit, {} over the daily limit per network, {} over the daily cap",
-                now.0 - last.0, refused[0], refused[1], refused[2]
+                "demo, last hour: scored {} photos; refused {} over the short-window limit, {} over the daily limit per network, {} over the daily cap; contributions: {} stored, {} labelled, {} deleted",
+                now.0 - last.0, refused[0], refused[1], refused[2], kept[0], kept[1], kept[2]
             );
         }
         last = now;
@@ -529,6 +600,13 @@ fn app(state: AppState) -> Router {
                 post(demo_detect).route_layer(middleware::from_fn_with_state(state.clone(), demo_gate)),
             )
             .layer(DefaultBodyLimit::max(demo.body_limit()))
+            .merge(
+                Router::new()
+                    .route("/v1/contributions/{id}/feedback", post(contribution_feedback))
+                    .route("/v1/contributions/{id}/delete", post(contribution_delete))
+                    .route_layer(middleware::from_fn_with_state(state.clone(), action_gate))
+                    .layer(DefaultBodyLimit::max(ACTION_LIMITS.max_bytes)),
+            )
             .layer(middleware::from_fn_with_state(demo, demo_cors))
             .with_state(state);
     }
@@ -624,13 +702,7 @@ async fn demo_cors(State(demo): State<Arc<Demo>>, request: Request, next: Next) 
 /// limit before reading the upload, and tell every caller where they stand.
 async fn demo_gate(State(state): State<AppState>, mut request: Request, next: Next) -> Response {
     let demo = state.demo.clone().expect("the demo gate runs in demo mode only");
-    let peer = request.extensions().get::<ConnectInfo<SocketAddr>>().map(|c| c.0);
-    // No address at all only happens off the network (tests); such callers share one key.
-    let ip = demo
-        .address
-        .resolve(request.headers(), peer)
-        .unwrap_or(std::net::Ipv4Addr::UNSPECIFIED.into());
-    let key = demo.limiter.key(ip);
+    let key = demo.caller(&demo.limiter, &request);
     let status = demo.limiter.status(key, unix_now());
     let mut response = if status.blocked().is_some() {
         demo.refuse(status)
@@ -655,6 +727,166 @@ async fn demo_gate(State(state): State<AppState>, mut request: Request, next: Ne
     response
 }
 
+/// The limit on feedback and deletion requests, counted before the body is read.
+async fn action_gate(State(state): State<AppState>, request: Request, next: Next) -> Response {
+    let demo = state.demo.clone().expect("the action gate runs in demo mode only");
+    let key = demo.caller(&demo.actions, &request);
+    match demo.actions.take(key, unix_now()) {
+        Ok(_) => next.run(request).await,
+        Err(status) => {
+            let wait = status.retry_after().unwrap_or(60);
+            let mut response = ApiError(
+                StatusCode::TOO_MANY_REQUESTS,
+                "rate_limited",
+                "too many feedback or deletion requests from your network; try again later".into(),
+            )
+            .into_response();
+            response.headers_mut().insert(header::RETRY_AFTER, wait.into());
+            response
+        }
+    }
+}
+
+/// The store, the contribution's key and the JSON body of a feedback or
+/// deletion request.
+fn contribution_request(
+    state: &AppState,
+    body: std::result::Result<Json<Value>, JsonRejection>,
+) -> ApiResult<(Arc<Demo>, Arc<contribute::Store>, String, Value)> {
+    let demo = state.demo.clone().expect("demo mode");
+    let store = demo.store.clone().ok_or(ApiError(
+        StatusCode::NOT_FOUND,
+        "contributions_off",
+        "this server stores no contributions".into(),
+    ))?;
+    let Json(body) = body.map_err(|_| ApiError(StatusCode::BAD_REQUEST, "invalid_request", "expected a JSON object".into()))?;
+    let token = body["token"].as_str().unwrap_or("").to_owned();
+    Ok((demo, store, token, body))
+}
+
+/// The answer to a feedback or deletion request the store refused.
+fn refused(refusal: contribute::Refused) -> ApiError {
+    match refusal {
+        contribute::Refused::NotFound => ApiError(
+            StatusCode::NOT_FOUND,
+            "not_found",
+            "no contribution with this id and key; it may already be deleted".into(),
+        ),
+        contribute::Refused::Failed(error) => {
+            eprintln!("contributions: a request could not be carried out: {error:#}");
+            ApiError(StatusCode::SERVICE_UNAVAILABLE, "storage_unavailable", "the contribution could not be reached; try again".into())
+        }
+    }
+}
+
+/// What the contributor says a contributed photo is: `POST
+/// /v1/contributions/{id}/feedback` with the contribution's key.
+async fn contribution_feedback(
+    State(state): State<AppState>,
+    UrlPath(id): UrlPath<String>,
+    body: std::result::Result<Json<Value>, JsonRejection>,
+) -> ApiResult<Json<Value>> {
+    let (demo, store, token, body) = contribution_request(&state, body)?;
+    let feedback = contribute::Feedback::parse(&body)
+        .map_err(|message| ApiError(StatusCode::BAD_REQUEST, "invalid_feedback", message.into()))?;
+    tokio::task::spawn_blocking(move || store.feedback(&id, &token, &feedback))
+        .await
+        .map_err(|_| unavailable())?
+        .map_err(refused)?;
+    demo.contributed[1].fetch_add(1, Ordering::Relaxed);
+    Ok(Json(json!({"saved": true})))
+}
+
+/// Withdraw a contribution: `POST /v1/contributions/{id}/delete` with its key.
+async fn contribution_delete(
+    State(state): State<AppState>,
+    UrlPath(id): UrlPath<String>,
+    body: std::result::Result<Json<Value>, JsonRejection>,
+) -> ApiResult<Json<Value>> {
+    let (demo, store, token, _) = contribution_request(&state, body)?;
+    tokio::task::spawn_blocking(move || store.delete(&id, &token))
+        .await
+        .map_err(|_| unavailable())?
+        .map_err(refused)?;
+    demo.contributed[2].fetch_add(1, Ordering::Relaxed);
+    Ok(Json(json!({"deleted": true})))
+}
+
+/// Where a contribution stands between being written and its receipt
+/// leaving in the response.
+enum Delivery {
+    Saving,
+    /// Written: the id and key that delete it.
+    Saved(String, String),
+    /// The request was dropped while the crop was still being written.
+    Abandoned,
+    Delivered,
+}
+
+/// Deletes a contribution whose receipt can no longer reach the caller: the
+/// request was cancelled (a disconnect, the host's timeout) before the
+/// response was built. Without its key nobody could remove it.
+struct Unsent {
+    store: Arc<contribute::Store>,
+    state: Arc<std::sync::Mutex<Delivery>>,
+}
+
+impl Unsent {
+    fn new(store: Arc<contribute::Store>) -> Self {
+        Self { store, state: Arc::new(std::sync::Mutex::new(Delivery::Saving)) }
+    }
+
+    fn delivered(&self) {
+        *self.state.lock().unwrap() = Delivery::Delivered;
+    }
+}
+
+impl Drop for Unsent {
+    fn drop(&mut self) {
+        let mut state = self.state.lock().unwrap();
+        match std::mem::replace(&mut *state, Delivery::Abandoned) {
+            // Still being written: the writer sees `Abandoned` and deletes it.
+            Delivery::Saving | Delivery::Abandoned => {}
+            Delivery::Saved(id, token) => {
+                let _ = self.store.delete(&id, &token);
+            }
+            Delivery::Delivered => *state = Delivery::Delivered,
+        }
+    }
+}
+
+/// The demo's upload: one field named `file`, and optionally a text field
+/// named `consent` carrying the version of the consent the page showed.
+async fn parse_demo_upload(mut multipart: Multipart) -> ApiResult<(Upload, Option<String>)> {
+    let (mut file, mut consent) = (None, None);
+    while let Some(mut field) = multipart.next_field().await.map_err(multipart_error)? {
+        match field.name() {
+            Some("file") if file.is_some() => return Err(bad_request("send one photo per request")),
+            Some("file") => {
+                let name = field
+                    .file_name()
+                    .filter(|n| !n.is_empty() && n.len() <= 255)
+                    .ok_or_else(|| bad_request("each file needs a filename of at most 255 bytes"))?
+                    .to_owned();
+                let mut bytes = Vec::new();
+                while let Some(chunk) = field.chunk().await.map_err(multipart_error)? {
+                    bytes.extend_from_slice(&chunk);
+                }
+                file = Some(Upload { name, bytes });
+            }
+            Some("consent") => {
+                let text = field.text().await.map_err(multipart_error)?;
+                if text.len() > 64 {
+                    return Err(bad_request("consent is a short version string"));
+                }
+                consent = Some(text);
+            }
+            _ => return Err(bad_request("expected a multipart field named file, and optionally consent")),
+        }
+    }
+    Ok((file.ok_or_else(|| bad_request("upload at least one file"))?, consent))
+}
+
 fn photo_too_large() -> ApiError {
     ApiError(
         StatusCode::PAYLOAD_TOO_LARGE,
@@ -675,13 +907,11 @@ async fn demo_detect(
         multipart.map_err(|_| bad_request("expected multipart/form-data with a boundary"))?;
     let slot = state.active.clone().try_acquire_owned().map_err(|_| unavailable())?;
     let reading = Instant::now();
-    let mut files = tokio::time::timeout(
-        Duration::from_secs(20),
-        parse_upload(multipart, 1, "send one photo per request"),
-    )
-    .await
-    .map_err(|_| ApiError(StatusCode::REQUEST_TIMEOUT, "upload_timeout", "upload timed out".into()))?
-    .map_err(|error| if error.0 == StatusCode::PAYLOAD_TOO_LARGE { photo_too_large() } else { error })?;
+    let (file, consent) = tokio::time::timeout(Duration::from_secs(20), parse_demo_upload(multipart))
+        .await
+        .map_err(|_| ApiError(StatusCode::REQUEST_TIMEOUT, "upload_timeout", "upload timed out".into()))?
+        .map_err(|error| if error.0 == StatusCode::PAYLOAD_TOO_LARGE { photo_too_large() } else { error })?;
+    let mut files = vec![file];
     let upload = reading.elapsed();
     let file = &mut files[0];
     if file.bytes.len() > demo.limiter.limits().max_bytes {
@@ -723,8 +953,73 @@ async fn demo_detect(
         return Ok(demo.refuse(status));
     }
     demo.scored.fetch_add(1, Ordering::Relaxed);
+    // A photo is kept only where the operator turned contributions on and
+    // the request carries the consent the page shows now. Its crop is cut
+    // while the photo is scored, and written only once it has a score.
+    let store = demo
+        .store
+        .clone()
+        .filter(|_| consent.as_deref() == Some(contribute::CONSENT_VERSION));
+    let preparing = store.as_ref().map(|_| {
+        let bytes = files[0].bytes.clone();
+        let gate = demo.preparing.clone();
+        tokio::spawn(async move {
+            let _one_at_a_time = gate.acquire_owned().await.ok()?;
+            tokio::task::spawn_blocking(move || contribute::prepare(&bytes, decode_untimed))
+                .await
+                .ok()?
+                .ok()
+        })
+    });
     let (mut results, times) = queue(&state, files, state.turbo_default, slot).await?;
-    let result = results.remove(0);
+    let mut result = results.remove(0);
+    let scored = result.get("error").is_none() && result["score"].is_number();
+    if consent.is_some() {
+        // Tell a caller who offered the photo exactly what happened to it.
+        result["contribution"] = match (store, preparing) {
+            (Some(store), Some(crop)) if scored => {
+                let row = result.clone();
+                // If the caller goes away while the crop is being written, no
+                // one would hold its key: `unsent` deletes it again.
+                let unsent = Unsent::new(store.clone());
+                let saving = unsent.state.clone();
+                let saved = match crop.await.ok().flatten() {
+                    Some(prepared) => tokio::task::spawn_blocking(move || {
+                        let receipt = store.save(prepared, &row, unix_now())?;
+                        let mut state = saving.lock().unwrap();
+                        if matches!(*state, Delivery::Abandoned) {
+                            let _ = store.delete(&receipt.id, &receipt.token);
+                            bail!("the caller left before the crop was stored");
+                        }
+                        *state = Delivery::Saved(receipt.id.clone(), receipt.token.clone());
+                        Ok(receipt)
+                    })
+                    .await
+                    .map_err(|e| anyhow::anyhow!("{e}"))
+                    .and_then(|saved| saved),
+                    None => Err(anyhow::anyhow!("the photo could not be cut down")),
+                };
+                // No await from here to the response: the receipt is on its way.
+                unsent.delivered();
+                match saved {
+                    Ok(receipt) => {
+                        demo.contributed[0].fetch_add(1, Ordering::Relaxed);
+                        json!({
+                            "stored": true, "id": receipt.id, "token": receipt.token,
+                            "expires": receipt.expires, "retention_days": contribute::RETENTION_DAYS
+                        })
+                    }
+                    Err(error) => {
+                        eprintln!("contributions: a photo could not be stored: {error:#}");
+                        json!({"stored": false, "reason": "failed"})
+                    }
+                }
+            }
+            (Some(_), _) => json!({"stored": false, "reason": "not_scored"}),
+            (None, _) if demo.store.is_some() => json!({"stored": false, "reason": "consent_version"}),
+            (None, _) => json!({"stored": false, "reason": "off"}),
+        };
+    }
     let status = if result.get("error").is_some() {
         StatusCode::UNPROCESSABLE_ENTITY
     } else {
@@ -739,8 +1034,14 @@ async fn health(State(state): State<AppState>) -> ApiResult<Json<Value>> {
     }
     let mut body = json!({"status": "ok", "version": env!("CARGO_PKG_VERSION")});
     if let Some(demo) = &state.demo {
-        let (scored, refused) = demo.counts();
-        body["demo"] = json!({"scored": scored, "refused": refused.iter().sum::<u64>()});
+        let (scored, refused, kept) = demo.counts();
+        body["demo"] = json!({"scored": scored, "refused": refused.iter().sum::<u64>(), "contributions": demo.store.is_some()});
+        if demo.store.is_some() {
+            // What a page needs to ask for consent: the version to send back.
+            body["demo"]["consent"] = contribute::CONSENT_VERSION.into();
+            body["demo"]["retention_days"] = contribute::RETENTION_DAYS.into();
+            body["demo"]["contributed"] = kept[0].into();
+        }
     }
     Ok(Json(body))
 }
@@ -1115,6 +1416,16 @@ fn score_uploads(
 }
 
 fn decode_image(bytes: &[u8]) -> Result<image_io::Rgb> {
+    decode_with(bytes, true)
+}
+
+/// The same decoder and guards, outside the worker: its time is not a
+/// scored request's.
+fn decode_untimed(bytes: &[u8]) -> Result<image_io::Rgb> {
+    decode_with(bytes, false)
+}
+
+fn decode_with(bytes: &[u8], timed: bool) -> Result<image_io::Rgb> {
     let reader = || {
         let mut reader =
             image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format()?;
@@ -1135,7 +1446,9 @@ fn decode_image(bytes: &[u8]) -> Result<image_io::Rgb> {
     ensure!(w.max(h) <= w.min(h) * 32, "image aspect ratio too large");
     let start = Instant::now();
     let image = reader()?.decode()?.into_rgb8();
-    crate::stats::DECODE_TIME.since(start);
+    if timed {
+        crate::stats::DECODE_TIME.since(start);
+    }
     Ok(image_io::Rgb {
         w,
         h,
@@ -1606,6 +1919,10 @@ mod tests {
     /// A demo app whose worker answers every job with a fixed row and
     /// reports the names it was given.
     fn demo_app() -> (Router, Arc<Demo>, std::sync::mpsc::Receiver<Vec<String>>) {
+        demo_app_keeping(None)
+    }
+
+    fn demo_app_keeping(contributions: Option<&std::path::Path>) -> (Router, Arc<Demo>, std::sync::mpsc::Receiver<Vec<String>>) {
         let (jobs, mut receive) = mpsc::channel::<Job>(MAX_ACTIVE);
         let (names, seen) = std::sync::mpsc::channel();
         std::thread::spawn(move || {
@@ -1615,7 +1932,7 @@ mod tests {
                 let _ = job.response.send((rows, WorkTimes::default()));
             }
         });
-        let demo = Arc::new(Demo::new("https://cheesejaguar.github.io", ClientAddress::LastForwardedFor).unwrap());
+        let demo = Arc::new(Demo::new("https://cheesejaguar.github.io", ClientAddress::LastForwardedFor, contributions).unwrap());
         let state = AppState {
             token: None,
             active: Arc::new(Semaphore::new(MAX_ACTIVE)),
@@ -1638,6 +1955,173 @@ mod tests {
 
     fn header<'a>(response: &'a Response, name: &str) -> &'a str {
         response.headers().get(name).map_or("", |v| v.to_str().unwrap())
+    }
+
+    #[test]
+    fn a_crop_whose_receipt_cannot_be_delivered_is_deleted_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Arc::new(contribute::Store::open(dir.path()).unwrap());
+        let save = || {
+            let prepared = contribute::prepare(&png(), decode_untimed).unwrap();
+            store.save(prepared, &json!({"score": 0.5, "verdict": "likely-real"}), unix_now()).unwrap()
+        };
+        // Dropped after the crop was written, before the response: deleted.
+        let unsent = Unsent::new(store.clone());
+        let receipt = save();
+        *unsent.state.lock().unwrap() = Delivery::Saved(receipt.id.clone(), receipt.token.clone());
+        assert_eq!(stored(dir.path()).len(), 2);
+        drop(unsent);
+        assert!(stored(dir.path()).is_empty());
+        // Dropped while still being written: the writer is told, and deletes it.
+        let unsent = Unsent::new(store.clone());
+        let state = unsent.state.clone();
+        drop(unsent);
+        assert!(matches!(*state.lock().unwrap(), Delivery::Abandoned));
+        // Delivered: dropping the guard leaves the crop where it is.
+        let unsent = Unsent::new(store.clone());
+        let receipt = save();
+        *unsent.state.lock().unwrap() = Delivery::Saved(receipt.id, receipt.token);
+        unsent.delivered();
+        drop(unsent);
+        assert_eq!(stored(dir.path()).len(), 2);
+    }
+
+    /// A demo upload with a `consent` field after the photo.
+    fn offering(consent: Option<&str>, png: &[u8], forwarded: &str) -> Request {
+        let mut body = b"--tintype-test\r\nContent-Disposition: form-data; name=\"file\"; filename=\"IMG_0042 holiday.png\"\r\n\r\n".to_vec();
+        body.extend_from_slice(png);
+        body.extend_from_slice(b"\r\n");
+        if let Some(consent) = consent {
+            body.extend_from_slice(format!("--tintype-test\r\nContent-Disposition: form-data; name=\"consent\"\r\n\r\n{consent}\r\n").as_bytes());
+        }
+        body.extend_from_slice(b"--tintype-test--\r\n");
+        let request = Request::builder()
+            .method("POST")
+            .uri("/v1/detect")
+            .header(header::CONTENT_TYPE, "multipart/form-data; boundary=tintype-test")
+            .body(Body::from(body))
+            .unwrap();
+        from(request, SITE, forwarded)
+    }
+
+    fn posting(uri: &str, body: Value, forwarded: &str) -> Request {
+        let request = Request::builder()
+            .method("POST")
+            .uri(uri)
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(body.to_string()))
+            .unwrap();
+        from(request, SITE, forwarded)
+    }
+
+    /// Every file under `dir`, relative, sorted.
+    fn stored(dir: &std::path::Path) -> Vec<String> {
+        let mut files: Vec<String> = walkdir::WalkDir::new(dir)
+            .into_iter()
+            .flatten()
+            .filter(|e| e.file_type().is_file())
+            .map(|e| e.path().strip_prefix(dir).unwrap().to_string_lossy().into_owned())
+            .collect();
+        files.sort();
+        files
+    }
+
+    #[test]
+    fn a_photo_is_kept_only_with_the_pages_consent_and_its_key_labels_and_deletes_it() {
+        tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap().block_on(async {
+            let dir = tempfile::tempdir().unwrap();
+            let (app, demo, _seen) = demo_app_keeping(Some(dir.path()));
+            let png = png();
+            let ask = |request: Request| {
+                let app = app.clone();
+                async move {
+                    let response = app.oneshot(request).await.unwrap();
+                    (response.status(), json(response).await)
+                }
+            };
+
+            // The page learns from `/health` that it may ask, and which consent to send.
+            let (_, health) = ask(from(request("GET", "/health", None, &[]), SITE, "203.0.113.9")).await;
+            assert_eq!(health["demo"]["contributions"], true);
+            assert_eq!(health["demo"]["consent"], contribute::CONSENT_VERSION);
+            assert_eq!(health["demo"]["retention_days"], contribute::RETENTION_DAYS);
+
+            // No consent, an empty one, or the consent of an older page: scored, never stored.
+            let (status, plain) = ask(offering(None, &png, "203.0.113.9")).await;
+            assert_eq!(status, StatusCode::OK);
+            assert!(plain.get("contribution").is_none(), "{plain}");
+            for stale in ["", "2025-01-01", "yes", "true"] {
+                let (status, body) = ask(offering(Some(stale), &png, "203.0.113.9")).await;
+                assert_eq!(status, StatusCode::OK);
+                assert_eq!(body["contribution"], json!({"stored": false, "reason": "consent_version"}), "{stale:?}");
+                assert_eq!(body["score"], plain["score"]);
+            }
+            assert!(stored(dir.path()).is_empty(), "{:?}", stored(dir.path()));
+
+            // With the consent the page shows: a crop and a record, under today's date.
+            let (status, body) = ask(offering(Some(contribute::CONSENT_VERSION), &png, "203.0.113.9")).await;
+            assert_eq!(status, StatusCode::OK);
+            let kept = &body["contribution"];
+            assert_eq!(kept["stored"], true, "{body}");
+            assert_eq!(kept["retention_days"], contribute::RETENTION_DAYS);
+            let (id, token) = (kept["id"].as_str().unwrap().to_owned(), kept["token"].as_str().unwrap().to_owned());
+            let files = stored(dir.path());
+            assert_eq!(files.len(), 2, "{files:?}");
+            assert!(files[0].ends_with(&format!("{id}.json")) && files[1].ends_with(&format!("{id}.png")), "{files:?}");
+            // Nothing of the caller is in what was written: not the address, the file name or the key.
+            let record = std::fs::read_to_string(dir.path().join(&files[0])).unwrap();
+            for secret in ["203.0.113", "IMG_0042", "holiday", token.as_str()] {
+                assert!(!record.contains(secret), "{secret} in {record}");
+            }
+            let record: Value = serde_json::from_str(&record).unwrap();
+            assert_eq!(record["result"]["score"], 0.25);
+            assert_eq!(record["source"], json!({"format": "png", "width": 64, "height": 48, "jpeg_quality": null}));
+            let crop = image::load_from_memory(&std::fs::read(dir.path().join(&files[1])).unwrap()).unwrap();
+            assert_eq!((crop.width(), crop.height()), (64, 48));
+
+            // Feedback and deletion need the key; anything else gets one answer.
+            let feedback = format!("/v1/contributions/{id}/feedback");
+            let delete = format!("/v1/contributions/{id}/delete");
+            let wrong = "f".repeat(32);
+            let said = |token: &str| json!({"token": token, "label": "ai", "basis": "own", "generator": "flux"});
+            assert_eq!(ask(posting(&feedback, said(&wrong), "203.0.113.9")).await.0, StatusCode::NOT_FOUND);
+            assert_eq!(ask(posting(&delete, json!({"token": wrong}), "203.0.113.9")).await.0, StatusCode::NOT_FOUND);
+            assert_eq!(ask(posting(&delete, json!({}), "203.0.113.9")).await.0, StatusCode::NOT_FOUND);
+            let (status, body) = ask(posting("/v1/contributions/..%2F..%2Fetc/delete", json!({"token": token}), "203.0.113.9")).await;
+            assert_eq!((status, body["error"]["code"].as_str()), (StatusCode::NOT_FOUND, Some("not_found")));
+            let (status, body) = ask(posting(&feedback, json!({"token": token, "label": "definitely"}), "203.0.113.9")).await;
+            assert_eq!((status, body["error"]["code"].as_str()), (StatusCode::BAD_REQUEST, Some("invalid_feedback")));
+            assert_eq!(stored(dir.path()).len(), 2, "nothing changed yet");
+            let (status, body) = ask(posting(&feedback, said(&token), "203.0.113.9")).await;
+            assert_eq!((status, &body), (StatusCode::OK, &json!({"saved": true})));
+            let label: Value = serde_json::from_slice(&std::fs::read(dir.path().join(files[0].replace(".json", ".feedback.json"))).unwrap()).unwrap();
+            assert_eq!(label, json!({"version": 1, "label": "ai", "basis": "own", "generator": "flux", "generator_name": null}));
+
+            let (status, body) = ask(posting(&delete, json!({"token": token}), "203.0.113.9")).await;
+            assert_eq!((status, &body), (StatusCode::OK, &json!({"deleted": true})));
+            assert!(stored(dir.path()).is_empty(), "{:?}", stored(dir.path()));
+            assert_eq!(ask(posting(&delete, json!({"token": token}), "203.0.113.9")).await.0, StatusCode::NOT_FOUND);
+            assert_eq!(demo.counts().2, [1, 1, 1]);
+
+            // Feedback and deletion have their own limit per network, and cost no photo.
+            let before = header(&app.clone().oneshot(offering(None, &png, "203.0.113.10")).await.unwrap(), "ratelimit-remaining").to_owned();
+            for _ in 0..ACTION_LIMITS.short {
+                assert_eq!(ask(posting(&delete, json!({"token": wrong}), "203.0.113.10")).await.0, StatusCode::NOT_FOUND);
+            }
+            let limited = app.clone().oneshot(posting(&delete, json!({"token": wrong}), "203.0.113.10")).await.unwrap();
+            assert_eq!(limited.status(), StatusCode::TOO_MANY_REQUESTS);
+            assert!(limited.headers().get(header::RETRY_AFTER).is_some());
+            let after = header(&app.clone().oneshot(offering(None, &png, "203.0.113.10")).await.unwrap(), "ratelimit-remaining").to_owned();
+            assert_eq!(after.parse::<u32>().unwrap() + 1, before.parse::<u32>().unwrap());
+
+            // Without `--contributions`, consent stores nothing and there is nothing to label or delete.
+            let (off, _, _seen) = demo_app();
+            let response = off.clone().oneshot(offering(Some(contribute::CONSENT_VERSION), &png, "203.0.113.9")).await.unwrap();
+            assert_eq!(json(response).await["contribution"], json!({"stored": false, "reason": "off"}));
+            let response = off.oneshot(posting(&delete, json!({"token": token}), "203.0.113.9")).await.unwrap();
+            assert_eq!(response.status(), StatusCode::NOT_FOUND);
+            assert_eq!(json(response).await["error"]["code"], "contributions_off");
+        });
     }
 
     #[test]
@@ -1669,9 +2153,10 @@ mod tests {
             assert_eq!(foreign.status(), StatusCode::FORBIDDEN);
             assert_eq!(json(foreign).await["error"]["code"], "origin_not_allowed");
 
-            // Five photos in the window, whatever the caller puts in front of
-            // the address the front end appended.
-            for i in 0..5u32 {
+            // A window's worth of photos, whatever the caller puts in front
+            // of the address the front end appended.
+            let short = demo::LIMITS.short;
+            for i in 0..short {
                 let forged = ["203.0.113.1", "9.9.9.9, 203.0.113.1", "1.1.1.1,2.2.2.2, 203.0.113.1"][i as usize % 3];
                 let ok = send(SITE, forged, vec![("holiday.mp4", png.clone())]).await;
                 assert_eq!(ok.status(), StatusCode::OK);
@@ -1682,9 +2167,9 @@ mod tests {
                 }
                 assert_server_timing(&ok);
                 assert_eq!(header(&ok, "cache-control"), "no-store");
-                assert_eq!(header(&ok, "ratelimit-remaining"), (4 - i).to_string());
-                assert!(header(&ok, "ratelimit").starts_with(&format!("\"ip-short\";r={};t=", 4 - i)), "{}", header(&ok, "ratelimit"));
-                assert_eq!(header(&ok, "ratelimit-policy"), format!("\"ip-short\";q=5;w=600, \"ip-daily\";q=20;w=86400, \"global-daily\";q={};w=86400", demo::LIMITS.daily_total));
+                assert_eq!(header(&ok, "ratelimit-remaining"), (short - 1 - i).to_string());
+                assert!(header(&ok, "ratelimit").starts_with(&format!("\"ip-short\";r={};t=", short - 1 - i)), "{}", header(&ok, "ratelimit"));
+                assert_eq!(header(&ok, "ratelimit-policy"), format!("\"ip-short\";q=30;w=600, \"ip-daily\";q=200;w=86400, \"global-daily\";q={};w=86400", demo::LIMITS.daily_total));
                 assert!(ok.headers().get(header::RETRY_AFTER).is_none());
                 assert_eq!(json(ok).await["verdict"], "likely-real");
                 // The caller's file name never reaches the worker: a video name cannot route a photo to the video path.
@@ -1699,14 +2184,14 @@ mod tests {
             let body = json(limited).await;
             assert_eq!(body["error"]["code"], "rate_limited");
             assert_eq!(body["error"]["limit"], "ip_short");
-            assert!(body["error"]["message"].as_str().unwrap().starts_with("You have used the 5 photos allowed per 10 minutes"));
+            assert!(body["error"]["message"].as_str().unwrap().starts_with("You have used the 30 photos allowed per 10 minutes"));
             assert!(seen.try_recv().is_err());
 
-            // Another network has its own allowance; the shared cap shows the six.
+            // Another network has its own allowance; the shared cap shows them all.
             let other = send(SITE, "203.0.113.2", vec![("b.jpg", png.clone())]).await;
             assert_eq!(other.status(), StatusCode::OK);
-            assert_eq!(header(&other, "ratelimit-remaining"), "4");
-            assert!(header(&other, "ratelimit").contains(&format!("\"global-daily\";r={};t=", demo::LIMITS.daily_total - 6)), "{}", header(&other, "ratelimit"));
+            assert_eq!(header(&other, "ratelimit-remaining"), (short - 1).to_string());
+            assert!(header(&other, "ratelimit").contains(&format!("\"global-daily\";r={};t=", demo::LIMITS.daily_total - short - 1)), "{}", header(&other, "ratelimit"));
             seen.try_recv().unwrap();
 
             // Refused uploads are not counted: too large, not a photo, more than one.
@@ -1723,12 +2208,12 @@ mod tests {
             for (name, bytes) in [("clip.mp4", mp4.clone()), ("photo.jpg", mp4), ("notes.txt", b"hello".to_vec()), ("photo.gif", b"GIF89a....".to_vec())] {
                 let refused = send(SITE, "203.0.113.3", vec![(name, bytes)]).await;
                 assert_eq!(refused.status(), StatusCode::UNSUPPORTED_MEDIA_TYPE, "{name}");
-                assert_eq!(header(&refused, "ratelimit-remaining"), "5");
+                assert_eq!(header(&refused, "ratelimit-remaining"), short.to_string());
                 assert_eq!(json(refused).await["error"]["code"], "unsupported_media");
             }
             let refused = send(SITE, "203.0.113.3", vec![("huge.png", png_header(9000, 6000))]).await;
             assert_eq!(refused.status(), StatusCode::UNPROCESSABLE_ENTITY);
-            assert_eq!(header(&refused, "ratelimit-remaining"), "5");
+            assert_eq!(header(&refused, "ratelimit-remaining"), short.to_string());
             let body = json(refused).await;
             assert_eq!(body["error"]["code"], "photo_too_many_pixels");
             assert!(body["error"]["message"].as_str().unwrap().starts_with("this photo is 9000 by 6000 pixels; the demo accepts photos of up to 50 megapixels"), "{body}");
@@ -1749,7 +2234,10 @@ mod tests {
             for path in ["/health", "/healthz"] {
                 let health = app.clone().oneshot(request("GET", path, None, &[])).await.unwrap();
                 let health = json(health).await;
-                assert_eq!(health["demo"]["scored"], 7, "{path}");
+                assert_eq!(health["demo"]["scored"], short + 2, "{path}");
+                // No contributions directory: the server says so, and names no consent.
+                assert_eq!(health["demo"]["contributions"], false, "{path}");
+                assert!(health["demo"].get("consent").is_none(), "{path}");
                 assert_eq!(health["demo"]["refused"], 1, "{path}");
             }
         });

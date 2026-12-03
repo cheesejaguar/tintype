@@ -1,0 +1,572 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T18:00:00Z",
+  "title": "Design System: Tintype",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Iron Red",
+        "canonical": "oklch(49.4% 0.162 32)",
+        "tonalRamp": [
+          "oklch(15% 0.029 32)",
+          "oklch(27% 0.084 32)",
+          "oklch(39% 0.128 32)",
+          "oklch(51% 0.158 32)",
+          "oklch(63% 0.150 32)",
+          "oklch(75% 0.115 32)",
+          "oklch(86% 0.071 32)",
+          "oklch(95% 0.029 32)"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Iron Red, Pressed",
+        "canonical": "oklch(42.4% 0.139 32)",
+        "tonalRamp": [
+          "oklch(15% 0.025 32)",
+          "oklch(27% 0.072 32)",
+          "oklch(39% 0.110 32)",
+          "oklch(51% 0.135 32)",
+          "oklch(63% 0.129 32)",
+          "oklch(75% 0.099 32)",
+          "oklch(86% 0.061 32)",
+          "oklch(95% 0.025 32)"
+        ]
+      },
+      "flag": {
+        "role": "primary",
+        "displayName": "Flag",
+        "canonical": "oklch(79.5% 0.119 33)",
+        "tonalRamp": [
+          "oklch(15% 0.022 33)",
+          "oklch(27% 0.062 33)",
+          "oklch(39% 0.095 33)",
+          "oklch(51% 0.116 33)",
+          "oklch(63% 0.110 33)",
+          "oklch(75% 0.085 33)",
+          "oklch(86% 0.053 33)",
+          "oklch(95% 0.022 33)"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "Focus Red",
+        "canonical": "oklch(56.7% 0.157 34)",
+        "tonalRamp": [
+          "oklch(15% 0.029 34)",
+          "oklch(27% 0.082 34)",
+          "oklch(39% 0.124 34)",
+          "oklch(51% 0.153 34)",
+          "oklch(63% 0.145 34)",
+          "oklch(75% 0.112 34)",
+          "oklch(86% 0.069 34)",
+          "oklch(95% 0.029 34)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "oklch(96.4% 0.011 90)",
+        "tonalRamp": [
+          "oklch(15% 0.002 90)",
+          "oklch(27% 0.006 90)",
+          "oklch(39% 0.009 90)",
+          "oklch(51% 0.011 90)",
+          "oklch(63% 0.010 90)",
+          "oklch(75% 0.008 90)",
+          "oklch(86% 0.005 90)",
+          "oklch(95% 0.002 90)"
+        ]
+      },
+      "paper-deep": {
+        "role": "neutral",
+        "displayName": "Paper, Deep",
+        "canonical": "oklch(92.5% 0.018 89)",
+        "tonalRamp": [
+          "oklch(15% 0.003 89)",
+          "oklch(27% 0.009 89)",
+          "oklch(39% 0.014 89)",
+          "oklch(51% 0.018 89)",
+          "oklch(63% 0.017 89)",
+          "oklch(75% 0.013 89)",
+          "oklch(86% 0.008 89)",
+          "oklch(95% 0.003 89)"
+        ]
+      },
+      "paper-bright": {
+        "role": "neutral",
+        "displayName": "Paper, Bright",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(27% 0.000 90)",
+          "oklch(39% 0.000 90)",
+          "oklch(51% 0.000 90)",
+          "oklch(63% 0.000 90)",
+          "oklch(75% 0.000 90)",
+          "oklch(86% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(20.9% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(27% 0.000 90)",
+          "oklch(39% 0.000 90)",
+          "oklch(51% 0.000 90)",
+          "oklch(63% 0.000 90)",
+          "oklch(75% 0.000 90)",
+          "oklch(86% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "ink-lift": {
+        "role": "neutral",
+        "displayName": "Ink, Lifted",
+        "canonical": "oklch(35.0% 0.009 81)",
+        "tonalRamp": [
+          "oklch(15% 0.002 81)",
+          "oklch(27% 0.005 81)",
+          "oklch(39% 0.008 81)",
+          "oklch(51% 0.009 81)",
+          "oklch(63% 0.009 81)",
+          "oklch(75% 0.007 81)",
+          "oklch(86% 0.004 81)",
+          "oklch(95% 0.002 81)"
+        ]
+      },
+      "secondary": {
+        "role": "neutral",
+        "displayName": "Secondary",
+        "canonical": "oklch(44.4% 0.012 82)",
+        "tonalRamp": [
+          "oklch(15% 0.002 82)",
+          "oklch(27% 0.006 82)",
+          "oklch(39% 0.010 82)",
+          "oklch(51% 0.012 82)",
+          "oklch(63% 0.011 82)",
+          "oklch(75% 0.009 82)",
+          "oklch(86% 0.005 82)",
+          "oklch(95% 0.002 82)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "oklch(77.5% 0.020 83)",
+        "tonalRamp": [
+          "oklch(15% 0.004 83)",
+          "oklch(27% 0.010 83)",
+          "oklch(39% 0.016 83)",
+          "oklch(51% 0.019 83)",
+          "oklch(63% 0.018 83)",
+          "oklch(75% 0.014 83)",
+          "oklch(86% 0.009 83)",
+          "oklch(95% 0.004 83)"
+        ]
+      },
+      "matte": {
+        "role": "neutral",
+        "displayName": "Matte",
+        "canonical": "oklch(22.6% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(27% 0.000 90)",
+          "oklch(39% 0.000 90)",
+          "oklch(51% 0.000 90)",
+          "oklch(63% 0.000 90)",
+          "oklch(75% 0.000 90)",
+          "oklch(86% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "matte-lift": {
+        "role": "neutral",
+        "displayName": "Matte, Lifted",
+        "canonical": "oklch(26.9% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(27% 0.000 90)",
+          "oklch(39% 0.000 90)",
+          "oklch(51% 0.000 90)",
+          "oklch(63% 0.000 90)",
+          "oklch(75% 0.000 90)",
+          "oklch(86% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "matte-rule": {
+        "role": "neutral",
+        "displayName": "Matte Rule",
+        "canonical": "oklch(51.5% 0.013 85)",
+        "tonalRamp": [
+          "oklch(15% 0.002 85)",
+          "oklch(27% 0.007 85)",
+          "oklch(39% 0.011 85)",
+          "oklch(51% 0.013 85)",
+          "oklch(63% 0.012 85)",
+          "oklch(75% 0.009 85)",
+          "oklch(86% 0.006 85)",
+          "oklch(95% 0.002 85)"
+        ]
+      },
+      "matte-hair": {
+        "role": "neutral",
+        "displayName": "Matte Hair",
+        "canonical": "oklch(44.2% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(27% 0.000 90)",
+          "oklch(39% 0.000 90)",
+          "oklch(51% 0.000 90)",
+          "oklch(63% 0.000 90)",
+          "oklch(75% 0.000 90)",
+          "oklch(86% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "light-ink": {
+        "role": "neutral",
+        "displayName": "Light Ink",
+        "canonical": "oklch(96.4% 0.011 90)",
+        "tonalRamp": [
+          "oklch(15% 0.002 90)",
+          "oklch(27% 0.006 90)",
+          "oklch(39% 0.009 90)",
+          "oklch(51% 0.011 90)",
+          "oklch(63% 0.010 90)",
+          "oklch(75% 0.008 90)",
+          "oklch(86% 0.005 90)",
+          "oklch(95% 0.002 90)"
+        ]
+      },
+      "light-secondary": {
+        "role": "neutral",
+        "displayName": "Light Secondary",
+        "canonical": "oklch(86.2% 0.016 86)",
+        "tonalRamp": [
+          "oklch(15% 0.003 86)",
+          "oklch(27% 0.008 86)",
+          "oklch(39% 0.013 86)",
+          "oklch(51% 0.016 86)",
+          "oklch(63% 0.015 86)",
+          "oklch(75% 0.011 86)",
+          "oklch(86% 0.007 86)",
+          "oklch(95% 0.003 86)"
+        ]
+      },
+      "light-hint": {
+        "role": "neutral",
+        "displayName": "Light Hint",
+        "canonical": "oklch(71.4% 0.017 83)",
+        "tonalRamp": [
+          "oklch(15% 0.003 83)",
+          "oklch(27% 0.009 83)",
+          "oklch(39% 0.014 83)",
+          "oklch(51% 0.017 83)",
+          "oklch(63% 0.016 83)",
+          "oklch(75% 0.012 83)",
+          "oklch(86% 0.008 83)",
+          "oklch(95% 0.003 83)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The page's one h1."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section h2s on the homepage."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The consent question, the verdict and the feedback question, in and directly under the frame."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "The three headline measurements, in ink."
+      },
+      "subhead": {
+        "displayName": "Subhead",
+        "purpose": "h3s: workflow names and the receipts heading."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "The sentence under the h1."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, form labels and chip legends."
+      },
+      "mono-data": {
+        "displayName": "Mono data",
+        "purpose": "Benchmark table figures, with tabular numerals."
+      },
+      "mono-caption": {
+        "displayName": "Mono caption",
+        "purpose": "The caption line of a print and the frame; hints, limits and dates run 0.76 to 0.85rem."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "The uppercase Tintype wordmark in header and footer."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "The only easing curve; every transition uses it."
+      },
+      {
+        "name": "press",
+        "value": "0.12s",
+        "purpose": "The scale to 0.97 when a button, chip or the Choose a photo block is pressed."
+      },
+      {
+        "name": "state-fast",
+        "value": "0.15s",
+        "purpose": "Button, chip and drop-title fill and text colour."
+      },
+      {
+        "name": "state-slow",
+        "value": "0.25s",
+        "purpose": "Drop target background and corner-mark colour on hover and drag-over."
+      },
+      {
+        "name": "gauge-travel",
+        "value": "1.4s",
+        "purpose": "The gauge mark moving from 0 to the score."
+      },
+      {
+        "name": "develop",
+        "value": "1.6s",
+        "purpose": "The photo clearing from sepia(.85) brightness(.32) contrast(1.15) to itself when the result arrives."
+      },
+      {
+        "name": "developing-loop",
+        "value": "1.5s linear infinite",
+        "purpose": "The highlight sweeping the 1px waiting line while a photo is scored."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "none",
+        "purpose": "Under prefers-reduced-motion every transition above is off, the press scale is removed and the waiting line is static."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "72rem"
+      },
+      {
+        "name": "medium",
+        "value": "51rem"
+      },
+      {
+        "name": "phone",
+        "value": "33rem"
+      },
+      {
+        "name": "mouse",
+        "value": "(hover: hover) and (pointer: fine)"
+      },
+      {
+        "name": "touch",
+        "value": "(pointer: coarse)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action on paper. Hover lifts the ink fill; disabled drops to deep paper.",
+      "html": "<button class=\"ds-button\">Send answer</button> <button class=\"ds-button\" disabled>Send answer</button>",
+      "css": ".ds-button { padding: .7rem 1.1rem; border: 1px solid var(--ink); border-radius: 0; background: var(--ink); color: var(--paper); font: 650 .92rem/1.2 var(--sans); cursor: pointer; transition: background-color .15s var(--ease-out), color .15s var(--ease-out), transform .12s var(--ease-out); } @media (hover: hover) and (pointer: fine) { .ds-button:not(:disabled):hover { background: var(--ink-lift); border-color: var(--ink-lift); } } .ds-button:not(:disabled):active { background: var(--ink-lift); border-color: var(--ink-lift); transform: scale(.97); } .ds-button:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; } .ds-button:disabled { border-color: var(--rule); background: var(--paper-deep); color: var(--secondary); cursor: not-allowed; }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Outlined secondary action on paper, such as Remove all.",
+      "html": "<button class=\"ds-button-quiet\">Remove all</button>",
+      "css": ".ds-button-quiet { padding: .7rem 1.1rem; border: 1px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font: 650 .92rem/1.2 var(--sans); cursor: pointer; transition: background-color .15s var(--ease-out), color .15s var(--ease-out), transform .12s var(--ease-out); } @media (hover: hover) and (pointer: fine) { .ds-button-quiet:hover { background: var(--ink); color: var(--paper); } } .ds-button-quiet:active { background: var(--ink); color: var(--paper); transform: scale(.97); } .ds-button-quiet:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }"
+    },
+    {
+      "name": "Link Button and Text Link",
+      "kind": "button",
+      "refersTo": "",
+      "description": "A text link in iron red, and a button drawn the same way for small actions inside a sentence.",
+      "html": "<p class=\"ds-linkline\">A crop of this photo was kept. <button class=\"ds-link-button\">Remove it</button></p><a class=\"ds-text-link\" href=\"#\">Benchmark notes and limitations</a>",
+      "css": ".ds-linkline { margin: 0 0 .8rem; font: 400 .92rem/1.45 var(--sans); color: var(--ink); } .ds-link-button { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; } @media (hover: hover) and (pointer: fine) { .ds-link-button:hover, .ds-text-link:hover { color: var(--accent-hover); } } .ds-link-button:active, .ds-text-link:active { color: var(--accent-hover); } .ds-link-button:focus-visible, .ds-text-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; } .ds-text-link { display: inline-block; color: var(--accent); font: 600 1rem/1.55 var(--sans); text-underline-offset: .2em; text-decoration-thickness: .06em; }"
+    },
+    {
+      "name": "Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Radio choices drawn as square outlined labels; the selected one fills with ink.",
+      "html": "<fieldset class=\"ds-chips\"><label class=\"ds-chip\"><input type=\"radio\" name=\"ds-label\" checked><span>AI-generated</span></label><label class=\"ds-chip\"><input type=\"radio\" name=\"ds-label\"><span>A real photo</span></label><label class=\"ds-chip\"><input type=\"radio\" name=\"ds-label\"><span>I don’t know</span></label></fieldset>",
+      "css": ".ds-chips { margin: 0; padding: 0; border: 0; } .ds-chip { position: relative; display: inline-block; margin: 0 .4rem .5rem 0; } .ds-chip input { position: absolute; width: 1px; height: 1px; opacity: 0; } .ds-chip span { display: inline-block; padding: .55rem .85rem; border: 1px solid var(--ink); color: var(--ink); font: 550 .92rem/1.2 var(--sans); cursor: pointer; user-select: none; transition: background-color .15s var(--ease-out), color .15s var(--ease-out), transform .12s var(--ease-out); } @media (hover: hover) and (pointer: fine) { .ds-chip:hover span { background: var(--paper-deep); } } .ds-chip:active span { background: var(--paper-deep); transform: scale(.97); } .ds-chip:active input:checked + span { background: var(--ink-lift); } .ds-chip input:checked + span { background: var(--ink); color: var(--paper); } .ds-chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Select or text input on paper with its label above.",
+      "html": "<div class=\"ds-field\"><label for=\"ds-made\">Made with</label><select id=\"ds-made\"><option>Choose a tool</option><option>Another tool</option></select></div>",
+      "css": ".ds-field { display: grid; grid-template-columns: minmax(0, 20rem); gap: .35rem; } .ds-field label { color: var(--ink); font: 650 .92rem/1.55 var(--sans); } .ds-field select, .ds-field input { width: 100%; min-height: 2.6rem; padding: .5rem .7rem; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); font: 400 1rem/1.55 var(--sans); } .ds-field select:focus-visible, .ds-field input:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; } .ds-field input:user-invalid { border-color: var(--accent); }"
+    },
+    {
+      "name": "Frame: drop target",
+      "kind": "custom",
+      "refersTo": "frame",
+      "description": "The empty frame: a matte block whose drop target carries four corner marks and the Choose a photo block.",
+      "html": "<div class=\"ds-frame\"><label class=\"ds-drop\"><span class=\"ds-corners\" aria-hidden=\"true\"><span></span><span></span><span></span><span></span></span><svg class=\"ds-drop-mark\" viewBox=\"0 0 48 48\" width=\"48\" height=\"48\" aria-hidden=\"true\"><rect x=\"6.75\" y=\"9.75\" width=\"34.5\" height=\"28.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><path d=\"M24 31V17m0 0-6 6m6-6 6 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"square\"/></svg><span class=\"ds-drop-title\">Choose a photo</span><span class=\"ds-drop-or\">or drop one here</span><span class=\"ds-drop-hint\">JPEG, PNG or WebP · up to 10 MB and 50 megapixels</span></label></div>",
+      "css": ".ds-frame { padding: .8rem; border-radius: .9rem; background: var(--matte); color: var(--light-ink); } .ds-drop { display: grid; align-content: center; justify-items: center; gap: .5rem; min-height: 15rem; padding: 1.5rem; text-align: center; cursor: pointer; --ds-mark: var(--matte-rule); position: relative; transition: background-color .25s var(--ease-out); } .ds-corners span { position: absolute; width: 1.35rem; height: 1.35rem; border: 0 solid var(--ds-mark); transition: border-color .25s var(--ease-out); } .ds-corners span:nth-child(1) { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; } .ds-corners span:nth-child(2) { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; } .ds-corners span:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 1.5px 1.5px; } .ds-corners span:nth-child(4) { right: 0; bottom: 0; border-width: 0 1.5px 1.5px 0; } @media (hover: hover) and (pointer: fine) { .ds-drop:hover { --ds-mark: var(--light-ink); background: var(--matte-lift); } } .ds-drop-mark { color: var(--light-hint); margin-bottom: .4rem; } .ds-drop-title { padding: .8rem 1.35rem; background: var(--light-ink); color: var(--ink); font: 650 1.02rem/1.2 var(--sans); transition: background-color .15s var(--ease-out), transform .12s var(--ease-out); } @media (hover: hover) and (pointer: fine) { .ds-drop:hover .ds-drop-title { background: var(--paper-bright); } } .ds-drop:active { --ds-mark: var(--light-ink); background: var(--matte-lift); } .ds-drop:active .ds-drop-title { background: var(--paper-bright); transform: scale(.97); } .ds-drop-or { color: var(--light-secondary); font: 400 .95rem/1.55 var(--sans); } .ds-drop-hint { margin-top: .9rem; color: var(--light-hint); font: .78rem/1.5 var(--mono); }"
+    },
+    {
+      "name": "Frame: verdict and gauge",
+      "kind": "custom",
+      "refersTo": "frame",
+      "description": "The result state: caption line, serif verdict in the flag red, the gauge with its threshold tick, the mono score line and the error-rate sentence.",
+      "html": "<div class=\"ds-frame-v\"><div class=\"ds-caption\"><span>Your photo · 880 × 660</span><button class=\"ds-again\">Check another photo</button></div><div class=\"ds-panel\"><p class=\"ds-verdict\">Flagged: likely AI-generated</p><div class=\"ds-gauge\"><span class=\"ds-track\"></span><span class=\"ds-threshold\"></span><span class=\"ds-mark\"></span><span class=\"ds-ends\"><span>0</span><span>0.5 · flagged above</span><span>1</span></span></div><p class=\"ds-score\">Score 0.973 · photos above 0.500 are flagged</p><p class=\"ds-explain\">At this setting, Tintype flagged 1.2% of real photos and missed 6.7% of AI-generated ones on its ninth photo batch.</p></div></div>",
+      "css": ".ds-frame-v { padding: .8rem; border-radius: .9rem; background: var(--matte); color: var(--light-ink); } .ds-caption { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; padding: .1rem .35rem .65rem; font: .83rem/1.4 var(--mono); } .ds-again { padding: 0; border: 0; background: none; color: inherit; font: 600 .86rem/1.4 var(--sans); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; } @media (hover: hover) and (pointer: fine) { .ds-again:hover { color: var(--flag); } } .ds-again:active { color: var(--flag); } .ds-again:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; } .ds-panel { padding: 1.05rem .35rem .4rem; } .ds-verdict { margin: 0; color: var(--flag); font: 400 clamp(1.9rem, 3vw, 2.6rem)/1.06 var(--serif); letter-spacing: -.015em; } .ds-gauge { position: relative; margin-top: 1rem; padding-top: 1.45rem; } .ds-track { position: absolute; top: .62rem; right: 0; left: 0; height: 1px; background: var(--matte-rule); } .ds-threshold { position: absolute; top: .25rem; left: 50%; width: 1px; height: .75rem; background: var(--light-secondary); } .ds-mark { position: absolute; top: 0; left: 97.3%; width: 3px; height: 1.25rem; margin-left: -1.5px; background: var(--flag); } .ds-ends { display: flex; justify-content: space-between; color: var(--light-hint); font: .76rem/1.4 var(--mono); } .ds-score { margin: .7rem 0 0; font: .82rem/1.4 var(--mono); font-variant-numeric: tabular-nums; } .ds-explain { max-width: 68ch; margin: .5rem 0 0; color: var(--light-secondary); font: 400 .84rem/1.45 var(--sans); }"
+    },
+    {
+      "name": "Command",
+      "kind": "custom",
+      "refersTo": "command",
+      "description": "A matte block holding a command in mono, with a Copy button behind a divider.",
+      "html": "<div class=\"ds-command\"><code>tintype detect photo.jpg</code><button>Copy</button></div>",
+      "css": ".ds-command { display: flex; align-items: stretch; min-height: 3rem; overflow: hidden; border-radius: .35rem; background: var(--matte); color: var(--light-ink); } .ds-command code { flex: 1; min-width: 0; padding: .75rem .9rem; align-self: center; white-space: pre-wrap; overflow-wrap: anywhere; font: .88rem/1.5 var(--mono); user-select: all; } .ds-command button { flex: 0 0 5.1rem; min-height: 2.75rem; border: 0; border-left: 1px solid var(--matte-hair); padding: .25rem .6rem; background: transparent; color: inherit; font: 650 .85rem/1.1 var(--sans); cursor: pointer; } @media (hover: hover) and (pointer: fine) { .ds-command button:hover { background: var(--matte-lift); } } .ds-command button:active { background: var(--matte-lift); } .ds-command button:focus-visible { outline: 3px solid var(--focus); outline-offset: -4px; }"
+    },
+    {
+      "name": "Hairline List",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "A definition list on paper: term at left, description at right, one hairline between rows.",
+      "html": "<dl class=\"ds-facts\"><div><dt>Accepts</dt><dd>One JPEG, PNG or WebP photo at a time, up to 10 MB.</dd></div><div><dt>Result</dt><dd>One statistical signal, not proof. <a href=\"#\">How to read it</a></dd></div></dl>",
+      "css": ".ds-facts { max-width: 36rem; margin: 0; color: var(--ink); font: 400 .92rem/1.45 var(--sans); } .ds-facts > div { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); gap: .8rem; padding-block: .6rem; border-top: 1px solid var(--rule); } .ds-facts > div:last-child { border-bottom: 1px solid var(--rule); } .ds-facts dt { color: var(--secondary); font-size: .86rem; font-weight: 650; } .ds-facts dd { margin: 0; } .ds-facts a { color: var(--accent); text-underline-offset: .2em; } @media (hover: hover) and (pointer: fine) { .ds-facts a:hover { color: var(--accent-hover); } } .ds-facts a:active { color: var(--accent-hover); } .ds-facts a:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }"
+    },
+    {
+      "name": "Benchmark Table",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "A table on paper: ink rule under the header, hairlines under rows, mono tabular figures, Tintype's own row in iron red.",
+      "html": "<table class=\"ds-table\"><thead><tr><th scope=\"col\">Detector</th><th scope=\"col\">Precision</th><th scope=\"col\">Recall</th></tr></thead><tbody><tr class=\"ds-own\"><th scope=\"row\">Tintype</th><td>99.0%</td><td>93.3%</td></tr><tr><th scope=\"row\">GPTTrace</th><td>99.1%</td><td>74.1%</td></tr></tbody></table>",
+      "css": ".ds-table { width: 100%; border-collapse: collapse; text-align: left; color: var(--ink); font-family: var(--sans); } .ds-table th, .ds-table td { padding: .58rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: baseline; } .ds-table thead th { border-bottom-color: var(--ink); font-size: .85rem; line-height: 1.25; } .ds-table th:first-child { padding-left: 0; } .ds-table td:last-child, .ds-table th:last-child { padding-right: 0; } .ds-table tbody th { font-size: 1rem; line-height: 1.25; } .ds-table tbody td { font: 1.12rem/1.25 var(--mono); font-variant-numeric: tabular-nums; } .ds-own { color: var(--accent); } .ds-own td { font-weight: 700; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Contact Print",
+    "overview": "The site is a sheet of warm paper with one matte-black frame on it. The frame is where a photo goes and where its verdict is read, the way a contact print holds an image and its caption line. Everything else on the page is paper: ink text, hairline rules, and tables and lists set straight on the ground with no boxes around them.\n\nThe system is small on purpose. There is one accent, an iron red, and it is text-coloured, not a surface. There are three type voices with fixed jobs: serif asks the question and states the verdict, sans carries prose and controls, mono carries anything measured or typed. Nothing has a shadow. Paper-side controls are square; only the matte objects (the frame, a command block, the print inside the frame) have rounded corners.\n\nThis document records the site as shipped in `site/styles.css` and `site/index.html` on 2026-12-02, refreshed the same day after the stylesheet's colour literals were moved to tokens, red was removed from the button hover and the headline figures, the three typefaces were self-hosted, and a touch layer was added. The identity predates the homepage rebuild and was kept by the maintainer (\"keep identity, rebuild layout\"). Tokens are CSS custom properties on `:root`; there is no build step and no dark theme (`color-scheme: light`).",
+    "keyCharacteristics": [
+      "Warm paper ground, near-black ink, one iron-red accent.",
+      "One matte-black frame per working surface; everything else sits on paper.",
+      "Serif for questions, verdicts and headline figures; sans for prose, labels and controls; mono for commands, measurements, limits and the caption line of a print.",
+      "Hairline rules (1px) instead of cards. Ink rules separate sections; warm-grey rules separate rows.",
+      "No shadows, no gradients as decoration, no icons beyond one drawn drop mark.",
+      "Motion only where something develops (the photo, the gauge mark, the waiting line) and where a control is pressed.",
+      "Hover is an extra for mice; every control answers a press on any input."
+    ],
+    "rules": [
+      {
+        "name": "The Red Is Ink Rule",
+        "body": "Red is the colour of text or of a 1–3px line. It is never a background, at rest or on hover. Text selection is the only place it fills.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Reds Rule",
+        "body": "Iron Red on paper, Flag on matte. Do not put `accent` on the matte ground or `flag` on paper.",
+        "section": "colors"
+      },
+      {
+        "name": "The Own Row Rule",
+        "body": "On paper, red text that is not a link marks one thing: Tintype's own row in the benchmark table. Other detectors' rows and the headline figures stay ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Voices Rule",
+        "body": "Serif states a question, a verdict or a headline figure. Sans carries prose, labels and every control, tabs included. Mono carries what was measured or will be typed: scores, limits, dimensions, dates, commands, and the caption line of a print. If a string fits none of the mono cases, it is sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Serif Stays Large Rule",
+        "body": "Serif is never set below 1.9rem. On legal and notes pages only the `h1` is serif; their `h2`s switch to sans 650 at 1.3rem.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Weight Serif Rule",
+        "body": "Serif is always 400, never bold or italic; no other serif file ships. Emphasis comes from size; the only red serif is a flagged verdict.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hover Is Extra Rule",
+        "body": "Every `:hover` rule lives in one `@media (hover: hover) and (pointer: fine)` block at the end of the stylesheet. Nothing a visitor needs is shown only on hover, and no hover style can stick after a tap.",
+        "section": "layout"
+      },
+      {
+        "name": "The Pressed State Rule",
+        "body": "Every control has an `:active` state outside that block. Buttons, chips and the \"Choose a photo\" block take their hover colours and scale to 0.97 over 0.12s; links, link buttons, tabs and the Copy button change colour only. The scale is removed under reduced motion.",
+        "section": "layout"
+      },
+      {
+        "name": "The 44 Pixel Rule",
+        "body": "Under `(pointer: coarse)`, buttons and fields are at least 2.75rem (44px) tall, chips get 0.8rem of vertical padding, nav links get 0.6rem, and inline actions (link buttons, text links, \"Check another photo\", the install source links) get an invisible `::after` touch area extending 0.7rem above and below and 0.35rem to each side.",
+        "section": "layout"
+      },
+      {
+        "name": "The Tap Is A Click Rule",
+        "body": "Links, buttons, labels and fields set `touch-action: manipulation`; the root sets `-webkit-tap-highlight-color: transparent` because each control shows its own pressed state. `user-select: none` is applied to controls only (buttons, the drop target, chip labels); prose, figures and commands stay selectable.",
+        "section": "layout"
+      },
+      {
+        "name": "The No Shadow Rule",
+        "body": "Nothing casts a shadow, at rest or on hover. State is shown by a change of fill or line colour.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Frame Rule",
+        "body": "A matte object holds a photo or a command. Prose, lists, tables and forms sit on paper with hairlines, never in a matte or bordered box.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do put the photo, its caption and its verdict in one matte frame, and keep everything else on paper.",
+      "Do separate rows with a 1px `rule` hairline and sections with a 1px ink rule.",
+      "Do set every score, limit, dimension, date and command in mono, with tabular figures where numbers align.",
+      "Do use Flag (#ff9f8a) for red on the matte ground and Iron Red (#aa301c) for red on paper.",
+      "Do show state by changing a fill or a line colour over 0.15–0.25s with `cubic-bezier(.16, 1, .3, 1)`, and switch every transition, the press scale and the waiting animation off under `prefers-reduced-motion`.",
+      "Do put every new `:hover` rule in the `(hover: hover) and (pointer: fine)` block and give the same control an `:active` state outside it.",
+      "Do make every control at least 44px tall under a coarse pointer, and keep form fields at 16px.",
+      "Do keep paper-side controls square with a 1px ink border, and give every focusable control the 3px Focus Red outline.",
+      "Do give two answers equal visual weight when the choice is the visitor's to make, as the consent buttons do.",
+      "Do state a disabled control's reason in a status line next to it.",
+      "Do stay within the weights that ship: serif 400, sans 400–700, mono 400 and 700."
+    ],
+    "donts": [
+      "Don't use red as a background, at rest or on hover, as a border around a block, or as a side stripe.",
+      "Don't add a shadow, a card, or a second matte object that holds prose.",
+      "Don't set serif below 1.9rem, in bold, or in italic.",
+      "Don't set prose, tabs or control labels in mono, or scores and commands in sans.",
+      "Don't colour another detector's figures or a headline figure red, or use red for emphasis in prose.",
+      "Don't use `rule` (#bcb5a8) or `matte-hair` (#535353) as a text colour or as a control's only boundary; they are 1.8:1 and 2.2:1 on their grounds.",
+      "Don't write a colour literal in the stylesheet; every colour in use is a custom property on `:root`.",
+      "Don't round a paper-side control or square off a matte object.",
+      "Don't load a font, script or image from a third party; the three faces are served from `site/assets/fonts`.",
+      "Don't disable zoom, show anything on hover alone, or apply `user-select: none` to prose."
+    ]
+  }
+}

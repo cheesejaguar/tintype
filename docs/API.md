@@ -211,7 +211,7 @@ Media decoding runs in-process. When an HTTP request times out or disconnects, t
 
 ## Public demo mode
 
-`tintype serve --demo` runs a public demo: anyone may call it without a token, and limits that cannot be turned off protect the host. It is how the [website demo](https://cheesejaguar.github.io/tintype/#try) runs; the [hosting guide](HOSTING.md) covers its deployment on Cloud Run.
+`tintype serve --demo` runs a public demo: anyone may call it without a token, and limits that cannot be turned off protect the host. It is how the [website's checker](https://cheesejaguar.github.io/tintype/#try) runs; the [hosting guide](HOSTING.md) covers its deployment on Cloud Run.
 
 ```sh
 tintype serve --demo --demo-origin https://example.org --bind 0.0.0.0:8080 --device cpu
@@ -220,7 +220,8 @@ tintype serve --demo --demo-origin https://example.org --bind 0.0.0.0:8080 --dev
 - `--demo-origin` is required: the one origin whose pages may call the demo. Responses carry `Access-Control-Allow-Origin` for it alone, and a request that names any other `Origin` gets 403 `origin_not_allowed` before its body is read. Scripts that send no `Origin` header may call it.
 - `--client-address` says where the caller's address comes from: `peer` (the TCP connection, the default) or `last-forwarded-for` (the last `X-Forwarded-For` entry). Use `last-forwarded-for` only behind a front end that appends the real address, such as Cloud Run's. Entries before the last one are the caller's own and are ignored, so they cannot be used to forge a fresh allowance.
 - The demo refuses to start with `TINTYPE_API_TOKEN` set: run the token-protected API as a separate service.
-- It does not load the video model, has only `GET /healthz`, `GET /health` and `POST /v1/detect`, and ignores `mode`.
+- `--contributions <DIR>` keeps the photos callers agree to contribute, for training ([Contributions](#contributions)). Without it the demo stores nothing.
+- It does not load the video model, has only `GET /healthz`, `GET /health`, `POST /v1/detect` and the two contribution routes, and ignores `mode`.
 
 ### What the demo accepts
 
@@ -228,9 +229,9 @@ tintype serve --demo --demo-origin https://example.org --bind 0.0.0.0:8080 --dev
 | --- | --- |
 | Files | One per request. JPEG, PNG or WebP, judged by the file's bytes, not its name. No video |
 | Size | 10 MB per photo (10,000,000 bytes), and at most 50 megapixels and 16,384 pixels a side, as for the API |
-| Per network, short window | 5 photos per 10 minutes. The window starts with the first photo in it |
-| Per network, per day | 20 photos per day. Counts start again at midnight UTC |
-| Everyone, per day | 10,000 photos per day across all visitors, the hosted demo's budget. Counts start again at midnight UTC. The website does not state this number; it explains the cap when it is reached |
+| Per network, short window | 30 photos per 10 minutes. The window starts with the first photo in it |
+| Per network, per day | 200 photos per day. Counts start again at midnight UTC |
+| Everyone, per day | 40,000 photos per day across all visitors, the hosted demo's budget. Counts start again at midnight UTC. The website does not state this number; it explains the cap when it is reached |
 
 A network is one IPv4 address, or one IPv6 /64. A photo counts once it is known to be a JPEG, PNG or WebP within the size cap, whether or not it can be decoded. Requests refused before that (too large, too many pixels, another type, more than one file, wrong origin, server busy) do not count. The limits are counted in memory by each server process: they start again when the process restarts, so the instance cap of the deployment is the hard ceiling on cost. The response's `name` is always `photo.jpg`, `photo.png` or `photo.webp`; the uploaded filename is not used.
 
@@ -239,10 +240,10 @@ A network is one IPv4 address, or one IPv6 /64. A photo counts once it is known 
 Every response to `POST /v1/detect` carries the IETF [RateLimit header fields](https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/), one item per limit, and the older single-limit fields for the limit closest to running out. `t` and `RateLimit-Reset` are seconds until that count starts again.
 
 ```http
-RateLimit-Policy: "ip-short";q=5;w=600, "ip-daily";q=20;w=86400, "global-daily";q=10000;w=86400
-RateLimit: "ip-short";r=4;t=600, "ip-daily";r=19;t=43200, "global-daily";r=19999;t=43200
-RateLimit-Limit: 5
-RateLimit-Remaining: 4
+RateLimit-Policy: "ip-short";q=30;w=600, "ip-daily";q=200;w=86400, "global-daily";q=40000;w=86400
+RateLimit: "ip-short";r=29;t=600, "ip-daily";r=199;t=43200, "global-daily";r=39999;t=43200
+RateLimit-Limit: 30
+RateLimit-Remaining: 29
 RateLimit-Reset: 600
 Cache-Control: no-store
 Access-Control-Expose-Headers: RateLimit, RateLimit-Policy, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, Retry-After, Server-Timing
@@ -251,19 +252,44 @@ Access-Control-Expose-Headers: RateLimit, RateLimit-Policy, RateLimit-Limit, Rat
 A request over a limit gets HTTP 429 with `Retry-After`, before its upload is read. `limit` is `ip_short`, `ip_daily` or `global_daily`; when more than one is spent, it names the one with the longest wait.
 
 ```json
-{"error":{"code":"rate_limited","limit":"ip_short","message":"You have used the 5 photos allowed per 10 minutes from your network. Try again in 7 minutes, at 12:10 UTC.","retry_after_s":420,"reset_at":"2026-11-16T12:10:00Z"}}
+{"error":{"code":"rate_limited","limit":"ip_short","message":"You have used the 30 photos allowed per 10 minutes from your network. Try again in 7 minutes, at 12:10 UTC.","retry_after_s":420,"reset_at":"2026-11-16T12:10:00Z"}}
 ```
 
 | HTTP status | Code | Meaning |
 | --- | --- | --- |
-| 400 | `invalid_upload` | Not one multipart field named `file`, or more than one photo |
+| 400 | `invalid_upload` | Not one multipart field named `file` (and optionally a text field named `consent`), or more than one photo |
 | 403 | `origin_not_allowed` | The request's `Origin` is not `--demo-origin` |
 | 413 | `photo_too_large` | The photo exceeds 10 MB |
 | 415 | `unsupported_media` | Not a JPEG, PNG or WebP photo |
 | 422 | `photo_too_many_pixels` | More than 50 megapixels or 16,384 pixels a side. Not counted |
 | 429 | `rate_limited` | A limit is spent; see `limit` and `Retry-After` |
 
-Other errors are as for the API. Photos are decoded from memory and never written to disk. The server logs no addresses, filenames or contents: its only demo log line is an hourly count of photos scored and requests refused. `GET /healthz` adds `demo.scored` and `demo.refused`, counted since the process started.
+Other errors are as for the API. Photos are decoded from memory and, without `--contributions`, never written to disk. The server logs no addresses, filenames or contents: its demo log lines are an hourly count (photos scored, requests refused, contributions stored, labelled and deleted) and errors that name no caller. `GET /healthz` adds `demo.scored`, `demo.refused` and `demo.contributions`, counted since the process started.
+
+### Contributions
+
+With `--contributions <DIR>`, a caller can ask the demo to keep a photo as training data. What is kept, the consent it rests on and how it is stored are in [CONTRIBUTIONS.md](CONTRIBUTIONS.md). The website asks its visitors before it sends consent; a script that sends it is making the same statement for the photo's owner.
+
+- **Asking.** `GET /health` returns `demo.contributions` (`true` or `false`) and, when true, `demo.consent`, the version of the consent text in force, and `demo.retention_days`.
+- **Contributing.** Add a text field `consent` with that version to the `POST /v1/detect` upload. The photo is scored as usual and counts once against the limits. The response gains a `contribution` object:
+
+```json
+{"name":"photo.jpg","kind":"image","score":0.9731,"verdict":"ai-generated","contribution":{"stored":true,"id":"20261202-0c29754e977abd4a6c32153afddc9837","token":"<32 hex digits>","expires":"2028-12-01","retention_days":730}}
+```
+
+  Kept: a centred crop of the photo at native resolution, at most 768 pixels a side, re-encoded as PNG, with the score, the day and the consent version. Not kept: the original file, its name or metadata, or anything about the caller. `token` is the only key to the contribution and is not stored (its hash is): keep it. `expires` is the last day the contribution is kept, 24 months after it was made; the server deletes it after that day.
+- **When nothing is kept.** `"contribution":{"stored":false,"reason":...}` with `off` (the server has no `--contributions`), `consent_version` (the `consent` sent is not the version in force), `not_scored` (the photo could not be scored) or `failed` (storage failed). Without a `consent` field there is no `contribution` object and nothing is kept.
+- **Labelling.** `POST /v1/contributions/{id}/feedback` with JSON `{"token": "...", "label": "ai" | "real" | "edited" | "unsure", "basis": "own" | "source" | "guess", "generator": "<key>", "generator_name": "..."}`. Only `token` and `label` are required. `generator` is one of `midjourney`, `openai`, `google`, `flux`, `stable-diffusion`, `firefly`, `grok`, `meta`, `ideogram`, `leonardo`, `seedream`, `recraft`, `other`, `unknown`, and is kept only for `ai` and `edited`. `generator_name` is kept only with `other`: at most 60 letters, digits, spaces and `. - _ +`. A second answer replaces the first. Returns `{"saved":true}`.
+- **Deleting.** `POST /v1/contributions/{id}/delete` with JSON `{"token": "..."}` deletes the crop, its record and its label at once. Returns `{"deleted":true}`.
+
+| HTTP status | Code | Meaning |
+| --- | --- | --- |
+| 400 | `invalid_feedback` | A value outside the lists above. `message` says which |
+| 400 | `invalid_request` | The body is not a JSON object |
+| 404 | `not_found` | No contribution with this id and token. The answer is the same for a wrong id and a wrong token |
+| 404 | `contributions_off` | The server has no `--contributions` |
+| 429 | `rate_limited` | More than 120 labelling or deletion requests in 10 minutes, or 1,000 in a day, from one network |
+| 503 | `storage_unavailable` | The store could not be reached. Try again |
 
 ## Measure a local deployment
 

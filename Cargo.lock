@@ -4514,6 +4514,7 @@ dependencies = [
  "filmcraft-vp9",
  "flate2",
  "gemm",
+ "getrandom 0.3.4",
  "half",
  "image",
  "matroska-demuxer",
