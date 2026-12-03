@@ -9,7 +9,7 @@ mod common;
 
 use std::path::{Path, PathBuf};
 use tintype::cpu_vit::RUN_SIZE_CHANGES_LOGITS;
-use tintype::detector::{Detector, Device, EarlyExit, ExitStage, ModelSpec, ViewReuse};
+use tintype::detector::{Detector, Device, EarlyExit, ExitStage, ViewReuse};
 use tintype::image_io::{self, Rgb};
 
 /// Sizes where views coincide (below the crop size, exactly the crop size,
@@ -48,7 +48,7 @@ fn write_pictures(dir: &Path) -> Vec<PathBuf> {
 
 fn detector(batch: usize, reuse: ViewReuse) -> Detector {
     let weights = common::photo_weights();
-    let mut det = Detector::load(&weights, Some(ModelSpec::load_for(&weights).unwrap()), batch, Device::Cpu).unwrap();
+    let mut det = Detector::load(&weights, Some(common::v060()), batch, Device::Cpu).unwrap();
     det.reuse = reuse;
     det
 }
@@ -149,7 +149,7 @@ fn early_exit_looks_at_the_same_views_and_stops_at_the_same_point_with_reuse() {
     let dir = common::scratch("reuse-staged");
     let paths = write_pictures(&dir);
     let images: Vec<Rgb> = paths.iter().map(|p| image_io::load(p).unwrap()).collect();
-    let standard = ModelSpec::load_for(&common::photo_weights()).unwrap().early_exit.expect("the photo model has an early exit");
+    let standard = common::v060().early_exit.expect("the photo model has an early exit");
     for (name, exit) in [("standard", standard), ("never stops", never_stops()), ("in threes", in_threes())] {
         let single_views = exit.stages.len() == 5;
         for batch in [1usize, 6] {
@@ -198,8 +198,7 @@ fn reused_scores_follow_the_stopping_rule_computed_from_every_view() {
     // compare with what early exit returns when it reuses scores.
     let dir = common::scratch("reuse-rule");
     let paths = write_pictures(&dir);
-    let weights = common::photo_weights();
-    let spec = ModelSpec::load_for(&weights).unwrap();
+    let spec = common::v060();
     let exit = spec.early_exit.clone().expect("the photo model has an early exit");
     let all = detector(1, ViewReuse::Never);
     let det = detector(6, ViewReuse::WhenExact);
@@ -222,7 +221,7 @@ fn the_gpu_engine_gives_a_view_the_same_logit_in_every_slot_and_with_reuse() {
     std::env::set_var("TINTYPE_GPU_CACHE", dir.join("gpu-cache"));
     let paths = write_pictures(&dir);
     let weights = common::photo_weights();
-    let spec = ModelSpec::load_for(&weights).unwrap();
+    let spec = common::v060();
     let vl = 3 * 224 * 224;
     let mut rng = tintype::rng::Rng::new(11);
     let views: Vec<Vec<u8>> = (0..8).map(|k| (0..vl).map(|i| ((i / 3 % 224) as u32 * (k + 1) + rng.below(48) as u32) as u8).collect()).collect();

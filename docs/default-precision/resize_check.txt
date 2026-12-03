@@ -1,0 +1,19 @@
+scored: v060 4480, C 4480 of 4480
+
+photo (400): share flagged %, v0.6.0 | C; variant minus png, points (only variant / only png)
+orig                  1.50 |  1.25   +0.00 (0/0) | +0.00 (0/0)
+png                   1.50 |  1.25
+sq-cv2-linear         4.00 |  2.25   +2.50 (12/2) | +1.00 (6/2)
+sq-cv2-area           4.25 |  3.00   +2.75 (13/2) | +1.75 (8/1)
+sq-pil-bicubic        3.75 |  2.75   +2.25 (11/2) | +1.50 (7/1)
+fit512-cv2-linear     1.75 |  1.75   +0.25 (3/2) | +0.50 (3/1)
+fit512-pil-bicubic    2.00 |  2.25   +0.50 (4/2) | +1.00 (5/1)
+
+gameplay (240): share flagged %, v0.6.0 | C; variant minus png, points (only variant / only png)
+orig                  2.08 |  2.08   +0.00 (0/0) | +0.00 (0/0)
+png                   2.08 |  2.08
+sq-cv2-linear         3.33 |  2.50   +1.25 (6/3) | +0.42 (3/2)
+sq-cv2-area           2.92 |  2.08   +0.83 (5/3) | +0.00 (2/2)
+sq-pil-bicubic        2.92 |  2.50   +0.83 (5/3) | +0.42 (3/2)
+fit512-cv2-linear     3.75 |  2.50   +1.67 (6/2) | +0.42 (4/3)
+fit512-pil-bicubic    3.75 |  2.92   +1.67 (6/2) | +0.83 (3/1)

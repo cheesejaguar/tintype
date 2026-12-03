@@ -17,11 +17,15 @@ const CHUNK: usize = 4096;
 /// many clips, and a folder of videos shows its rows as soon as it did.
 const VIDEO_CHUNK: usize = 256;
 /// `--precise`: a photo is flagged when its final score is above this,
-/// instead of above 0.5. It is t₂ of TPB's strict-claim protocol, fitted on
-/// the benchmark's open split to half GPTTrace's false flags
-/// (`docs/benchmark/v1/tpb-strict-claim/t2.json`); the score itself is the
-/// default profile's.
-pub const PRECISE_CUTOFF: f32 = 0.989_903_9;
+/// instead of above 0.5; the score itself is the default profile's. It is
+/// fitted on the benchmark's open split to half GPTTrace's false flags (45
+/// of 11,486 reals), by the rule of t₂ in TPB's strict-claim protocol
+/// (`docs/benchmark/v1/tpb-strict-claim/t2.json`, where v0.6.0's pipeline
+/// gave 0.9899039). This candidate spec's default score is not v0.6.0's, so
+/// its cutoff is refitted under the same rule (research record:
+/// `docs/results/detector-kpis/default-precision/precise_fit.json`), and the
+/// blind-3 and blind-4 results for t₂ do not carry over to it.
+pub const PRECISE_CUTOFF: f32 = 0.954_028_8;
 
 #[derive(Args)]
 pub struct DemoOptions {
@@ -130,10 +134,10 @@ pub struct ScanOptions {
     /// Flag fewer real images, with lower recall.
     #[arg(long, conflicts_with_all = ["fast", "sensitive"])]
     strict: bool,
-    /// Flag a photo only when its default score is above 0.9899 (t₂), not
-    /// 0.5: the default pipeline at the cutoff of TPB blind-3's precision
-    /// result. About a third as many real photos flagged, about 12 points
-    /// less recall. Photos only.
+    /// Flag a photo only when its default score is above 0.9540, not 0.5: the
+    /// default pipeline at a cutoff fitted on TPB's open split to half
+    /// GPTTrace's false flags. About 40% as many real photos flagged, about
+    /// 10 points less recall on that split. Photos only.
     #[arg(long, conflicts_with_all = ["fast", "sensitive", "strict"])]
     precise: bool,
     /// Score every photo view and every sampled frame.
@@ -1370,11 +1374,11 @@ mod tests {
         assert_eq!(v["face_check"], serde_json::json!({"status": "skipped", "flagged": false}));
     }
 
-    /// `--precise` flags above t₂ (as f32), not at it, and leaves the score;
-    /// the constant is t2.json's value.
+    /// `--precise` flags above its cutoff (as f32), not at it, and leaves the
+    /// score; the constant is precise_fit.json's value.
     #[test]
     fn a_precise_row_is_flagged_above_t2_only() {
-        assert_eq!(PRECISE_CUTOFF as f64, 0.9899039268493652);
+        assert_eq!(PRECISE_CUTOFF as f64, 0.9540287852287292);
         let mut row = photo(PRECISE_CUTOFF);
         row.precise();
         assert!(!row.flagged());
@@ -1386,7 +1390,7 @@ mod tests {
         let mut above = photo(f32::from_bits(PRECISE_CUTOFF.to_bits() + 1));
         above.precise();
         assert!(above.flagged());
-        assert!(written(&above, false).starts_with("AI-GENERATED   0.990  a.jpg"));
+        assert!(written(&above, false).starts_with("AI-GENERATED   0.954  a.jpg"));
         let mut middling = photo(0.9);
         assert!(middling.flagged());
         middling.precise();

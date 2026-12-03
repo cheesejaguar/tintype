@@ -3,7 +3,7 @@
 //! work counters, to itself.
 mod common;
 
-use tintype::detector::{Detector, Device, EarlyExit, ExitStage, ModelSpec, ViewReuse};
+use tintype::detector::{Detector, Device, EarlyExit, ExitStage, ViewReuse};
 use tintype::image_io::Rgb;
 use tintype::stats::{CONVERTED_FRAMES, MATERIALISED_VIEWS, SCORED_VIEWS};
 use tintype::video::Frame;
@@ -27,7 +27,7 @@ fn frame(w: usize, h: usize, seed: u32) -> Yuv {
 #[test]
 fn a_clip_that_stops_early_has_only_the_frames_it_looked_at_converted_and_cut_up() {
     let weights = common::photo_weights();
-    let mut det = Detector::load(&weights, Some(ModelSpec::load_for(&weights).unwrap()), 12, Device::Cpu).unwrap();
+    let mut det = Detector::load(&weights, Some(common::v060()), 12, Device::Cpu).unwrap();
     det.reuse = ViewReuse::Never;
     let nv = det.spec.views.len();
     assert_eq!(nv, 6);

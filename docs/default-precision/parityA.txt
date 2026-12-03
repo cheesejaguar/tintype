@@ -1,0 +1,1 @@
+fold A: 12438 of 12438 in the CLI output; verdicts differing 0; views differing 0; second-opinion use differing 0; max |score diff| 3.91e-04
