@@ -40,7 +40,10 @@ SIDSET = {"sidset-real", "sidset-synthetic"}
 
 
 def sig(x):
-    return 1 / (1 + math.exp(-x))
+    if x >= 0:
+        return 1 / (1 + math.exp(-x))
+    e = math.exp(x)
+    return e / (1 + e)
 
 
 def manifest(name):
@@ -59,21 +62,39 @@ def flagged_sets():
 
 def load_jsonl(p):
     rows, dup = {}, 0
-    for line in open(p):
-        if line.startswith("{"):
-            j = json.loads(line)
-            dup += j["path"] in rows
-            rows[j["path"]] = j
+    with open(p) as stream:
+        for line in stream:
+            if line.strip():
+                j = json.loads(line)
+                dup += j["path"] in rows
+                rows[j["path"]] = j
     return rows, dup
 
 
 def load_tsv(p, err):
-    rows = {}
-    for line in open(p):
-        f = line.rstrip("\n").split("\t")
-        rows[f[0]] = float(f[4])
+    rows, dup = {}, 0
+    with open(p) as stream:
+        for line in stream:
+            f = line.rstrip("\n").split("\t")
+            dup += f[0] in rows
+            rows[f[0]] = float(f[4])
     m = re.search(r"scored (\d+) images \((\d+) unreadable", Path(err).read_text())
-    return rows, (int(m.group(1)), int(m.group(2))) if m else None
+    return rows, dup, (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def finite(value):
+    return type(value) in (float, int) and math.isfinite(value)
+
+
+def valid_score(row, name):
+    if "error" in row:
+        return row["error"] is not None and row.get("score") is None and row.get("logit") is None
+    score = row.get("score")
+    if not finite(score) or not 0 <= score <= 1:
+        return False
+    if name == "gpttrace":
+        return finite(row.get("logit"))
+    return finite(row.get("cutoff")) and row.get("verdict") in ("ai-generated", "likely-real")
 
 
 def condition(sdir, cond, files):
@@ -87,10 +108,17 @@ def condition(sdir, cond, files):
     checks = {"precise_verdict_not_score_above_t2": 0, "precise_cutoff_not_t2": 0,
               "c_precise_verdict_not_score_above_tC": 0, "c_precise_cutoff_not_tC": 0, "gpttrace_score_not_sigmoid": 0,
               "duplicate_rows": {"v060": dv, "c": dc, "gpttrace": dg}}
+    if len(set(keys)) != len(keys):
+        problems.append(f"{cond}: duplicate manifest paths")
     for k in keys:
+        before = len(problems)
         for name, src in (("v060", v), ("c", c), ("gpttrace", g)):
             if k not in src:
                 problems.append(f"{name} {cond}: no row for {k}")
+            elif not valid_score(src[k], name):
+                problems.append(f"{name} {cond}: invalid score row for {k}")
+        if len(problems) != before:
+            continue
         j = v.get(k, {})
         if j.get("score") is not None:
             s = j["score"]
@@ -114,7 +142,12 @@ def condition(sdir, cond, files):
         else:
             out[k]["gpttrace"] = None
     for name in ("commfor", "swinv2"):
-        rows, rep = load_tsv(sdir / f"{name}.{cond}.tsv", sdir / f"{name}.{cond}.err")
+        rows, dup, rep = load_tsv(sdir / f"{name}.{cond}.tsv", sdir / f"{name}.{cond}.err")
+        checks["duplicate_rows"][name] = dup
+        if set(rows) - set(keys):
+            problems.append(f"{name} {cond}: reference rows outside the manifest")
+        if any(not finite(s) or not 0 <= s <= 1 for s in rows.values()):
+            problems.append(f"{name} {cond}: invalid reference probability")
         missing = [k for k in keys if k not in rows]
         notes[name] = {"reported": rep, "missing": len(missing)}
         # `tintype score` leaves unreadable files out; any other gap is a failed run
@@ -126,6 +159,12 @@ def condition(sdir, cond, files):
         extra = set(src) - set(keys)
         if extra:
             problems.append(f"{name} {cond}: {len(extra)} rows for files not in the manifest")
+    for name, n in checks.items():
+        if name != "duplicate_rows" and n:
+            problems.append(f"{cond}: {name} on {n} rows")
+    for name, n in checks["duplicate_rows"].items():
+        if n:
+            problems.append(f"{name} {cond}: {n} duplicate rows")
     return keys, out, checks, notes, problems
 
 
