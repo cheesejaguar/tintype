@@ -1,0 +1,97 @@
+{
+  "results": {
+    "arforensics": {
+      "control": {
+        "tp": 81,
+        "calls": 43,
+        "fn": 19,
+        "precision": 1.0,
+        "recall": 0.81,
+        "fpr": null
+      },
+      "offset": {
+        "tp": 80,
+        "calls": 46,
+        "fn": 20,
+        "precision": 1.0,
+        "recall": 0.8,
+        "fpr": null
+      }
+    },
+    "pooled": {
+      "control": {
+        "tp": 168,
+        "calls": 94,
+        "fn": 32,
+        "tn": 200,
+        "precision": 1.0,
+        "recall": 0.84,
+        "fpr": 0.0
+      },
+      "offset": {
+        "tp": 175,
+        "calls": 116,
+        "fn": 25,
+        "tn": 200,
+        "precision": 1.0,
+        "recall": 0.875,
+        "fpr": 0.0
+      }
+    },
+    "floreview": {
+      "control": {
+        "tn": 100,
+        "calls": 10,
+        "precision": null,
+        "recall": null,
+        "fpr": 0.0
+      },
+      "offset": {
+        "tn": 100,
+        "calls": 29,
+        "precision": null,
+        "recall": null,
+        "fpr": 0.0
+      }
+    },
+    "genimagepp": {
+      "control": {
+        "tp": 87,
+        "calls": 34,
+        "fn": 13,
+        "precision": 1.0,
+        "recall": 0.87,
+        "fpr": null
+      },
+      "offset": {
+        "tp": 95,
+        "calls": 25,
+        "fn": 5,
+        "precision": 1.0,
+        "recall": 0.95,
+        "fpr": null
+      }
+    },
+    "hdrplus": {
+      "control": {
+        "tn": 100,
+        "calls": 7,
+        "precision": null,
+        "recall": null,
+        "fpr": 0.0
+      },
+      "offset": {
+        "tn": 100,
+        "calls": 16,
+        "precision": null,
+        "recall": null,
+        "fpr": 0.0
+      }
+    }
+  },
+  "flips": {
+    "label=1 1->0": 1,
+    "label=1 0->1": 8
+  },
+  "refused": {}
+}
