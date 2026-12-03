@@ -1,0 +1,15 @@
+diff --git a/src/image_io.rs b/src/image_io.rs
+index 2a9abf36..aeaaef99 100644
+--- a/src/image_io.rs
++++ b/src/image_io.rs
+@@ -556,7 +556,9 @@ fn rank_windows(img: &Rgb, crop: u32, k: usize) -> Vec<(i64, i64)> {
+         return vec![(0, 0); k.max(1)];
+     }
+     let grid = |full: usize| {
+-        let mut v: Vec<usize> = (0..=(full - c)).step_by((c / 2).max(1)).collect();
++        // Experimental half-patch offset; keep the original far-edge window.
++        let start = if full - c >= 8 { 8 } else { 0 };
++        let mut v: Vec<usize> = (start..=(full - c)).step_by((c / 2).max(1)).collect();
+         if *v.last().unwrap() != full - c {
+             v.push(full - c);
+         }
