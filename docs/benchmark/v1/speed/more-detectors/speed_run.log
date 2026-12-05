@@ -1,0 +1,81 @@
+06:40:16 cargo, rustc or another tintype running, or the GPU busy; waiting
+06:40:31 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 1 Tintype main (v0.6.0 default): 5.43 s, 2.713 ms/image, load 1.49, gpu 0%, busy -
+06:40:52 cargo, rustc or another tintype running, or the GPU busy; waiting
+06:41:17 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 1 GPTTrace flag-pec-v3: 122.19 s, 61.097 ms/image, load 1.21, gpu 0%, busy -
+06:43:35 cargo, rustc or another tintype running, or the GPU busy; waiting
+06:43:51 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 1 Community Forensics 384: 6.13 s, 3.064 ms/image, load 1.45, gpu 0%, busy -
+06:44:12 cargo, rustc or another tintype running, or the GPU busy; waiting
+06:44:35 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 1 SwinV2 detector: 26.71 s, 13.353 ms/image, load 1.23, gpu 0%, busy -
+06:45:17 cargo, rustc or another tintype running, or the GPU busy; waiting
+06:45:36 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 1 BSF: 5.15 s, 2.576 ms/image, load 1.34, gpu 0%, busy -
+06:45:56 cargo, rustc or another tintype running, or the GPU busy; waiting
+06:46:15 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 1 NPR: 8.85 s, 4.423 ms/image, load 1.21, gpu 0%, busy -
+06:46:39 cargo, rustc or another tintype running, or the GPU busy; waiting
+06:46:58 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 1 DFFreq: 10.84 s, 5.420 ms/image, load 1.59, gpu 0%, busy -
+06:47:24 cargo, rustc or another tintype running, or the GPU busy; waiting
+06:47:45 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 1 FreqNet: 48.57 s, 24.287 ms/image, load 1.74, gpu 0%, busy -
+06:48:49 cargo, rustc or another tintype running, or the GPU busy; waiting
+06:49:08 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 1 ResNet-50 baseline (AIGIBench): 8.68 s, 4.341 ms/image, load 1.15, gpu 0%, busy -
+06:49:32 cargo, rustc or another tintype running, or the GPU busy; waiting
+06:49:54 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 2 SwinV2 detector: 26.08 s, 13.042 ms/image, load 2.11, gpu 0%, busy -
+06:50:35 cargo, rustc or another tintype running, or the GPU busy; waiting
+06:50:54 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 2 BSF: 4.93 s, 2.464 ms/image, load 0.94, gpu 0%, busy -
+06:51:14 cargo, rustc or another tintype running, or the GPU busy; waiting
+06:51:32 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 2 NPR: 8.68 s, 4.339 ms/image, load 1.20, gpu 0%, busy -
+06:51:56 cargo, rustc or another tintype running, or the GPU busy; waiting
+06:52:15 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 2 DFFreq: 10.60 s, 5.300 ms/image, load 1.15, gpu 0%, busy -
+06:52:41 cargo, rustc or another tintype running, or the GPU busy; waiting
+06:53:02 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 2 FreqNet: 48.68 s, 24.338 ms/image, load 1.65, gpu 0%, busy -
+06:54:06 cargo, rustc or another tintype running, or the GPU busy; waiting
+06:54:25 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 2 ResNet-50 baseline (AIGIBench): 8.69 s, 4.344 ms/image, load 1.79, gpu 0%, busy -
+06:54:49 cargo, rustc or another tintype running, or the GPU busy; waiting
+06:55:04 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 2 Tintype main (v0.6.0 default): 3.33 s, 1.667 ms/image, load 2.31, gpu 0%, busy -
+06:55:23 cargo, rustc or another tintype running, or the GPU busy; waiting
+06:55:44 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 2 GPTTrace flag-pec-v3: 122.45 s, 61.224 ms/image, load 1.94, gpu 0%, busy -
+06:58:02 cargo, rustc or another tintype running, or the GPU busy; waiting
+06:58:18 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 2 Community Forensics 384: 5.85 s, 2.923 ms/image, load 2.49, gpu 0%, busy signpost_reporter:99.5
+06:58:39 cargo, rustc or another tintype running, or the GPU busy; waiting
+06:58:58 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 3 DFFreq: 10.59 s, 5.294 ms/image, load 2.60, gpu 0%, busy signpost_reporter:99.6
+06:59:23 cargo, rustc or another tintype running, or the GPU busy; waiting
+06:59:44 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 3 FreqNet: 48.65 s, 24.327 ms/image, load 2.33, gpu 0%, busy signpost_reporter:99.4
+07:00:48 cargo, rustc or another tintype running, or the GPU busy; waiting
+07:01:07 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 3 ResNet-50 baseline (AIGIBench): 8.66 s, 4.328 ms/image, load 2.21, gpu 0%, busy signpost_reporter:100.0
+07:01:31 cargo, rustc or another tintype running, or the GPU busy; waiting
+07:01:46 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 3 Tintype main (v0.6.0 default): 3.33 s, 1.666 ms/image, load 2.28, gpu 0%, busy com.apple.WebKit.WebContent.EnhancedSecurity:24.3;signpost_reporter:98.8
+07:02:05 cargo, rustc or another tintype running, or the GPU busy; waiting
+07:02:27 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 3 GPTTrace flag-pec-v3: 122.42 s, 61.210 ms/image, load 1.89, gpu 0%, busy -
+07:04:44 cargo, rustc or another tintype running, or the GPU busy; waiting
+07:05:00 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 3 Community Forensics 384: 5.85 s, 2.926 ms/image, load 1.29, gpu 0%, busy -
+07:05:21 cargo, rustc or another tintype running, or the GPU busy; waiting
+07:05:43 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 3 SwinV2 detector: 25.87 s, 12.936 ms/image, load 2.05, gpu 0%, busy -
+07:06:24 cargo, rustc or another tintype running, or the GPU busy; waiting
+07:06:43 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 3 BSF: 4.98 s, 2.491 ms/image, load 1.95, gpu 0%, busy com.apple.WebKit.WebContent:83.1
+07:07:03 cargo, rustc or another tintype running, or the GPU busy; waiting
+07:07:22 cargo, rustc or another tintype running, or the GPU busy; waiting
+round 3 NPR: 8.76 s, 4.381 ms/image, load 1.70, gpu 0%, busy -
