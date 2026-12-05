@@ -393,3 +393,56 @@ read from `pexelsc`'s own record before any download; if no record
 exists, it is `5000_0`.
 
 Nothing else changes.
+
+## Amendment 5 (2026-12-05, before any Pexels clip for this run was downloaded, and before any frame, training or score)
+
+What had been seen: the 5090 inventory only. Nothing of this run had
+been extracted, trained or scored. The facts this amendment rests on:
+- **`pexelsc` used series `5000_0`.** Its shards 5–8 hold 71, 76, 75 and
+  68 clips, about 72 per shard of 1 GB.
+- **Shards 9–13 are too small.** "The first 1,060 clips of shards 9 to
+  13" cannot exist: those five shards hold about 360 clips. Shards 40–41
+  hold about 145, not 300.
+- **The shipped stores keep frames only.** None of the 17 shipped video
+  stores has its source clips on the 5090, so amendment 2's coverage rule
+  gives them no codec copies. Only `wani2v` and `pexelsd` get them.
+
+**Pexels, restated.** The counts are kept and the shard ranges are
+extended in order:
+- **Training:** series `5000_0`, shards 9, 10, 11 and so on, in shard
+  order and then tar order. Take the first 1,060 `.mp4` clips. Never go
+  past shard 39.
+- **Blind:** shards 40, 41 and so on, in the same order. Take the first
+  300 `.mp4` clips.
+- **Overlap:** a clip whose file name appears in `pexels`, `pexelsb` or
+  `pexelsc` is dropped and replaced by the next one. So is a clip whose
+  SHA-256 matches a `pexelsc` source. Drops are counted.
+
+**Codec draws, exactly.** Each training clip of `wani2v` and `pexelsd`
+gets one copy:
+- **Seed:** `h = sha256("vcodec-v1:" + p)` as hex, where `p` is the clip's
+  store-relative path, for example `wani2v/0000_<pageid>.mp4`.
+- **crf:** `28 + int(h[0:8], 16) % 11`, so 28–38.
+- **Long side:** `480 + int(h[8:16], 16) % 801`, so 480–1,280 px, capped at
+  the source's own long side (never upscaled).
+- **Encode:** Lanczos, even dimensions, libx264, yuv420p, no audio.
+
+**Codec weight, exactly.** Training is one pass over the manifest, so a
+class's draws follow its row count.
+- **Rule:** the codec-copy frame rows of each class are repeated r times,
+  with `r = round(0.3 * N / (0.7 * C))`. N is that class's other frame
+  rows and C its codec-copy frame rows.
+- **Reporting:** the achieved codec share per class is reported before
+  training. It must be 0.30 ± 0.02.
+- **Effect:** the copies are drawn about r times each. That is a known
+  consequence of the registered 30% with only about 1,060 sources per
+  class.
+
+**Compressed blind sets.** These are built with ffmpeg only, exactly as
+`vcodec/run_vcodec.sh` makes them:
+- `s848_crf30`: long side 848, Lanczos, libx264 crf 30.
+- `full_crf30`: native size, even dimensions, libx264 crf 30.
+
+Both are yuv420p with no audio.
+
+Nothing else changes.
