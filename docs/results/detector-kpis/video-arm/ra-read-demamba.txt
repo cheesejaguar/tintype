@@ -1,0 +1,15 @@
+manifest rows with media 17375 | prediction rows with a score 17375
+
+== DeMamba (DaVODi checkpoint), reference ==
+Wan2.2             pairs  1319 AUC  53.73 T@5%   6.97 FakeR  53.22 anchors flagged 50.64 BAcc  51.29
+Wan2.2-Lightning   pairs  1319 AUC  60.24 T@5%   7.58 FakeR  64.59 anchors flagged 50.64 BAcc  56.97
+LTX                pairs  1319 AUC  40.05 T@5%   0.53 FakeR  34.65 anchors flagged 50.64 BAcc  42.00
+OmniWeaving        pairs  1319 AUC  41.14 T@5%   3.64 FakeR  35.56 anchors flagged 50.64 BAcc  42.46
+HappyHorse         pairs  1277 AUC  45.26 T@5%   3.05 FakeR  41.66 anchors flagged 50.98 BAcc  45.34
+Runway             pairs  1307 AUC  63.39 T@5%   9.72 FakeR  69.32 anchors flagged 50.80 BAcc  59.26
+Kling              pairs  1290 AUC  64.23 T@5%   9.84 FakeR  70.85 anchors flagged 50.85 BAcc  60.00
+Seedance2.0        pairs  1110 AUC  47.07 T@5%   4.05 FakeR  43.42 anchors flagged 49.55 BAcc  46.94
+Hailuo             pairs  1319 AUC  47.08 T@5%   4.62 FakeR  44.50 anchors flagged 50.64 BAcc  46.93
+NINE-SOURCE MEAN: AUC 51.35 T@5% 5.56 FakeR 50.86 BAcc 50.13
+pairs without a score {}
+95% interval (pairs resampled within source): AUC 50.93 to 51.79; T@5% 5.23 to 6.07; BAcc 49.69 to 50.57

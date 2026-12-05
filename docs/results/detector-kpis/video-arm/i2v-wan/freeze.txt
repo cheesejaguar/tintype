@@ -1,0 +1,3 @@
+fetched 2367; in TPB v1 (blind or open) by SHA-256: 0
+blind-assigned 454; groups 906; moved to training by grouping 322; blind photos 132; training photos 2235
+frozen; first train [159788559, 156338509, 162282338] generation sizes: train 1000 blind 132

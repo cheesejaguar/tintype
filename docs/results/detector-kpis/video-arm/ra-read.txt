@@ -1,0 +1,44 @@
+manifest rows 17886 with media 17375 | anchors with media 1319 of 1830
+
+== Candidate: fused V11 ==
+Wan2.2             pairs  1319 AUC  95.54 T@5%  82.71 FakeR  68.84 anchors flagged  0.99 BAcc  83.93
+Wan2.2-Lightning   pairs  1319 AUC  95.82 T@5%  83.47 FakeR  72.48 anchors flagged  0.99 BAcc  85.75
+LTX                pairs  1319 AUC  88.42 T@5%  62.17 FakeR  42.84 anchors flagged  0.99 BAcc  70.92
+OmniWeaving        pairs  1319 AUC  97.32 T@5%  86.58 FakeR  70.28 anchors flagged  0.99 BAcc  84.65
+HappyHorse         pairs  1277 AUC  84.54 T@5%  54.03 FakeR  35.87 anchors flagged  1.02 BAcc  67.42
+Runway             pairs  1307 AUC  95.25 T@5%  79.72 FakeR  63.81 anchors flagged  0.92 BAcc  81.45
+Kling              pairs  1290 AUC  94.79 T@5%  78.76 FakeR  60.85 anchors flagged  1.01 BAcc  79.92
+Seedance2.0        pairs  1110 AUC  74.26 T@5%  33.69 FakeR  15.50 anchors flagged  0.90 BAcc  57.30
+Hailuo             pairs  1319 AUC  91.90 T@5%  66.11 FakeR  41.77 anchors flagged  0.99 BAcc  70.39
+NINE-SOURCE MEAN: AUC 90.87 T@5% 69.70 FakeR 52.47 BAcc 75.75
+pairs without a score {} | generated clips whose anchor is links-only (not in headline) {'Wan2.2': 511, 'Wan2.2-Lightning': 511, 'LTX': 511, 'OmniWeaving': 511, 'HappyHorse': 510, 'Runway': 498, 'Kling': 500, 'Seedance2.0': 414, 'Hailuo': 511}
+95% interval (pairs resampled within source): AUC 90.58 to 91.19; T@5% 68.52 to 71.03; BAcc 75.32 to 76.17
+published to beat: AUC 61.1 (ForgeLens), T@5% 13.5 (ForgeLens), BAcc 69.5 (Skyra-RL)
+
+== Fused V6 (reference) ==
+Wan2.2             pairs  1319 AUC  96.30 T@5%  85.67 FakeR  71.27 anchors flagged  0.83 BAcc  85.22
+Wan2.2-Lightning   pairs  1319 AUC  96.14 T@5%  86.13 FakeR  73.54 anchors flagged  0.83 BAcc  86.35
+LTX                pairs  1319 AUC  91.03 T@5%  70.43 FakeR  50.95 anchors flagged  0.83 BAcc  75.06
+OmniWeaving        pairs  1319 AUC  97.74 T@5%  89.46 FakeR  71.34 anchors flagged  0.83 BAcc  85.25
+HappyHorse         pairs  1277 AUC  84.99 T@5%  56.70 FakeR  36.41 anchors flagged  0.86 BAcc  67.78
+Runway             pairs  1307 AUC  95.12 T@5%  79.72 FakeR  63.05 anchors flagged  0.77 BAcc  81.14
+Kling              pairs  1290 AUC  96.01 T@5%  84.88 FakeR  66.05 anchors flagged  0.85 BAcc  82.60
+Seedance2.0        pairs  1110 AUC  77.50 T@5%  41.80 FakeR  20.54 anchors flagged  0.90 BAcc  59.82
+Hailuo             pairs  1319 AUC  93.90 T@5%  73.62 FakeR  45.64 anchors flagged  0.83 BAcc  72.40
+NINE-SOURCE MEAN: AUC 92.08 T@5% 74.27 FakeR 55.42 BAcc 77.29
+pairs without a score {} | generated clips whose anchor is links-only (not in headline) {'Wan2.2': 511, 'Wan2.2-Lightning': 511, 'LTX': 511, 'OmniWeaving': 511, 'HappyHorse': 510, 'Runway': 498, 'Kling': 500, 'Seedance2.0': 414, 'Hailuo': 511}
+95% interval (pairs resampled within source): AUC 91.80 to 92.37; T@5% 73.26 to 75.46; BAcc 76.86 to 77.69
+published to beat: AUC 61.1 (ForgeLens), T@5% 13.5 (ForgeLens), BAcc 69.5 (Skyra-RL)
+
+== Shipped v0.3.0 (reference) ==
+Wan2.2             pairs  1319 AUC  94.25 T@5%  86.73 FakeR  67.63 anchors flagged  0.38 BAcc  83.62
+Wan2.2-Lightning   pairs  1319 AUC  94.09 T@5%  88.10 FakeR  74.22 anchors flagged  0.38 BAcc  86.92
+LTX                pairs  1319 AUC  92.06 T@5%  76.95 FakeR  52.99 anchors flagged  0.38 BAcc  76.31
+OmniWeaving        pairs  1319 AUC  97.19 T@5%  89.54 FakeR  64.97 anchors flagged  0.38 BAcc  82.30
+HappyHorse         pairs  1277 AUC  82.33 T@5%  63.19 FakeR  38.61 anchors flagged  0.39 BAcc  69.11
+Runway             pairs  1307 AUC  90.06 T@5%  78.50 FakeR  57.77 anchors flagged  0.38 BAcc  78.69
+Kling              pairs  1290 AUC  94.24 T@5%  85.27 FakeR  62.33 anchors flagged  0.39 BAcc  80.97
+Seedance2.0        pairs  1110 AUC  66.20 T@5%  38.20 FakeR  10.72 anchors flagged  0.27 BAcc  55.23
+Hailuo             pairs  1319 AUC  91.20 T@5%  72.48 FakeR  34.50 anchors flagged  0.38 BAcc  67.06
+NINE-SOURCE MEAN: AUC 89.07 T@5% 75.44 FakeR 51.53 BAcc 75.58
+pairs without a score {} | generated clips whose anchor is links-only (not in headline) {'Wan2.2': 511, 'Wan2.2-Lightning': 511, 'LTX': 511, 'OmniWeaving': 511, 'HappyHorse': 510, 'Runway': 498, 'Kling': 500, 'Seedance2.0': 414, 'Hailuo': 511}

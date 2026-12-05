@@ -1,0 +1,31 @@
+windows done; 353 failed
+train clips 5286 held clips 1365
+extraction failures by class {'fake': 3, 'real': 350}
+held clips with windows 1365 also in arm F 1365 arm F held clips 1430
+16-frame authentic 650
+  CogVideoX1.5-5B-I2V    n  104 AUROC 0.9741 recall at 1% 64.4%
+  CogVideoX1.5-5B-T      n  128 AUROC 0.9858 recall at 1% 77.3%
+  HunyuanVideo           n  128 AUROC 0.9818 recall at 1% 71.9%
+  HunyuanVideo-I2V       n  119 AUROC 0.9337 recall at 1% 31.9%
+  Wan2.1-T2V-1.3B        n  119 AUROC 0.9861 recall at 1% 79.8%
+  Wan2.2-TI2V-5B-I       n   45 AUROC 0.8893 recall at 1% 15.6%
+  Wan2.2-TI2V-5B-T       n   72 AUROC 0.9823 recall at 1% 65.3%
+  image-to-video mean AUROC 0.9324 (bar 0.948)
+arm F (same clips) authentic 650
+  CogVideoX1.5-5B-I2V    n  104 AUROC 0.9660 recall at 1% 61.5%
+  CogVideoX1.5-5B-T      n  128 AUROC 0.9946 recall at 1% 89.8%
+  HunyuanVideo           n  128 AUROC 0.9919 recall at 1% 85.9%
+  HunyuanVideo-I2V       n  119 AUROC 0.9413 recall at 1% 44.5%
+  Wan2.1-T2V-1.3B        n  119 AUROC 0.9880 recall at 1% 82.4%
+  Wan2.2-TI2V-5B-I       n   45 AUROC 0.8732 recall at 1% 31.1%
+  Wan2.2-TI2V-5B-T       n   72 AUROC 0.9854 recall at 1% 81.9%
+  image-to-video mean AUROC 0.9268 (bar 0.948)
+sum authentic 650
+  CogVideoX1.5-5B-I2V    n  104 AUROC 0.9842 recall at 1% 69.2%
+  CogVideoX1.5-5B-T      n  128 AUROC 0.9954 recall at 1% 95.3%
+  HunyuanVideo           n  128 AUROC 0.9953 recall at 1% 85.9%
+  HunyuanVideo-I2V       n  119 AUROC 0.9618 recall at 1% 44.5%
+  Wan2.1-T2V-1.3B        n  119 AUROC 0.9943 recall at 1% 90.8%
+  Wan2.2-TI2V-5B-I       n   45 AUROC 0.9178 recall at 1% 26.7%
+  Wan2.2-TI2V-5B-T       n   72 AUROC 0.9929 recall at 1% 83.3%
+  image-to-video mean AUROC 0.9546 (bar 0.948)

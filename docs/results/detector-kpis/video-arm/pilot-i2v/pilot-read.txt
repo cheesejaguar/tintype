@@ -1,0 +1,5 @@
+clips scored 60; flagged 33 = 55.0% [Wilson 95% 42.5, 66.9]
+verdicts: {'ai-generated': 33, 'likely-real': 27}
+incomplete: 0 | frames analysed median: 16
+generation time per clip: median 579 s, min 511, max 583 (n 40)
+reading: in between: decide with the main session

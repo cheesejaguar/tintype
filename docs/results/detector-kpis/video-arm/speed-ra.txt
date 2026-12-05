@@ -1,0 +1,8 @@
+RA-Bench speed sample: 200 clips (seed 20261124), Mac CPU, read from the network volume; Wed Nov 25 01:37:46 PST 2026
+load average at start: 13.57 9.18 7.45
+shipped v0.3.0: 200 clips in 342.43918 s = 1.712 s per clip (one batch call, after a 20-clip warm-up call)
+load average after shipped: 7.44 8.46 7.81
+warm-up done; load average (30.52099609375, 18.65869140625, 12.15771484375) torch threads 2
+100 V-B6 4.389 s/clip, V-M11 1.292 s/clip
+200 V-B6 4.644 s/clip, V-M11 1.191 s/clip
+200 clips in 1168 s; V-B6 4.644 s per clip, V-M11 1.191 s per clip, both 5.836 s per clip; load average at end (7.92822265625, 9.53857421875, 10.25)
