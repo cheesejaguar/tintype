@@ -53,7 +53,7 @@ def codec():
     rows = wan_rows() + pex_rows(); log = []
     def one(r):
         src, grp, lab, gen = r; crf, L = draw(grp)
-        w, h = probe(src)[:2]; L = min(L, max(w, h))
+        w, h = probe(src)[:2]; L = min(L, max(w, h)); L -= L % 2   # even dimensions (amendment 5)
         dst = f'{out}/{grp}'; os.makedirs(os.path.dirname(dst), exist_ok=True)
         vf = f"scale='if(gt(iw,ih),{L},-2)':'if(gt(iw,ih),-2,{L})':flags=lanczos"
         if not os.path.exists(dst):

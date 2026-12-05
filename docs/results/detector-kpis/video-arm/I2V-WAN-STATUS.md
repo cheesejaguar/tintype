@@ -23,3 +23,32 @@ One dated line per milestone (PST).
     resolves to 192.168.1.46, another device, which looked like SSH
     "flapping". SSH now goes to the IP, with `HostKeyAlias=caseus.local`
     so the host key is still checked.
+- 2026-12-05 06:54. Pexels download done (`X:\tintype-i2v\pexels`).
+  - Training: 1,060 clips from shards 9–22.
+  - Blind: 300 clips from shards 40–43.
+  - No clip was dropped for overlap.
+- 2026-12-05 07:14. Training frames done, 4 per clip, with no clip
+  short of 4: `wani2v` has 1,060 clips and `pexelsd` 1,060.
+- 2026-12-05 07:15. The codec step stopped on its first clip: a long
+  side of 1,199 is odd, and libx264 yuv420p refuses it. I fixed it by
+  rounding the long side down to an even number, which is amendment 5's
+  "even dimensions" (`i2v_prep.py`). Rerun from the start; nothing had
+  been written. The draws are in `X:\tintype-i2v\codec\codec-draws.tsv`.
+- 2026-12-05 07:30. Codec copies and their frames done: 2,120 clips,
+  none short of 4 frames.
+- 2026-12-05 07:30. Manifests built (`i2v_manifest.py`):
+  - The shipped stores give 266,605 frames, matching PROTOCOL.md.
+  - V-S-I2V: 275,085 frames (label 1: 194,882; label 0: 80,203).
+  - V-S-I2V-C: 393,805 frames, codec repeat r = 20 for label 1 and
+    r = 8 for label 0. Codec share 0.3032 and 0.2972, both inside
+    0.30 ± 0.02.
+  - SHA-256: `i2v-train.rel.tsv` 690dd8f9…deb6,
+    `i2v-train-c.rel.tsv` 145c3313…2e8f, `train_frames.py`
+    6968f9d1…7825.
+- 2026-12-05 07:31. Training started on the 5090 with
+  `scripts\run_i2v_train.cmd`. It trains both arms, then runs gate-1
+  scoring for both arms and for the shipped weights. The GPU was idle
+  first.
+  - V-S-I2V: 4,298 steps at about 650 img/s.
+  - Logs: `A:\tintype-train\runs\i2v_vs.log`, `i2v_vsc.log` and
+    `i2v_score.log`.
