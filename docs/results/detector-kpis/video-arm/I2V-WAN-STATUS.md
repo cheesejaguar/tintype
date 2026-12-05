@@ -52,3 +52,9 @@ One dated line per milestone (PST).
   - V-S-I2V: 4,298 steps at about 650 img/s.
   - Logs: `A:\tintype-train\runs\i2v_vs.log`, `i2v_vsc.log` and
     `i2v_score.log`.
+- 2026-12-05 07:58. Training and gate-1 scoring finished:
+  - V-S-I2V finished 07:37, and V-S-I2V-C finished 07:44.
+  - Scoring of the calibration set, GenVideo and the ComGenVid part ran for both arms and for the shipped weights.
+- 2026-12-05 08:05. Gate 1 read once ([RESULT-I2V-WAN.md](RESULT-I2V-WAN.md)):
+  - Both arms fail.
+  - The run stops, and the blind sets stay unread.
