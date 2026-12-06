@@ -1,0 +1,9 @@
+Tintype main (v0.6.0 default)	rows 100, errors 0
+GPTTrace flag-pec-v3	rows 100, errors 0
+Community Forensics 384	rows 100
+SwinV2 detector	rows 100
+BSF	BSF-main: scored 96, flagged 52
+NPR	NPR-DeepfakeDetection-main: scored 100, flagged 27
+DFFreq	DFFreq-main: scored 96, flagged 53
+FreqNet	FreqNet-DeepfakeDetection-main: scored 96, flagged 53
+ResNet-50 baseline (AIGIBench)	Resnet50-main: scored 100, flagged 24

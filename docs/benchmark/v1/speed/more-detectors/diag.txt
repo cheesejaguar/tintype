@@ -1,0 +1,15 @@
+Informal diagnostic after the timed run (not part of the result; not counted). Tintype main, the same binary, models and
+sample, `batch --json`, one process each, timed from start to exit, the GPU's utilisation under 30% before each.
+A first attempt at 07:08 timed nothing: the shell's grep wrapper broke the pipe, so every process stopped at once. The GPU
+read 98% at 07:08:38 and 07:09:03, with no process of this run alive, and 0% at the next reading, before 07:09:25.
+
+07:09:25 existing cache, warm: 0.31 s (3.056 ms/image), rows 100, gpu before 0%, stderr []
+07:09:33 existing cache, sample: 3.34 s (1.671 ms/image), rows 2000, gpu before 0%, stderr []
+07:09:39 fresh cache A, warm: 0.90 s (9.033 ms/image), rows 100, gpu before 0%, stderr ['Failed to import MPS module', 'Failed to import MPS module']
+07:09:48 fresh cache A, sample 1: 3.34 s (1.668 ms/image), rows 2000, gpu before 0%, stderr []
+07:09:56 fresh cache A, sample 2: 3.38 s (1.689 ms/image), rows 2000, gpu before 0%, stderr []
+07:10:06 fresh cache B (no warm-up), sample 1: 4.22 s (2.110 ms/image), rows 2000, gpu before 0%, stderr ['Failed to import MPS module', 'Failed to import MPS module']
+07:10:14 fresh cache B, sample 2: 3.37 s (1.684 ms/image), rows 2000, gpu before 0%, stderr []
+
+The "Failed to import MPS module" lines come from Apple's MPSGraph (not Tintype's code) when a process writes new cache
+packages; the rows are complete.
