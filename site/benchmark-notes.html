@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f6f3eb">
   <title>Benchmark notes — Tintype</title>
-  <meta name="description" content="Methodology, blind-split results, and limitations for Tintype’s photo benchmark.">
+  <meta name="description" content="Methodology, blind-split results, speed comparisons, and limitations for Tintype’s photo benchmark.">
   <link rel="canonical" href="https://cheesejaguar.github.io/tintype/benchmark-notes.html">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preload" href="assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -38,6 +38,68 @@
 
     <h2>Checked on a blind split</h2>
     <p>The table is now version 1 of the Tintype Photo Benchmark. Its blind split holds 23,843 files from the same 27 sets that nothing had used before, and it was registered before anything was scored. There Tintype scored 99.0% precision, 93.0% recall, 1.2% false positives and 92.5% recall at 1% false positives, all within 0.3 points of the table. <a href="https://github.com/cheesejaguar/tintype/blob/main/docs/benchmark/README.md">See the benchmark <span aria-hidden="true">↗</span></a></p>
+
+    <h2 id="photo-speed">Photo detection speed</h2>
+    <p>Tintype v0.6.0’s default photo detector was faster than seven of eight published detectors under the registered rule. Those seven took 1.8 to 37 times as long per photo at the median.</p>
+    <p>The December 5, 2026 run used the same 2,000-photo sample on a RAM disk on one Apple M6. Each detector ran three timed rounds after warm-up. Times include startup, model loading and decoding.</p>
+    <table class="benchmark-table" aria-labelledby="photo-speed">
+      <thead>
+        <tr>
+          <th scope="col">Detector</th>
+          <th scope="col">Median ms per photo</th>
+          <th scope="col">Time vs. Tintype</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="tintype-row">
+          <th scope="row">Tintype (v0.6.0 default)</th>
+          <td>1.667</td>
+          <td>1.00×</td>
+        </tr>
+        <tr>
+          <th scope="row">BSF</th>
+          <td>2.491</td>
+          <td>1.49×</td>
+        </tr>
+        <tr>
+          <th scope="row">Community Forensics 384</th>
+          <td>2.926</td>
+          <td>1.76×</td>
+        </tr>
+        <tr>
+          <th scope="row">ResNet-50 baseline (AIGIBench)</th>
+          <td>4.341</td>
+          <td>2.60×</td>
+        </tr>
+        <tr>
+          <th scope="row">NPR</th>
+          <td>4.381</td>
+          <td>2.63×</td>
+        </tr>
+        <tr>
+          <th scope="row">DFFreq</th>
+          <td>5.300</td>
+          <td>3.18×</td>
+        </tr>
+        <tr>
+          <th scope="row">SwinV2 detector</th>
+          <td>13.042</td>
+          <td>7.8×</td>
+        </tr>
+        <tr>
+          <th scope="row">FreqNet</th>
+          <td>24.327</td>
+          <td>14.6×</td>
+        </tr>
+        <tr>
+          <th scope="row">GPTTrace flag-pec-v3</th>
+          <td>61.210</td>
+          <td>36.7×</td>
+        </tr>
+      </tbody>
+    </table>
+    <p><strong>The BSF comparison was inconclusive.</strong> The rule requires every round of one detector to beat every round of the other. Tintype’s first round took 2.713 ms per photo, slower than all three BSF rounds (2.464–2.576 ms). Tintype’s other two rounds, at 1.667 and 1.666 ms, were both faster. The cause of the slow round is unknown.</p>
+    <p>GPTTrace, Community Forensics and SwinV2 used faster ports in Tintype’s engine. The other five used AIGIBench’s released Setting-II checkpoints and loaders on the Apple GPU. Three of those loaders scored 1,984 photos each and two scored 1,999. The protocol divides all pass times by 2,000. <a href="https://github.com/cheesejaguar/tintype/blob/main/docs/benchmark/v1/speed/more-detectors/RESULT.md">Read the full results <span aria-hidden="true">↗</span></a> · <a href="https://github.com/cheesejaguar/tintype/blob/main/docs/benchmark/v1/speed/more-detectors/PROTOCOL.md">Read the registered protocol <span aria-hidden="true">↗</span></a></p>
 
     <h2>Tests with earlier photo weights</h2>
     <p>The next three results were measured with the previous photo weights and have not been re-run.</p>
