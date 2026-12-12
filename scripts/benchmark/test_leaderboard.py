@@ -53,7 +53,7 @@ class LeaderboardTests(unittest.TestCase):
     def test_v1_metrics(self):
         rows = Results(self.data).rows
         for detector, opened, blind in (
-            ("tintype", "96.05%", "95.90%"),
+            ("tintype", "96.08%", "95.92%"),
             ("commfor", "89.33%", "89.29%"),
             ("gpttrace", "84.79%", "85.38%"),
             ("swinv2", "61.72%", "62.98%"),
@@ -62,8 +62,10 @@ class LeaderboardTests(unittest.TestCase):
                 self.assertEqual(rows["open", detector][2], opened)
                 self.assertEqual(rows["blind", detector][2], blind)
         self.assertEqual(rows["open", "tintype"][3:],
-                         ["98.95%", "93.31%", "1.16%", "92.29%", "0.982"])
-        self.assertEqual(rows["blind", "tintype"][-1], "-")
+                         ["98.95%", "93.37%", "1.16%", "92.33%", "0.982"])
+        self.assertEqual(rows["blind", "tintype"][3:],
+                         ["98.96%", "93.05%", "1.22%", "92.52%", "0.981"])
+        self.assertEqual(rows["blind", "commfor"][-1], "-")
 
     def test_rounds_and_median(self):
         rows = Results(self.data).rows
@@ -73,10 +75,10 @@ class LeaderboardTests(unittest.TestCase):
 
     def test_measured_zero_and_missing(self):
         scores = self.open_run["scores"]
-        scores["tintype"].update(tp=0, fp=0, recallAt1=0, auroc=0)
+        scores["gpttrace"].update(tp=0, fp=0, recallAt1=0, auroc=0)
         del scores["commfor"]
         rows = Results(self.data).rows
-        self.assertEqual(rows["open", "tintype"][5:], ["0.00%", "0.00%", "0.000"])
+        self.assertEqual(rows["open", "gpttrace"][5:], ["0.00%", "0.00%", "0.000"])
         self.assertEqual(rows["open", "commfor"][2:], ["-"] * 6)
 
     def test_authentic_only_cohort(self):
@@ -104,7 +106,7 @@ class LeaderboardTests(unittest.TestCase):
                     render(self.data)
 
     def test_invalid_bounds(self):
-        score = self.open_run["scores"]["tintype"]
+        score = self.open_run["scores"]["gpttrace"]
         for key, value in (("tp", self.open_run["positive"] + 1), ("fp", -1),
                            ("recallAt1", 101), ("auroc", 1.01)):
             with self.subTest(key=key):
@@ -126,7 +128,7 @@ class LeaderboardTests(unittest.TestCase):
 
     def test_overlapping_runs(self):
         duplicate = dict(self.open_run)
-        duplicate["scores"] = {"tintype": duplicate["scores"]["tintype"]}
+        duplicate["scores"] = {"gpttrace": duplicate["scores"]["gpttrace"]}
         self.cohorts["open"]["runs"].append(duplicate)
         with self.assertRaises(ValueError):
             render(self.data)

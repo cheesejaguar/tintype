@@ -100,43 +100,59 @@ Each detector is at its own shipped cutoff. All runs used an Apple M6.
 
 | Detector | Precision | Recall | Real flagged | Recall at 1% FPR |
 |---|---|---|---|---|
-| Tintype v0.4.0 default | 98.95% | 93.31% | 1.16% | 92.29% |
+| Tintype v0.6.0 default | 98.95% | 93.37% | 1.16% | 92.33% |
 | GPTTrace flag-pec-v3 | 99.11% | 74.09% | 0.78% | 76.51% |
 | Community Forensics (384) | 95.24% | 84.12% | 4.94% | 70.93% |
 | SwinV2 detector | 83.83% | 48.84% | 11.05% | 28.27% |
 
 ### Time per image (matched, idle hardware)
 
-The speed sample is the 2,000 open-split files with the smallest SHA-256.
-The run used an idle Apple M6, read the files from a RAM disk, and took
-the median of three rotated rounds, with model loading included. The
-protocol and result are in [v1/speed/](v1/speed/RESULT.md).
+The speed sample is the 2,000 open-split files with the smallest SHA-256,
+read from a RAM disk on an idle Apple M6. The figures are medians of three
+rotated rounds, with model loading included. The protocol and all nine
+detectors are in [v1/speed/more-detectors/](v1/speed/more-detectors/RESULT.md).
 
 | Detector | ms per image | Images per second |
 |---|---|---|
-| Tintype v0.4.0 default | 2.57 | 389 |
-| Community Forensics (384, Tintype's engine) | 3.04 | 329 |
-| SwinV2 detector (Tintype's engine) | 13.52 | 74 |
-| GPTTrace flag-pec-v3 (Tintype's runtime) | 61.25 | 16 |
+| Tintype v0.6.0 default | 1.67 | 600 |
+| Community Forensics (384, Tintype's engine) | 2.93 | 342 |
+| SwinV2 detector (Tintype's engine) | 13.04 | 77 |
+| GPTTrace flag-pec-v3 (Tintype's runtime) | 61.21 | 16 |
 
 ### v1 `blind` (23,843 files)
 
 | Detector | Precision | Recall | Real flagged | Recall at 1% FPR |
 |---|---|---|---|---|
-| Tintype v0.4.0 default | 98.98% | 93.01% | 1.20% | 92.49% |
+| Tintype v0.6.0 default | 98.96% | 93.05% | 1.22% | 92.52% |
 | GPTTrace flag-pec-v3 | 99.21% | 74.93% | 0.75% | 78.41% |
 | Community Forensics (384) | 95.25% | 84.03% | 5.24% | 69.96% |
 | SwinV2 detector | 85.92% | 49.71% | 10.18% | 28.94% |
 
-Tintype's blind figures are within 0.31 points of its open-split figures,
-and every difference's interval includes zero. Intervals, paired
-comparisons and per-set results are in
-[v1/BLIND-RESULT.md](v1/BLIND-RESULT.md).
+Tintype v0.6.0's blind figures are within 0.32 points of its open-split
+figures, and every difference's interval includes zero. It is the second Tintype version
+scored on this split, and nothing was tuned on it. Its result is in
+[v1/leaderboard-blind/RESULT-TINTYPE.md](v1/leaderboard-blind/RESULT-TINTYPE.md), and the other
+three detectors' in [v1/BLIND-RESULT.md](v1/BLIND-RESULT.md). Fourteen more
+published detectors are in [v1/leaderboard-open/](v1/leaderboard-open/RESULT.md) and
+[v1/leaderboard-blind/](v1/leaderboard-blind/RESULT.md).
 
 Per-file scores: [v1/blind-scores.tsv.gz](v1/blind-scores.tsv.gz) for
 the blind split, and
 [../results/batch9-gpttrace/scores.tsv.gz](../results/batch9-gpttrace/scores.tsv.gz)
 for the open split.
+
+### Earlier release: Tintype v0.4.0
+
+The first reads of both splits, and the first matched speed run, used
+v0.4.0. They are kept here as they were published.
+
+| Measured on | Precision | Recall | Real flagged | Recall at 1% FPR |
+|---|---|---|---|---|
+| v1 `open` | 98.95% | 93.31% | 1.16% | 92.29% |
+| v1 `blind` ([result](v1/BLIND-RESULT.md)) | 98.98% | 93.01% | 1.20% | 92.49% |
+
+In that [speed run](v1/speed/RESULT.md), v0.4.0 took 2.57 ms per image (389 per second),
+Community Forensics 3.04, SwinV2 13.52 and GPTTrace 61.25.
 
 ### blind-3, a third draw (41,699 files scored by both)
 
