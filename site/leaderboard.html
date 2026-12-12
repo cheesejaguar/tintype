@@ -95,27 +95,27 @@
 </section>
 <section id="blind" class="board" aria-labelledby="blind-title">
 <h2 id="blind-title">Blind split · 23,843 photos</h2>
-<p class="scope">13,244 generated and 10,599 authentic photos. TPB v1 held back different files from the same 27 sets for a registered evaluation. One file that GPTTrace could not decode counted as unflagged. The report omits AUROC. <a href="https://github.com/cheesejaguar/tintype/blob/main/docs/benchmark/v1/BLIND-RESULT.md">Report</a></p>
+<p class="scope">13,244 generated and 10,599 authentic photos. TPB v1 held back different files from the same 27 sets for a registered evaluation. One file that GPTTrace could not decode counted as unflagged. The first report omits AUROC. The split was blind for Tintype only: several other detectors trained on sources in it. <a href="https://github.com/cheesejaguar/tintype/blob/main/docs/benchmark/v1/BLIND-RESULT.md">Report 1</a> · <a href="https://github.com/cheesejaguar/tintype/blob/main/docs/benchmark/v1/leaderboard-blind/RESULT.md">Report 2</a></p>
 <div class="table-scroll"><table><thead><tr><th scope="col">Rank</th><th scope="col">Detector</th><th scope="col">F1 score</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">False positives</th><th scope="col">Recall at 1% FPR</th><th scope="col">AUROC</th></tr></thead><tbody>
 <tr data-id="tintype"><td>1</td><th scope="row">Tintype</th><td><span class="track" style="--score:95.90%" aria-hidden="true"></span>95.90%</td><td>98.98%</td><td>93.01%</td><td>1.20%</td><td>92.49%</td><td>-</td></tr>
-<tr data-id="commfor"><td>2</td><th scope="row">Community Forensics</th><td><span class="track" style="--score:89.29%" aria-hidden="true"></span>89.29%</td><td>95.25%</td><td>84.03%</td><td>5.24%</td><td>69.96%</td><td>-</td></tr>
-<tr data-id="gpttrace"><td>3</td><th scope="row">GPTTrace</th><td><span class="track" style="--score:85.38%" aria-hidden="true"></span>85.38%</td><td>99.21%</td><td>74.93%</td><td>0.75%</td><td>78.41%</td><td>-</td></tr>
-<tr data-id="swinv2"><td>4</td><th scope="row">SwinV2</th><td><span class="track" style="--score:62.98%" aria-hidden="true"></span>62.98%</td><td>85.92%</td><td>49.71%</td><td>10.18%</td><td>28.94%</td><td>-</td></tr>
-<tr data-id="bsf"><td>-</td><th scope="row">BSF</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-<tr data-id="clip"><td>-</td><th scope="row">CLIP-based detector</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-<tr data-id="detectra"><td>-</td><th scope="row">Detectra v3</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-<tr data-id="dffreq"><td>-</td><th scope="row">DFFreq</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-<tr data-id="dmimage"><td>-</td><th scope="row">DMImageDetection</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-<tr data-id="fatformer"><td>-</td><th scope="row">FatFormer</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-<tr data-id="freqnet"><td>-</td><th scope="row">FreqNet</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-<tr data-id="npr"><td>-</td><th scope="row">NPR</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-<tr data-id="raiw"><td>-</td><th scope="row">RAIW Source Classify</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-<tr data-id="resnet50"><td>-</td><th scope="row">ResNet-50</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-<tr data-id="rine"><td>-</td><th scope="row">RINE</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr data-id="raiw"><td>2</td><th scope="row">RAIW Source Classify</th><td><span class="track" style="--score:91.30%" aria-hidden="true"></span>91.30%</td><td>99.16%</td><td>84.60%</td><td>0.90%</td><td>85.63%</td><td>0.984</td></tr>
+<tr data-id="commfor"><td>3</td><th scope="row">Community Forensics</th><td><span class="track" style="--score:89.29%" aria-hidden="true"></span>89.29%</td><td>95.25%</td><td>84.03%</td><td>5.24%</td><td>69.96%</td><td>-</td></tr>
+<tr data-id="smaug"><td>4</td><th scope="row">Smaug</th><td><span class="track" style="--score:89.10%" aria-hidden="true"></span>89.10%</td><td>93.17%</td><td>85.37%</td><td>7.82%</td><td>60.13%</td><td>0.955</td></tr>
+<tr data-id="bsf"><td>5</td><th scope="row">BSF</th><td><span class="track" style="--score:88.82%" aria-hidden="true"></span>88.82%</td><td>89.78%</td><td>87.87%</td><td>12.49%</td><td>36.80%</td><td>0.909</td></tr>
+<tr data-id="dffreq"><td>6</td><th scope="row">DFFreq</th><td><span class="track" style="--score:87.33%" aria-hidden="true"></span>87.33%</td><td>88.53%</td><td>86.17%</td><td>13.95%</td><td>28.01%</td><td>0.903</td></tr>
+<tr data-id="gpttrace"><td>7</td><th scope="row">GPTTrace</th><td><span class="track" style="--score:85.38%" aria-hidden="true"></span>85.38%</td><td>99.21%</td><td>74.93%</td><td>0.75%</td><td>78.41%</td><td>-</td></tr>
+<tr data-id="detectra"><td>8</td><th scope="row">Detectra v3</th><td><span class="track" style="--score:83.27%" aria-hidden="true"></span>83.27%</td><td>98.54%</td><td>72.09%</td><td>1.33%</td><td>68.93%</td><td>0.967</td></tr>
+<tr data-id="freqnet"><td>9</td><th scope="row">FreqNet</th><td><span class="track" style="--score:79.38%" aria-hidden="true"></span>79.38%</td><td>80.49%</td><td>78.30%</td><td>23.72%</td><td>18.81%</td><td>0.856</td></tr>
+<tr data-id="fatformer"><td>10</td><th scope="row">FatFormer</th><td><span class="track" style="--score:76.30%" aria-hidden="true"></span>76.30%</td><td>90.63%</td><td>65.88%</td><td>8.51%</td><td>52.08%</td><td>0.830</td></tr>
+<tr data-id="spai"><td>11</td><th scope="row">SPAI</th><td><span class="track" style="--score:75.48%" aria-hidden="true"></span>75.48%</td><td>71.76%</td><td>79.60%</td><td>39.15%</td><td>0.00%</td><td>0.746</td></tr>
+<tr data-id="rine"><td>12</td><th scope="row">RINE</th><td><span class="track" style="--score:73.33%" aria-hidden="true"></span>73.33%</td><td>93.65%</td><td>60.25%</td><td>5.10%</td><td>50.39%</td><td>0.852</td></tr>
+<tr data-id="npr"><td>13</td><th scope="row">NPR</th><td><span class="track" style="--score:66.43%" aria-hidden="true"></span>66.43%</td><td>88.52%</td><td>53.16%</td><td>8.61%</td><td>20.25%</td><td>0.871</td></tr>
+<tr data-id="swinv2"><td>14</td><th scope="row">SwinV2</th><td><span class="track" style="--score:62.98%" aria-hidden="true"></span>62.98%</td><td>85.92%</td><td>49.71%</td><td>10.18%</td><td>28.94%</td><td>-</td></tr>
+<tr data-id="clip"><td>15</td><th scope="row">CLIP-based detector</th><td><span class="track" style="--score:61.84%" aria-hidden="true"></span>61.84%</td><td>69.03%</td><td>56.01%</td><td>31.40%</td><td>6.20%</td><td>0.699</td></tr>
+<tr data-id="resnet50"><td>16</td><th scope="row">ResNet-50</th><td><span class="track" style="--score:59.19%" aria-hidden="true"></span>59.19%</td><td>92.29%</td><td>43.57%</td><td>4.55%</td><td>26.44%</td><td>0.835</td></tr>
+<tr data-id="dmimage"><td>17</td><th scope="row">DMImageDetection</th><td><span class="track" style="--score:56.27%" aria-hidden="true"></span>56.27%</td><td>94.73%</td><td>40.03%</td><td>2.78%</td><td>33.35%</td><td>0.791</td></tr>
+<tr data-id="univfd"><td>18</td><th scope="row">UniversalFakeDetect</th><td><span class="track" style="--score:54.85%" aria-hidden="true"></span>54.85%</td><td>90.35%</td><td>39.38%</td><td>5.26%</td><td>24.65%</td><td>0.749</td></tr>
 <tr data-id="simlbr"><td>-</td><th scope="row">SimLBR</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-<tr data-id="smaug"><td>-</td><th scope="row">Smaug</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-<tr data-id="spai"><td>-</td><th scope="row">SPAI</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-<tr data-id="univfd"><td>-</td><th scope="row">UniversalFakeDetect</th><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
 </tbody></table></div>
 </section>
 <section id="modern" class="board" aria-labelledby="modern-title">
