@@ -480,6 +480,7 @@ code { font-family: var(--mono); }
 
 @media (max-width: 51rem) {
   .page-width { width: calc(100% - 3rem); }
+  .site-header nav { gap: .2rem 1rem; font-size: .92rem; }
   .benchmark-grid, .quickstart, .reading, .contribute { grid-template-columns: minmax(0, 1fr); }
   .workflow { grid-template-columns: minmax(9rem, .78fr) minmax(0, 1.22fr); }
 }
@@ -487,9 +488,12 @@ code { font-family: var(--mono); }
 @media (max-width: 33rem) {
   .page-width { width: calc(100% - 2rem); }
   .site-header, .site-footer { align-items: flex-start; flex-direction: column; gap: .45rem; }
-  .site-header { padding-block: 1rem .7rem; }
+  .site-header { position: relative; padding-block: 1rem .7rem; }
   .site-header nav a { display: inline-block; padding-block: .24rem; font-size: .86rem; }
-  .site-header nav { gap: .25rem .8rem; }
+  .site-header nav { gap: .25rem .6rem; }
+  /* Keep the checker in the first screen. The project link is also in the footer. */
+  .site-header nav a[href="iphone/"] { position: absolute; right: 0; top: .5rem; color: var(--accent); padding-block: .65rem; }
+  .site-header nav a[href="https://github.com/cheesejaguar/tintype"] { display: none; }
   /* On the homepage the checker is the next thing down. */
   .site-header nav a[href="#try"] { display: none; }
   .contact-print { padding: .55rem; }

@@ -12,6 +12,25 @@ part says, and what to keep true when changing it.
 - The server behind the checker: [API.md](API.md#public-demo-mode) and
   [HOSTING.md](HOSTING.md).
 
+## Tintype for iPhone
+
+The iPhone link opens a self-contained set of static pages. The app runs the
+photo detector on the phone. The online checker's upload, contribution and
+retention rules apply only to the web checker. Keep the links between the
+two privacy notices visible. The iPhone pages do not run `site.js`.
+
+| App Store field | Published path |
+| --- | --- |
+| Marketing URL | [iPhone overview](https://cheesejaguar.github.io/tintype/iphone/) |
+| Support URL | [iPhone support](https://cheesejaguar.github.io/tintype/iphone/support.html) |
+| Privacy Policy URL | [iPhone privacy](https://cheesejaguar.github.io/tintype/iphone/privacy.html) |
+
+The iPhone release includes these same files. To refresh them from that
+checkout, run `python3 scripts/site.py --website /path/to/tintype` there.
+Review the resulting diff under `site/iphone/` and check the support address,
+the [sitemap](../site/iphone/sitemap.xml) and the app screenshots. Use only
+the public product URL assigned by Apple for a download link once available.
+
 ## Layout
 
 Desktop, first screen. The frame is the hero; the question beside it is the
@@ -20,7 +39,7 @@ as on a camera's ground glass, not a dashed box.
 
 ```text
 +----------------------------------------------------------------------------+
-| TINTYPE              Check a photo  Reading a result  Benchmark  Install  GitHub |
+| TINTYPE        Check a photo  Reading a result  Benchmark  iPhone  Install  GitHub |
 +----------------------------------------------------------------------------+
 | Is this photo                 | +----------------------------------------+ |
 | AI-generated?                 | | . . . . . . . . . . . . . . . . . . .  | |
