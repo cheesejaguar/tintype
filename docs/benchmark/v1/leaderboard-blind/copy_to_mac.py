@@ -28,9 +28,12 @@ class Paced:
 
 
 if todo:
-    p = subprocess.Popen(SSH + [f'tar -cf - -C {remote} -T -'], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    import threading
-    threading.Thread(target=lambda: (p.stdin.write(('\n'.join(todo) + '\n').encode()), p.stdin.close()), daemon=True).start()
+    # the list goes over as a file: Windows tar waits for ever on the end of a list piped through ssh
+    import tempfile
+    with tempfile.NamedTemporaryFile('w', suffix='.txt') as f:
+        f.write('\n'.join(todo) + '\n'); f.flush()
+        subprocess.run(['scp', '-q', *SSH[1:-1], f.name, f'{SSH[-1]}:{remote}-todo.txt'], check=True, timeout=120)
+    p = subprocess.Popen(SSH + [f'tar -cf - -C {remote} -T {remote}-todo.txt'], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE)
     r, want, got = Paced(p.stdout), set(todo), 0
     with tarfile.open(fileobj=r, mode='r|', bufsize=1 << 18) as t:
         for m in t:
