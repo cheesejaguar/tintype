@@ -1,0 +1,10 @@
+Wan2.2             pairs 300 format-only AUC: all five 99.28 | width, height, fps, frames 99.35 | bytes per frame only 58.92
+Wan2.2-Lightning   pairs 300 format-only AUC: all five 95.00 | width, height, fps, frames 94.71 | bytes per frame only 45.21
+LTX                pairs 300 format-only AUC: all five 99.85 | width, height, fps, frames 99.43 | bytes per frame only 54.96
+OmniWeaving        pairs 300 format-only AUC: all five 99.89 | width, height, fps, frames 99.41 | bytes per frame only 64.60
+HappyHorse         pairs 300 format-only AUC: all five 99.58 | width, height, fps, frames 99.28 | bytes per frame only 50.79
+Runway             pairs 300 format-only AUC: all five 95.98 | width, height, fps, frames 95.76 | bytes per frame only 51.60
+Kling              pairs 300 format-only AUC: all five 99.73 | width, height, fps, frames 99.11 | bytes per frame only 62.78
+Seedance2.0        pairs 300 format-only AUC: all five 94.82 | width, height, fps, frames 93.54 | bytes per frame only 55.16
+Hailuo             pairs 300 format-only AUC: all five 99.19 | width, height, fps, frames 98.67 | bytes per frame only 53.66
+MEAN [98.15 97.69 55.3 ]

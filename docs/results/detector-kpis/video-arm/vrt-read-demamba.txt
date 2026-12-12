@@ -1,0 +1,28 @@
+clips 1628 | prediction rows 1628 | clips with no prediction 0 | prediction rows not in the clip list 0
+
+== DeMamba (DaVODi checkpoint), prob_fake > 0.5 ==
+real hard: 100 clips, flagged 16
+real easy: 48 clips, flagged 16
+easy opensora      i2v              n   49 found   16 ( 32.7%) AUROC 0.5185 balanced accuracy  49.7
+easy opensora      it2v             n   49 found   22 ( 44.9%) AUROC 0.6392 balanced accuracy  55.8
+easy wan           i2v              n   49 found   27 ( 55.1%) AUROC 0.6758 balanced accuracy  60.9
+easy wan           it2v             n   49 found   30 ( 61.2%) AUROC 0.7164 balanced accuracy  63.9
+hard HunyuanVideo  i2v              n  100 found    3 (  3.0%) AUROC 0.2764 balanced accuracy  43.5
+hard HunyuanVideo  t2v              n  100 found   60 ( 60.0%) AUROC 0.8179 balanced accuracy  72.0
+hard OpensoraV2    i2v              n  100 found   10 ( 10.0%) AUROC 0.4984 balanced accuracy  47.0
+hard OpensoraV2    t2i2v            n  100 found   63 ( 63.0%) AUROC 0.8240 balanced accuracy  73.5
+hard OpensoraV2    t2v              n  100 found   48 ( 48.0%) AUROC 0.7290 balanced accuracy  66.0
+hard Sora2         it2v    with     n   97 found    5 (  5.2%) AUROC 0.3261 balanced accuracy  44.6
+hard Sora2         it2v    without  n   97 found   20 ( 20.6%) AUROC 0.5255 balanced accuracy  52.3
+hard Sora2         t2v     unstated n  100 found   10 ( 10.0%) AUROC 0.4767 balanced accuracy  47.0
+hard StepVideo     t2v              n  100 found   67 ( 67.0%) AUROC 0.8402 balanced accuracy  75.5
+hard Veo3.1-fast   unknown          n  100 found   22 ( 22.0%) AUROC 0.5555 balanced accuracy  53.0
+hard Wan2.2-5B     it2v             n  100 found    6 (  6.0%) AUROC 0.4379 balanced accuracy  45.0
+hard Wan2.2-A14B   i2v              n   90 found   21 ( 23.3%) AUROC 0.5865 balanced accuracy  53.7
+hard Wan2.2-A14B   t2v              n  100 found   84 ( 84.0%) AUROC 0.9107 balanced accuracy  84.0
+MEAN easy image-conditioned: arms 4 AUROC 0.6375 found 48.5% balanced accuracy 57.6
+MEAN hard image-conditioned: arms 7 AUROC 0.4964 found 18.7% balanced accuracy 51.4
+MEAN hard text-only: arms 5 AUROC 0.7549 found 53.8% balanced accuracy 68.9
+MEAN hard unstated: arms 1 AUROC 0.5555 found 22.0% balanced accuracy 53.0
+MEAN over all 17 arms: AUROC 0.6091 found 36.2% balanced accuracy 58.1
+POOLED: generated 1480 found 514 (34.7%), real 148 flagged 32 (21.6%), precision 94.1%, AUROC 0.5787
