@@ -48,7 +48,8 @@ ENVS = {  # environment: packages on top of the shared PyTorch, torchvision, tra
     'clip': ['timm', 'open_clip_torch', 'scipy', 'scikit-learn', 'pandas', 'PyWavelets', 'pytorch_wavelets', 'opencv-python-headless', 'PyYAML'],
     'smaug': ['sentence-transformers'],
     'spai': ['timm==0.4.12', 'yacs', 'albumentations==1.4.14', 'albucore==0.0.16', 'opencv-python-headless', 'scipy', 'termcolor', 'torchmetrics',
-             'lmdb', 'networkx', 'seaborn', 'pandas', 'einops', 'click', 'tensorboard', 'PyYAML', 'tqdm', 'neptune'],
+             'lmdb', 'networkx', 'seaborn', 'pandas', 'einops', 'click', 'tensorboard', 'PyYAML', 'tqdm', 'neptune', 'filetype',
+             'onnx', 'onnxscript', 'onnxruntime'],
     'detectra': ['onnxruntime-gpu', 'pillow', 'numpy'],
     'raiw': ['raiw-source-classify==0.12.0', 'onnxruntime']}
 

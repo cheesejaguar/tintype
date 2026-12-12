@@ -69,11 +69,9 @@ def main(dets):
         cov[d] = dict(errors=len(e), generated=sum(l == '1' for l, _ in e), kinds=dict(collections.Counter(k for _, k in e)))
         if d == 'raiw':
             cov[d]['decision_overrides'] = sum('raw' in r and (r['raw']['p'] > 0.5) != r['raw']['detected'] for r in got)
-        if d == 'clip':
-            f = [by[n].get('raw', {}).get('fusion') for n in names]
-            cov[d]['fusion_missing'] = sum(v is None for v in f)
-            f = np.array([0.0 if v is None else 1 / (1 + math.exp(-max(-700, min(700, v)))) for v in f])
-            cov[d]['fusion'] = point(f[pos], f[neg])
+    if 'clip' in S and 'dmimage' in S:          # the CLIP repository's default output: 1 - (1 - p)(1 - q) of the two networks
+        f = 1 - (1 - S['clip']) * (1 - S['dmimage'])
+        cov['clip']['fusion_with_dmimage'] = point(f[pos], f[neg])
     D, res, out = draws(), {}, []
     for d in dets:
         p, n = S[d][pos], S[d][neg]

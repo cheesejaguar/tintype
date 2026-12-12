@@ -212,43 +212,59 @@ class FatFormer(Torch):
         return [(sig(v), v) for v in (o[:, 1] - o[:, 0]).cpu().tolist()]    # softmax fake > 0.5 is this difference > 0
 
 
+def mean_features(feats, x, core=1024, whole=1.5e6):
+    """Mean over positions of GRIP's no-downsampling ResNet-50 features, for one image of any size (ADDENDUM-1).
+
+    The features have stride 8 and a 113 px receptive field (7 + 2 + 6 + 2 + 12 + 4 + 40 + 8 + 32), so a cell depends on
+    the 56 px around it. Tiles start on multiples of 8 and overlap by 64 px on every inner side, and the cells in that
+    overlap are dropped. Every kept cell is the one the whole image would give, with padding only at real borders."""
+    import torch
+    H, W_ = x.shape[-2:]
+    if H * W_ <= whole:
+        return feats(x).double().mean((2, 3))
+    tot, n, m = 0, 0, 64
+    for t in range(0, H, core):
+        for l in range(0, W_, core):
+            t0, l0, b1, r1 = max(0, t - m), max(0, l - m), min(H, t + core + m), min(W_, l + core + m)
+            f = feats(x[..., t0:b1, l0:r1])
+            a, c = (t - t0) // 8, (l - l0) // 8
+            f = f[..., a:a + core // 8 if t + core < H else None, c:c + core // 8 if l + core < W_ else None]
+            tot, n = tot + f.double().sum((2, 3)), n + f.shape[2] * f.shape[3]
+    assert n == -(-H // 8) * -(-W_ // 8), (n, H, W_)
+    return tot / n
+
+
+def tile_test(feats, fc, folder, names, tf):
+    """Whole image against small tiles on images that fit: prints the largest difference in the logit."""
+    import torch
+    from PIL import Image
+    d = []
+    with torch.inference_mode():
+        for n in names:
+            im = Image.open(folder + '/' + n).convert('RGB')
+            if not 250_000 <= im.size[0] * im.size[1] <= 1_500_000 or len(d) == 12:
+                continue
+            x = tf(im)[None].cuda()
+            a, b = (float(fc(mean_features(feats, x, 256, w).float()[..., None, None]).mean()) for w in (1e12, 0))
+            d.append((abs(a - b), im.size, a, b))
+    print('tile test, whole image vs 256 px tiles:', len(d), 'images, largest |difference in logit|', max(d), flush=True)
+
+
 class ClipBased(Torch):
-    """clipdet_latent10k_plus; Corvi2023 and the repository's default fusion run in the same pass, as a description."""
-    batch = 1
+    """clipdet_latent10k_plus. The repository's default command also runs Corvi2023, whose weights are dmimage's, tensor for
+    tensor, so the default fusion is computed from that run when both are read (ADDENDUM-1)."""
 
     def __init__(self, _):
-        import open_clip, torch
         sys.path.insert(0, SRC + 'clipbased')
         import networks.openclipnet as ocn
         ocn.dict_pretrain['clipL14commonpool'] = ('ViT-L-14', W + 'clip/commonpool-xl-l14.safetensors')
         from networks import create_architecture
         from utils.processing import make_normalize
         from torchvision.transforms import CenterCrop, Compose, InterpolationMode, Resize
-        nets = []
-        for arch, ck in (('opencliplinearnext_clipL14commonpool', 'clipdet_latent10k_plus'), ('res50nodown', 'Corvi2023')):
-            n, sd = create_architecture(arch), tensors_only(W + f'clipbased/{ck}.pth')
-            n.load_state_dict(sd.get('model', sd.get('state_dict', sd.get('net', sd))) if isinstance(sd, dict) else sd)
-            nets.append(n.cuda().eval())
-        self.a, self.b = nets
-        self.ta = Compose([Resize(224, interpolation=InterpolationMode.BICUBIC), CenterCrop((224, 224)), make_normalize('clip')])
-        self.tb = Compose([make_normalize('resnet')])
-        from utils.fusion import apply_fusion
-        self.fuse = apply_fusion
-
-    def prep(self, p):
-        im = self.rgb(p)
-        return self.ta(im), self.tb(im)
-
-    def run(self, xs):
-        import numpy as np, torch
-        with torch.inference_mode():
-            a = float(self.a(xs[0][0][None].cuda()).float().flatten()[0])
-            try:
-                b = float(self.b(xs[0][1][None].cuda()).float().mean())
-            except torch.cuda.OutOfMemoryError:
-                torch.cuda.empty_cache(); b = None
-            f = None if b is None else float(self.fuse(np.array([[a, b]], dtype=np.float64), 'soft_or_prob', -1)[0])
-            return [(sig(a), dict(clip=a, corvi2023=b, fusion=f))]
+        self.model, sd = create_architecture('opencliplinearnext_clipL14commonpool'), tensors_only(W + 'clipbased/clipdet_latent10k_plus.pth')
+        self.model.load_state_dict(sd.get('model', sd.get('state_dict', sd.get('net', sd))))
+        self.model = self.model.to('cuda' if os.environ.get('LB_DEVICE') != 'cpu' else 'cpu').eval()    # its .to() also moves the backbone
+        self.tf = Compose([Resize(224, interpolation=InterpolationMode.BICUBIC), CenterCrop((224, 224)), make_normalize('clip')])
 
 
 class DMImage(Torch):
@@ -269,11 +285,11 @@ class DMImage(Torch):
         sd = tensors_only(d + 'latent.pth')
         self.model.load_state_dict(sd.get('model', sd.get('state_dict', sd)))
         self.model = self.model.cuda().eval()
-        self.tf = T.Compose([T.ToTensor(), T.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])])
+        self.tf = self.test_tf = T.Compose([T.ToTensor(), T.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])])
+        self.feats, self.fc = self.model.feature, self.model.fc
 
-    def logits(self, x):
-        o = self.model(x).float()
-        return [float(o.mean())]
+    def logits(self, x):                                    # upstream averages the logit over positions; its head is linear
+        return [float(self.fc(mean_features(self.feats, x).float()[..., None, None]).mean())]
 
 
 class Smaug:
@@ -299,17 +315,18 @@ class Spai:
 
     def __init__(self, _):
         import pathlib, torch
-        os.chdir(SRC + 'spai'); sys.path.insert(0, SRC + 'spai')
+        shim_pkg_resources()
+        os.chdir(SRC + 'spai'); sys.path[:0] = [SRC + 'spai', SRC + 'openai-clip']     # its CLIP backbone is imported, not used here
         from spai.config import get_config
         from spai.data.data_finetune import build_transform
         from spai.data.readers import FileSystemReader
         from spai.models import build_cls_model
-        from yacs.config import CfgNode
+        from collections import OrderedDict
         self.cfg = get_config({'cfg': 'configs/spai.yaml', 'batch_size': 1, 'test_csv': [], 'test_csv_root': [], 'lmdb_path': None,
                                'output': LB + 'out', 'tag': 'spai', 'pretrained': W + 'spai/spai.pth', 'resize_to': None, 'opts': ()})
         self.read, self.tf = FileSystemReader(pathlib.Path('/')), build_transform(False, self.cfg)
         self.model = build_cls_model(self.cfg)
-        sd = tensors_only(W + 'spai/spai.pth', [CfgNode])['model']
+        sd = tensors_only(W + 'spai/spai.pth', [(OrderedDict, 'yacs.config.CfgNode')])['model']   # its saved config, read as a plain dict
         assert not any('encoder.' in k for k in sd)         # load_pretrained's other branch, for pre-trained backbones
         print('load:', self.model.load_state_dict(sd, strict=False), flush=True)
         self.model = self.model.cuda().eval()
@@ -391,7 +408,13 @@ def main():
         import torch
         torch.Tensor.cuda = lambda self, *a, **k: self
         torch.nn.Module.cuda = lambda self, *a, **k: self
+    if name not in ('detectra', 'raiw'):
+        import torch
+        if torch.cuda.is_available() and os.environ.get('LB_DEVICE') != 'cpu':
+            torch.cuda.set_per_process_memory_fraction(0.88)    # fail instead of spilling into the PC's memory
     d = DET[name](name)
+    if os.environ.get('LB_TILETEST') and hasattr(d, 'feats'):
+        tile_test(d.feats, d.fc, folder, names, d.test_tf)
     print(f'loaded in {time.time() - t0:.0f} s', flush=True)
 
     def prep(n):
