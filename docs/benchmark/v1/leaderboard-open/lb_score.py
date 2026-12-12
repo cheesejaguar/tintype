@@ -335,11 +335,33 @@ class Spai:
         import numpy as np
         return self.tf(image=np.array(self.read.load_image(os.path.abspath(p), 3)))['image']
 
-    def run(self, xs):
+    def value(self, x, group):
         import torch
         with torch.inference_mode():
-            v = float(self.model([xs[0][None].cuda()], self.cfg.MODEL.FEATURE_EXTRACTION_BATCH).float().flatten()[0])
+            return float(self.model([x[None].cuda()], group).float().flatten()[0])
+
+    def run(self, xs):
+        """The config's 400 patches at a time; a photo that does not fit is done again 50 at a time (ADDENDUM-2). The network
+        treats each patch by itself at that stage, so the group size changes memory use and nothing else."""
+        import torch
+        try:
+            v = self.value(xs[0], self.cfg.MODEL.FEATURE_EXTRACTION_BATCH)
+        except torch.cuda.OutOfMemoryError:
+            v = None
+        if v is None:
+            torch.cuda.empty_cache()
+            v = self.value(xs[0], 50)
         return [(sig(v), v)]
+
+    def group_test(self, folder, names):
+        from PIL import Image
+        big = sorted(names, key=lambda n: -Image.open(folder + '/' + n).size[0] * Image.open(folder + '/' + n).size[1])[:12]
+        d = []
+        for n in big:
+            x = self.prep(folder + '/' + n)
+            a, b = self.value(x, self.cfg.MODEL.FEATURE_EXTRACTION_BATCH), self.value(x, 50)
+            d.append((abs(a - b), tuple(x.shape[1:]), a, b))
+        print('group test, 400 patches at a time vs 50:', len(d), 'images, largest |difference in logit|', max(d), flush=True)
 
 
 class Detectra:
@@ -415,6 +437,8 @@ def main():
     d = DET[name](name)
     if os.environ.get('LB_TILETEST') and hasattr(d, 'feats'):
         tile_test(d.feats, d.fc, folder, names, d.test_tf)
+    if os.environ.get('LB_TILETEST') and hasattr(d, 'group_test'):
+        d.group_test(folder, names)
     print(f'loaded in {time.time() - t0:.0f} s', flush=True)
 
     def prep(n):
