@@ -2,18 +2,19 @@
 """Rebuild TPB v1 blind on the GPU machine with tpb.py's own rebuild code, as <sha256>.<ext>, within the download limits.
 
   rebuild_blind.py TPB.py blind.tsv.gz FOLDER      resumable: files already there with the right hash are kept
-Rate: 20 MB/s from 01:00 to 07:00, 9 MB/s otherwise. Ends with a SHA-256 check of every file (tpb.py's, per container, then here).
+Rate: 9 MB/s at most. The client name is generic (ADDENDUM-1). Ends with a SHA-256 check of every file (tpb.py's, per container, then here).
 """
 import hashlib, http.client, importlib.util, os, sys, time, types
 
 tpb_py, manifest, root = sys.argv[1:4]
 spec = importlib.util.spec_from_file_location('tpb', tpb_py)
 tpb = importlib.util.module_from_spec(spec); spec.loader.exec_module(tpb)
+tpb.UA = 'python-urllib/3'
 state = dict(t=time.time(), credit=0.0, total=0)
 
 
 def pace(n):
-    rate = 20e6 if 1 <= time.localtime().tm_hour < 7 else 9e6
+    rate = 9e6
     now = time.time()
     state['credit'] = min(rate, state['credit'] + (now - state['t']) * rate) - n
     state['t'] = now

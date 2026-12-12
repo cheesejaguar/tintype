@@ -131,7 +131,7 @@
     },
     {
       "id": "blind", "name": "Blind split", "target": 23843,
-      "note": "TPB v1 held back different files from the same 27 sets for a registered evaluation. One file that GPTTrace could not decode counted as unflagged. The report omits AUROC.",
+      "note": "TPB v1 held back different files from the same 27 sets for a registered evaluation. One file that GPTTrace could not decode counted as unflagged. The first report omits AUROC. The split was blind for Tintype only: several other detectors trained on sources in it.",
       "runs": [{
         "source": "https://github.com/cheesejaguar/tintype/blob/main/docs/benchmark/v1/BLIND-RESULT.md",
         "positive": 13244, "negative": 10599,
@@ -140,6 +140,25 @@
           "commfor":  {"tp": 11129, "fp": 555,  "recallAt1": 69.96},
           "gpttrace": {"tp": 9924,  "fp": 79,   "recallAt1": 78.41},
           "swinv2":   {"tp": 6583,  "fp": 1079, "recallAt1": 28.94}
+        }
+      }, {
+        "source": "https://github.com/cheesejaguar/tintype/blob/main/docs/benchmark/v1/leaderboard-blind/RESULT.md",
+        "positive": 13244, "negative": 10599,
+        "scores": {
+          "raiw":      {"tp": 11204, "fp": 95,   "recallAt1": 85.63, "auroc": 0.984},
+          "smaug":     {"tp": 11307, "fp": 829,  "recallAt1": 60.13, "auroc": 0.955},
+          "bsf":       {"tp": 11637, "fp": 1324, "recallAt1": 36.80, "auroc": 0.909},
+          "dffreq":    {"tp": 11412, "fp": 1479, "recallAt1": 28.01, "auroc": 0.903},
+          "detectra":  {"tp": 9548,  "fp": 141,  "recallAt1": 68.93, "auroc": 0.967},
+          "freqnet":   {"tp": 10370, "fp": 2514, "recallAt1": 18.81, "auroc": 0.856},
+          "fatformer": {"tp": 8725,  "fp": 902,  "recallAt1": 52.08, "auroc": 0.830},
+          "spai":      {"tp": 10542, "fp": 4149, "recallAt1": 0.00, "auroc": 0.746},
+          "rine":      {"tp": 7980,  "fp": 541,  "recallAt1": 50.39, "auroc": 0.852},
+          "npr":       {"tp": 7041,  "fp": 913,  "recallAt1": 20.25, "auroc": 0.871},
+          "clip":      {"tp": 7418,  "fp": 3328, "recallAt1": 6.20, "auroc": 0.699},
+          "resnet50":  {"tp": 5770,  "fp": 482,  "recallAt1": 26.44, "auroc": 0.835},
+          "dmimage":   {"tp": 5301,  "fp": 295,  "recallAt1": 33.35, "auroc": 0.791},
+          "univfd":    {"tp": 5215,  "fp": 557,  "recallAt1": 24.65, "auroc": 0.749}
         }
       }]
     },

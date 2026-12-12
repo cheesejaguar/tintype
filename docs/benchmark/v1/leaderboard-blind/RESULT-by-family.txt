@@ -1,0 +1,19 @@
+detector   R@1 score/raw   AUROC score/raw   reals at exactly 1.0 | real flagged % / recall % : aigibench, classic, sofake
+raiw       85.63/ 85.63  0.9843/0.9843      0 |   1.0/ 98.4    0.4/ 63.3    2.5/ 90.6
+smaug      60.13/ 60.13  0.9554/0.9554      0 |   7.2/ 81.4    9.7/ 92.5    2.9/ 80.3
+bsf        36.80/ 36.80  0.9087/0.9087     26 |   7.3/ 92.7   21.7/ 95.6    1.0/ 40.5
+dffreq     28.01/ 28.01  0.9032/0.9033      5 |   7.1/ 89.6   25.6/ 95.6    1.3/ 39.6
+detectra   68.93/ 68.93  0.9674/0.9674      0 |   1.2/ 85.9    1.1/ 61.0    3.3/ 44.8
+freqnet    18.81/ 18.81  0.8560/0.8560      0 |  30.2/ 89.1   16.2/ 66.7   20.7/ 66.5
+fatformer  52.08/ 52.08  0.8302/0.8302      0 |   7.6/ 56.4    9.3/ 97.8    9.9/  5.2
+spai        0.00/  4.16  0.7458/0.7461    292 |  51.8/ 86.5   24.6/ 73.0   32.3/ 69.7
+rine       50.39/ 50.39  0.8521/0.8521      0 |   4.6/ 49.3    3.2/ 92.1   16.1/  6.9
+npr        20.25/ 20.25  0.8707/0.8707      0 |   5.9/ 60.2   13.3/ 45.6    3.1/ 45.7
+clip        6.20/  6.20  0.6988/0.6988      0 |  27.2/ 56.0   41.9/ 65.9    8.9/ 23.7
+resnet50   26.44/ 26.44  0.8346/0.8346      0 |   3.8/ 40.5    5.9/ 53.5    2.6/ 25.4
+dmimage    33.35/ 33.35  0.7913/0.7913      0 |   0.4/ 58.3    5.8/  8.4    3.0/ 59.2
+univfd     24.65/ 24.65  0.7485/0.7485      0 |   4.5/ 30.2    2.2/ 63.3   22.8/  3.3
+{'aigibench': (5388, 6869), 'classic': (4244, 4880), 'sofake': (967, 1495)}
+spai a:blip 62/100 a:dalle-3 60/91 a:flux1-dev 59/67 a:glide 62/87 a:imagen3 60/52 a:infinite-id 50/100 a:instantid 57/94 a:ip-adapter 56/96 a:midjourney 51/80 a:photomaker 59/89 a:progan 5/57 a:r3gan 58/100 a:sd3 42/98 a:sdxl nan/94 a:stylegan-xl 55/99 a:stylegan3 48/76 a:styleswim 57/94 c:biggan 27/78 c:crn 9/57 c:cyclegan 9/61 c:deepfake 22/66 c:gaugan 10/69 c:imle nan/100 c:stargan 57/97 c:stylegan 29/82 c:stylegan2 25/48 sofake-ood 32/70
+clip a:blip 39/41 a:dalle-3 26/62 a:flux1-dev 24/32 a:glide 29/94 a:imagen3 21/17 a:infinite-id 25/74 a:instantid 24/72 a:ip-adapter 27/52 a:midjourney 1/14 a:photomaker 28/42 a:progan 53/99 a:r3gan 27/67 a:sd3 17/57 a:sdxl nan/55 a:stylegan-xl 26/45 a:stylegan3 17/38 a:styleswim 24/70 c:biggan 33/83 c:crn 2/8 c:cyclegan 22/94 c:deepfake 97/100 c:gaugan 11/76 c:imle nan/8 c:stargan 88/100 c:stylegan 33/76 c:stylegan2 37/79 sofake-ood 9/24
+fatformer a:blip 2/70 a:dalle-3 8/11 a:flux1-dev 10/6 a:glide 9/79 a:imagen3 5/5 a:infinite-id 7/79 a:instantid 9/47 a:ip-adapter 9/44 a:midjourney 18/23 a:photomaker 11/2 a:progan 0/100 a:r3gan 9/99 a:sd3 8/34 a:sdxl nan/61 a:stylegan-xl 10/98 a:stylegan3 9/96 a:styleswim 9/100 c:biggan 1/100 c:crn 62/100 c:cyclegan 1/100 c:deepfake 1/88 c:gaugan 2/100 c:imle nan/100 c:stargan 1/100 c:stylegan 0/95 c:stylegan2 0/98 sofake-ood 10/5
