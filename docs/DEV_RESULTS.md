@@ -56,6 +56,17 @@ The same suites under the current default (1.5% target, early exit) are in
 | Tintype (fast) | 0.993 (0.977–1.000) | 0.536 (0.481–0.597) | 0.697 | 0.21% | 0.970 | 0.732 |
 | Tintype (sensitive) | 0.872 (0.832–0.911) | 0.912 (0.879–0.945) | 0.891 | 7.23% | 0.975 | 0.713 |
 
+#### How the shared copies were made
+
+The next three tables use the benchmark's own labels, "Instagram",
+"re-shared" and "WhatsApp". **Those copies didn't go through the apps.**
+Checked on 2026-12-12, 720 of the 743 Instagram copies and 720 of the 743
+WhatsApp copies match a plain Pillow resize and JPEG save of the original to
+the pixel, and 433 of each match to the byte. Every Instagram copy is saved at
+quality 80, every WhatsApp copy at 70 and every re-shared copy at 75. The
+re-shared copies weren't reproduced exactly. The scores are unchanged; they
+measure a scripted resize and re-save, not what the apps do.
+
 **Frontier 2026-10 images, Instagram copies** (261 AI, 482 real)
 
 | System | Precision | Recall | F1 | False-positive rate | AUROC | Recall at 1% FPR |

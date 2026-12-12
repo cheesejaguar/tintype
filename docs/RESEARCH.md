@@ -86,7 +86,8 @@ Two things stand out.
   fake-only and evaluation-only.
 - **WasItAIGenerated frontier benchmark (2026-10)** – small, but built from
   generators released in the second half of 2026 with free-licence real
-  photos, plus WhatsApp/Instagram re-shares of every file.
+  photos, plus a re-saved copy of every file imitating WhatsApp, Instagram and
+  a re-share (made by a script, not by the apps).
 
 GenImage and the ForenSynths/UniversalFakeDetect sets are saturated and are
 in-distribution for the baseline.

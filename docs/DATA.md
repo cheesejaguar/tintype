@@ -356,7 +356,7 @@ included.
 | So-Fake-OOD | [saberzl/So-Fake-OOD](https://huggingface.co/datasets/saberzl/So-Fake-OOD) shards 0, 12, 24, 36; `REAL` and `FULL_SYNTHETIC` rows | 2,075 Reddit / Tumblr / Bluesky | 2,912, 15 commercial generators |
 | Synthbuster+ | [synthbuster-plus](https://huggingface.co/datasets/marco-willi/synthbuster-plus) test + validation; reals are the full [RAISE-1k](https://www.grip.unina.it/download/prog/B-Free/extended_synthbuster/) | 1,000 | 4,679, 13 generators |
 | AIGIBench CommunityAI | [AIGIBench](https://huggingface.co/datasets/HorizonTEL/AIGIBench) `test/CommunityAI.zip` | 6,000 | 6,000 |
-| Frontier 2026-10 images | [WasItAIGenerated benchmark](https://huggingface.co/datasets/wasitaigeneratedcom/frontier-image-video-bench-2026-10), public split | 484 | 261, 19 generators; plus WhatsApp / Instagram / re-shared copies |
+| Frontier 2026-10 images | [WasItAIGenerated benchmark](https://huggingface.co/datasets/wasitaigeneratedcom/frontier-image-video-bench-2026-10), public split | 484 | 261, 19 generators; plus copies labelled WhatsApp, Instagram and re-shared, which are scripted re-saves, not app copies ([note](DEV_RESULTS.md#how-the-shared-copies-were-made)) |
 | Frontier 2026-10 video | same | 100 | 101, 12 video models |
 | ComGenVid | [OmerXYZ/comgenvid](https://huggingface.co/datasets/OmerXYZ/comgenvid), files 1–150 per class | 150 MSVD | 150 Sora, 150 Veo 3 |
 | GenVideo-Val | [GenVideo](https://modelscope.cn/datasets/cccnju/Gen-Video), evenly spaced subset | 300 MSR-VTT | 485, 10 generators |

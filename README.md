@@ -734,10 +734,11 @@ tintype evaluate confirm4 --baselines
   separate evaluation target with its own tooling and output
   ([runbook](docs/runbooks/partial-edits.md)); nothing there feeds the
   verdict.
-- Media that has been through a messenger or social app is much harder. On
-  WhatsApp and Instagram copies of 2026 images the default profile finds
-  31–36% of the AI images (flagging 0.21% of real ones); `--sensitive`
-  finds 61–62% while flagging 2.3–3.7%.
+- Images that have been shrunk and saved again, as messengers and social apps
+  do, are much harder. On copies of 2026 images made by a script to imitate
+  WhatsApp and Instagram, the default profile finds 31–36% of the AI images
+  (flagging 0.21% of real ones); `--sensitive` finds 61–62% while flagging
+  2.3–3.7%. Copies saved from the apps themselves haven't been tested.
 - Older generators are a relative weak spot of the default profile: on
   several GAN sets it finds 84–89% where a detector trained on thousands of
   such generators finds nearly all. `--photo-second-opinion` is there for
