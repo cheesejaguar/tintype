@@ -626,7 +626,9 @@ thresholds:
 - Frontier 2026-10 images: the SwinV2 detector is slightly ahead of the
   default profile on recall (0.674 against 0.655) and well ahead of the
   sensitive profile on precision (0.951 against 0.872).
-- Copies that went through Instagram, WhatsApp or a re-share: the SwinV2
+- The benchmark's "Instagram", "WhatsApp" and "re-shared" copies, which are
+  scripted re-saves rather than app copies
+  ([note](DEV_RESULTS.md#how-the-shared-copies-were-made)): the SwinV2
   detector finds 38–44% at about 1% false positives; the default profile
   finds 12–17% with almost none, the sensitive profile 55–59% at 2–3%.
 
