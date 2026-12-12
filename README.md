@@ -33,7 +33,7 @@ not a probability that the file is AI-generated ([why](#-reading-the-output)).
 
 | 📷 Photos | 🎬 Video | ⚡ Speed |
 |:---:|:---:|:---:|
-| **0.990** precision · **0.933** recall | **0.997** precision · **0.941** recall | **596–604** photos/s on an Apple GPU |
+| **0.990** precision · **0.934** recall | **0.997** precision · **0.941** recall | **596–604** photos/s on an Apple GPU |
 | 24,961 photos in batch 9 (not a blind test) | 2,056 clips in 3 blind sets | benchmark speed sample; BSF 389–402 in the same rounds |
 
 A tintype is a photograph made directly on a metal plate: one exposure, one
@@ -122,17 +122,19 @@ Tintype is compared with released open-weight detectors:
 [Community Forensics](https://github.com/JeongsooP/Community-Forensics) for
 photos and
 [WaveRep](https://github.com/grip-unina/WaveRep-SyntheticVideoDetection) for
-video. The charts and default-threshold table below use *blind batches*
+video. The [leaderboard](https://cheesejaguar.github.io/tintype/leaderboard.html)
+adds GPTTrace, SwinV2 and 14 more photo detectors. The charts and default-threshold table below use *blind batches*
 scored after the configuration and protocol were committed. Each system
 runs at its shipped threshold.
 
-> **Photo weights changed in this release (phase 7).** The bundled photo
-> network was retrained, and `detect`, `batch` and `serve` now give every
-> uncertain photo (about a quarter of photos) the Community Forensics second
+> **The charts below predate the current photo default.** Version 0.3.0
+> retrained the photo network (phase 7), and since then `detect`, `batch` and
+> `serve` have given every uncertain photo (about a quarter of photos) the Community Forensics second
 > opinion by default (the 384-pixel network is bundled;
-> `--no-photo-second-opinion` turns it off). The charts and photo tables on
-> this page, apart from the table just below, were measured with the
-> previous photo weights and have not been re-run. See
+> `--no-photo-second-opinion` turns it off). Version 0.6.0 uses the same
+> weights and adds a small adjustment for JPEGs of quality 95 or lower. In
+> the charts and in the tables measured on batch 7, "Tintype" means the
+> earlier weights without the second opinion. See
 > [docs/DATA.md](docs/DATA.md#phase-7-8000-steps--the-released-photo-weights).
 >
 > Two later batches, at each configuration's built-in decision, pooled
@@ -143,8 +145,9 @@ runs at its shipped threshold.
 > |---|---|---|
 > | Previous weights, default | 99.09% / 90.10% / 1.01% | 98.87% / 90.55% / 1.22% |
 > | Previous weights, `--photo-second-opinion` | 98.30% / 93.99% / 1.97% | 97.33% / 94.86% / 3.05% |
-> | **This release, default (`detect`, `batch`, `serve`)** | **99.40% / 92.89% / 0.68%** | **98.95% / 93.31% / 1.16%** |
-> | This release, `--no-photo-second-opinion` | 98.75% / 92.94% / 1.43% | 98.46% / 93.03% / 1.71% |
+> | **Current weights, default (0.3.0 to 0.5.0)** | **99.40% / 92.89% / 0.68%** | **98.95% / 93.31% / 1.16%** |
+> | **Version 0.6.0, default** | not measured | **98.95% / 93.37% / 1.16%** |
+> | Current weights, `--no-photo-second-opinion` | 98.75% / 92.94% / 1.43% | 98.46% / 93.03% / 1.71% |
 > | Community Forensics alone | 96.92% / 79.38% / 3.07% | 95.24% / 84.12% / 4.94% |
 > | GPTTrace flag-pec-v3 | not measured | 99.11% / 74.09% / 0.78% |
 >
@@ -179,10 +182,18 @@ runs at its shipped threshold.
 > flagging about four times as many real photos (1.48% against 0.38%).
 > [Result](docs/benchmark/v1/tpb-blind4/RESULT.md)
 >
-> This pool is now the `open` split of the
+> **On newer generators saved as JPEG, GPTTrace finds more.** The first draw
+> of benchmark v2 holds newer generators, with every image re-saved as a
+> JPEG (11,250 AI, 14,492 real). Version 0.6.0 had 97.87% precision and
+> 68.11% recall and flagged 1.15% of real photos, against GPTTrace's 98.44%
+> / 74.81% / 0.92%. With `--precise` its precision was higher (98.89%), but
+> it found only 53.61%.
+> [Result](docs/benchmark/v2/read-a/RESULT.md)
+>
+> Batch 9's pool is now the `open` split of the
 > [Tintype Photo Benchmark v1](docs/benchmark/README.md). Its `blind`
 > split, 23,843 unused files from the same 27 sets registered before
-> scoring, gives the default 98.98% / 93.01% / 1.20%, with 92.49% recall
+> scoring, gave version 0.4.0's default 98.98% / 93.01% / 1.20%, with 92.49% recall
 > at 1% false positives. Every difference from the row above is within
 > its interval.
 >
@@ -193,11 +204,14 @@ runs at its shipped threshold.
 > and the blend fitted on batch 7, then batches 8 and 9 were read in
 > research before the calibration shipped here was fitted. The second
 > network costs speed. On an idle Apple GPU, decode to verdict on 2,096
-> batch 7 photos over five rounds, the default ran at 300–364 photos a
+> batch 7 photos over five rounds, version 0.3.0's default ran at 300–364 photos a
 > second, against 540–579 with `--no-photo-second-opinion` and 284–298 for
 > Community Forensics alone on the same engine. The second network runs
 > only on photos whose first score is uncertain; on all 53,259 photos of
 > batches 8 and 9 that gave the same verdicts as running it on every photo.
+> Later releases are faster: version 0.6.0's default runs at about 600 photos
+> a second on the benchmark's
+> [speed sample](docs/benchmark/v1/speed/more-detectors/RESULT.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/errors-dark.svg">
@@ -254,8 +268,9 @@ as released takes 4.0 s per clip.
 
 ### 🧾 What the charts do not show
 
-These results are pooled, and pooled results hide things. The ones that
-matter:
+These results are pooled, and pooled results hide things. Here "the default
+profile" is the one in the charts: the earlier weights, with the second
+opinion as an option. The points that matter:
 
 - **Not every set is a win.** Community Forensics was trained on thousands
   of older generators and is the stronger detector on GAN images; Tintype is
@@ -290,7 +305,8 @@ matter:
 - **Scope of the blind batches.** The author chose those test sets; several share generator families
   with the training data (through other collections, never the same files);
   and other released detectors – B-Free, GAPL, PGC among them – have not been
-  run on them. What the numbers support is "competitive with the released
+  run on them. Fourteen more have since been run on the benchmark's
+  [open split](docs/benchmark/v1/leaderboard-open/RESULT.md). What the numbers support is "competitive with the released
   baselines it was tested against, on these documented tests", and much less
   on media that has been through a messenger or social app (see
   [Limits](#%EF%B8%8F-limits)).
@@ -332,7 +348,7 @@ flowchart LR
     V --> N["ViT-S/16<br/>one view at a time"]
     N -- "score already clear" --> D["Verdict"]
     N -- "not yet" --> N
-    N -. "optional:<br/>still unsure" .-> S["Second opinion<br/>Community Forensics, 384 px"]
+    N -- "still unsure" --> S["Second opinion<br/>Community Forensics, 384 px"]
     S --> D
 ```
 
@@ -391,7 +407,7 @@ between the two.
 
 **Small network, wide training set.** The network is a plain ViT-S/16 at
 224 px. It starts from the Community Forensics 224 px checkpoint (MIT) and is
-retrained in four phases on photos, frames and clips from about 1,200
+retrained in [several phases](docs/DATA.md) on photos, frames and clips from about 1,200
 generators – the commercial image generators of 2025–26 and the GAN families
 before them – against real photos and footage from sixteen sources. The video
 checkpoint is trained on clips from about thirty video generators, from open models
@@ -407,12 +423,14 @@ and resolution, so bitrate cannot stand in for the label.
 ### 🎚️ Five operating points
 
 Each is calibrated on held-out real media so that a set share of real items,
-averaged over real sources, scores above 0.5. Precision and recall are from
-the newest blind photo batch.
+averaged over real sources, scores above 0.5. The first four rows'
+precision and recall are from blind batch 7, with the earlier weights and no
+second opinion; the profiles have been refitted since, so read them as a
+guide to how the profiles compare.
 
 | | Views | Calibrated false-positive rate | Precision / recall | Use |
 |---|---|---|---|---|
-| default | up to 6 | 1.5% (photos), 0.5% (video) | 0.988 / 0.897 | The balance |
+| default | up to 6 | 1.5% (photos), 0.5% (video) | 0.988 / 0.897; version 0.6.0: 0.990 / 0.940 on TPB blind-3 | The balance |
 | `--strict` | up to 6 | 0.5% | 0.995 / 0.824 | Review queues where false alarms are costly |
 | `--sensitive` | up to 6 | 5% | 0.963 / 0.960 | Triage, where a missed fake costs more than a false alarm |
 | `--fast` | 2 | 0.5% | 0.995 / 0.767 | Bulk scanning at the highest throughput |
@@ -519,7 +537,8 @@ cargo build --release --locked --bin tintype
 ```
 
 A recent stable Rust toolchain builds the executable. The checkout includes
-two 87 MB checkpoints and their JSON specs. Run `tintype verify-models`
+three checkpoints of about 87 MB each (photo, video and the photo second
+opinion) and their JSON specs. Run `tintype verify-models`
 from the checkout to verify their hashes.
 
 | | macOS on Apple Silicon | Linux and Windows |
@@ -561,7 +580,7 @@ tintype detect --fast --device cpu a.jpg   # two views, CPU engine
 tintype detect --turbo photos/*.jpg        # 8-bit CPU engine for photos
 tintype detect --review-margin 1 inbox/*   # also mark results close to the threshold as needing review
 
-tintype detect --no-photo-second-opinion *.jpg   # Tintype's own network only, about three times the throughput
+tintype detect --no-photo-second-opinion *.jpg   # Tintype's own network only, faster
 tintype data baselines                     # fetches the reference detectors' weights, once
 tintype detect --second-opinion baselines/waverep-g4.ckpt *.mp4
 ```
@@ -582,15 +601,15 @@ shipped here. The Community Forensics weights are MIT.
   equally, so a score of 0.9 does not mean nine such files in ten are
   AI-generated in your stream. What a flag is worth depends on how common
   AI-generated files are among your inputs (next point).
-- **A flag is evidence, not a finding.** At the error rates measured on the
-  newest blind batch (89.7% of AI photos found, 1.2% of real ones flagged),
-  a stream in which one photo in a hundred is AI-generated would have about
-  43% of its flagged photos be AI-generated – more than half the flags would
+- **A flag is evidence, not a finding.** At the error rates version 0.6.0 had
+  on the benchmark's third blind draw (94.0% of AI photos found, 1.31% of
+  real ones flagged), a stream in which one photo in a hundred is
+  AI-generated would have about 42% of its flagged photos be AI-generated – more than half the flags would
   be on real photos. That is arithmetic, not a measurement of any real
   stream; it is why a flag should lead to a second look, not an accusation.
   The arithmetic is `precision = recall·π / (recall·π + FPR·(1 − π))` for
-  a share π of AI-generated inputs: 0.897·0.01 / (0.897·0.01 + 0.0121·0.99)
-  ≈ 0.43. For nine flags in ten to be right at that share and 90% recall,
+  a share π of AI-generated inputs: 0.940·0.01 / (0.940·0.01 + 0.0131·0.99)
+  ≈ 0.42. For nine flags in ten to be right at that share and 90% recall,
   the false-positive rate has to be about 0.10%, and showing a rate that
   low takes about 3,000 independent authentic files with none flagged.
   `tintype report --operating-points --prevalence 0.01` prints this
@@ -691,7 +710,7 @@ tintype data confirm3 && tintype data confirm5           # the first two blind p
 tintype evaluate confirm3 --baselines                     # all systems, all tables
 tintype evaluate confirm5 --baselines
 
-# the current photo weights
+# the phase-6 photo weights (the released phase-7 weights need two stores no plan fetches: docs/DATA.md)
 tintype data phase6
 tintype train --init runs/v4/step_007000.safetensors --manifest <photo and phase-1 video stores> ... --out runs/v7 --steps 8000 --lr 2e-5 --warmup 300
 tintype finalize runs/v7/step_008000.safetensors --also-trained-on <phase-6 manifests> --also-scored-on <batch 3 and 5 manifests>
@@ -733,7 +752,9 @@ tintype evaluate confirm4 --baselines
   different task from a generated full frame). Partial edits are kept as a
   separate evaluation target with its own tooling and output
   ([runbook](docs/runbooks/partial-edits.md)); nothing there feeds the
-  verdict.
+  verdict. Two opt-in checks look for these cases, `--edit-check` and
+  `--face-check`; their weights are not included
+  ([what they find and cost](docs/DATA.md)).
 - Images that have been shrunk and saved again, as messengers and social apps
   do, are much harder. On copies of 2026 images made by a script to imitate
   WhatsApp and Instagram, the default profile finds 31–36% of the AI images
@@ -741,8 +762,11 @@ tintype evaluate confirm4 --baselines
   2.3–3.7%. Copies saved from the apps themselves haven't been tested.
 - Older generators are a relative weak spot of the default profile: on
   several GAN sets it finds 84–89% where a detector trained on thousands of
-  such generators finds nearly all. `--photo-second-opinion` is there for
-  that.
+  such generators finds nearly all. Those figures are the network's alone; the
+  second opinion, now on by default, is there for that.
+- On newer generators whose images are saved as JPEG, recall drops: 68% on
+  benchmark v2's first draw, where GPTTrace found 75%
+  ([result](docs/benchmark/v2/read-a/RESULT.md)).
 - The GPU engine, training, the evaluation commands and the video second
   opinion are Apple-only.
 - Video containers and codecs: on macOS the system decoder reads MP4 and MOV
