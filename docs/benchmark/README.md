@@ -163,6 +163,9 @@ after the first read had tied, and GPTTrace finds more on 7 of the 17
 sets with both classes. Per-set results and caveats are in
 [v1/tpb-strict-claim/RESULT.md](v1/tpb-strict-claim/RESULT.md).
 
+These are 0.6.0's figures. Since then every photo is scored on one scale and
+`--precise` uses 0.9962 ([result](../research/score-scale/RESULT.md)).
+
 ### blind-4, the last draw (11,568 files scored by both)
 
 v1's last unused files, drawn by blind-3's rules with blind-3 also

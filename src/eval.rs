@@ -100,6 +100,9 @@ pub fn score_images(weights: &Path, sys: &System, manifests: &[PathBuf], out: &P
         let first: Vec<Option<f32>> = res.iter().map(|r| r.as_ref().map(|l| det.calibrated_logit(l))).collect();
         drop(det); // free the first network before loading the second
         let (second, n, t2) = crate::detector::photo_second_opinion(&band, w2, &paths, &first, device, threads())?;
+        for (p, z) in probs.iter_mut().zip(&first) {
+            *p = z.map(|z| band.alone(z));
+        }
         for (i, p) in second {
             probs[i] = Some(p);
         }
@@ -258,7 +261,7 @@ pub fn photo_second_opinion_from_scores(first: &Path, commfor: &Path, weights: &
         let z1 = spec.logit_scale * mean(&c) + spec.logit_bias;
         match z2.get(c[0]) {
             Some(&z2) if band.wanted(z1) => writeln!(w, "{}\t{}\t{}\t{}\t{:.6}\t{}", c[0], c[1], c[2], c[3], band.probability(z1, z2), c[5..].join("\t"))?,
-            _ => writeln!(w, "{l}")?,
+            _ => writeln!(w, "{}\t{}\t{}\t{}\t{:.6}\t{}", c[0], c[1], c[2], c[3], band.alone(z1), c[5..].join("\t"))?,
         }
     }
     Ok(())

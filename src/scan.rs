@@ -17,11 +17,12 @@ const CHUNK: usize = 4096;
 /// many clips, and a folder of videos shows its rows as soon as it did.
 const VIDEO_CHUNK: usize = 256;
 /// `--precise`: a photo is flagged when its final score is above this,
-/// instead of above 0.5. It is t₂ of TPB's strict-claim protocol, fitted on
-/// the benchmark's open split to half GPTTrace's false flags
-/// (`docs/benchmark/v1/tpb-strict-claim/t2.json`); the score itself is the
-/// default profile's.
-pub const PRECISE_CUTOFF: f32 = 0.989_903_9;
+/// instead of above 0.5. It is fitted on the benchmark's open split to half
+/// GPTTrace's false flags, by the rule of TPB's strict-claim protocol, on the
+/// scale every photo shares since `PhotoSecondOpinion::alone`
+/// (`docs/research/score-scale/fit.json`; before that it was 0.9899). The
+/// score itself is the default profile's.
+pub const PRECISE_CUTOFF: f32 = 0.996_155_3;
 
 #[derive(Args)]
 pub struct DemoOptions {
@@ -81,6 +82,9 @@ pub fn demo(options: DemoOptions) -> Result<()> {
         .zip(detector::bundled_photo_second(&weights, &spec));
     if let Some((band, weights2)) = second {
         let first = det.calibrated_logit(logits);
+        let alone = band.alone(first);
+        row.score = row.score.map(|_| alone);
+        row.calibrated = review::logit_of(alone);
         if band.wanted(first) {
             let dir = std::env::temp_dir().join(format!("tintype-demo-{}", std::process::id()));
             std::fs::create_dir_all(&dir)?;
@@ -130,7 +134,7 @@ pub struct ScanOptions {
     /// Flag fewer real images, with lower recall.
     #[arg(long, conflicts_with_all = ["fast", "sensitive"])]
     strict: bool,
-    /// Flag a photo only when its default score is above 0.9899 (t₂), not
+    /// Flag a photo only when its default score is above 0.9962 (t₂), not
     /// 0.5: the default pipeline at the cutoff of TPB blind-3's precision
     /// result. About a third as many real photos flagged, about 12 points
     /// less recall. Photos only.
@@ -509,6 +513,12 @@ impl Scan {
                     detector::photo_second_opinion_kept(second, &band, paths, &first, threads, &kept).0
                 }
             };
+            // Every photo on the blend's scale, then the blended ones' own scores.
+            for row in rows.iter_mut().filter(|row| row.score.is_some()) {
+                let score = band.alone(row.calibrated);
+                row.score = Some(score);
+                row.calibrated = review::logit_of(score);
+            }
             for (i, score) in scored {
                 if score.is_finite() {
                     rows[i].score = Some(score);
@@ -1374,7 +1384,7 @@ mod tests {
     /// the constant is t2.json's value.
     #[test]
     fn a_precise_row_is_flagged_above_t2_only() {
-        assert_eq!(PRECISE_CUTOFF as f64, 0.9899039268493652);
+        assert!((PRECISE_CUTOFF as f64 - 0.9961553215980529).abs() < 1e-7);
         let mut row = photo(PRECISE_CUTOFF);
         row.precise();
         assert!(!row.flagged());
@@ -1386,7 +1396,7 @@ mod tests {
         let mut above = photo(f32::from_bits(PRECISE_CUTOFF.to_bits() + 1));
         above.precise();
         assert!(above.flagged());
-        assert!(written(&above, false).starts_with("AI-GENERATED   0.990  a.jpg"));
+        assert!(written(&above, false).starts_with("AI-GENERATED   0.996  a.jpg"));
         let mut middling = photo(0.9);
         assert!(middling.flagged());
         middling.precise();

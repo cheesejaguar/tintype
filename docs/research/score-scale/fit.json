@@ -1,0 +1,25 @@
+{
+ "files": 24961,
+ "ai": 13475,
+ "real": 11486,
+ "default_verdicts_changed": 0,
+ "auroc": [
+  0.9818,
+  0.9921
+ ],
+ "recall_at_1pct": [
+  92.33,
+  92.33
+ ],
+ "unmatched": 0,
+ "t2_new_logit": 5.557213231932365,
+ "t2_new": 0.9961553215980529,
+ "precise_recall": [
+  83.12,
+  85.31
+ ],
+ "precise_real": [
+  45,
+  45
+ ]
+}
