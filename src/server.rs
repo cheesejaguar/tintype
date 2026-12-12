@@ -1335,6 +1335,7 @@ fn score_uploads(
         // The second opinion: the photos inside the band, scored once more by
         // the second network and blended, as `detect` does.
         let mut blended: Vec<Option<f32>> = vec![None; images.len()];
+        let scale = second.and(photo.spec.second_opinion);
         if let Some((second, band)) = second.zip(photo.spec.second_opinion) {
             let first: Vec<Option<f32>> = scores
                 .iter()
@@ -1382,8 +1383,10 @@ fn score_uploads(
                 // The JPEG-quality rule, on the final score, as `batch` applies it.
                 let quality = crate::jpeg_quality::quality_of_bytes(&file.bytes);
                 let rule = photo.spec.jpeg_rule.filter(|r| r.applies(quality));
-                let mut score = blended[k].unwrap_or_else(|| photo.probability(&scores));
-                let mut calibrated = blended[k].map_or_else(|| photo.calibrated_logit(&scores), review::logit_of);
+                // Photos that weren't blended are put on the blend's scale.
+                let on_scale = blended[k].or_else(|| scale.map(|band| band.alone(photo.calibrated_logit(&scores))));
+                let mut score = on_scale.unwrap_or_else(|| photo.probability(&scores));
+                let mut calibrated = on_scale.map_or_else(|| photo.calibrated_logit(&scores), review::logit_of);
                 if let Some(rule) = rule {
                     calibrated = rule.adjust(calibrated, quality);
                     score = crate::metrics::sigmoid(calibrated);

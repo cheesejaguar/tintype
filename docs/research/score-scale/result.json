@@ -1,0 +1,43 @@
+{
+ "files": 41702,
+ "ai": 23720,
+ "real": 17982,
+ "default_verdicts_changed": 0,
+ "auroc": [
+  0.9835,
+  0.9924
+ ],
+ "recall_at_1pct": [
+  92.15,
+  92.15
+ ],
+ "unmatched": 3360,
+ "precise_recall": [
+  82.02,
+  84.19
+ ],
+ "precise_real_pct": [
+  0.445,
+  0.361
+ ],
+ "recall_diff": [
+  2.18,
+  [
+   1.85,
+   2.52
+  ]
+ ],
+ "real_diff": [
+  -0.083,
+  [
+   -0.14,
+   -0.03
+  ]
+ ],
+ "recall_at_old_flags": [
+  82.45,
+  85.84,
+  80
+ ],
+ "passes": true
+}

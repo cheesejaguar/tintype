@@ -237,6 +237,17 @@ impl PhotoSecondOpinion {
     pub fn probability(&self, first_logit: f32, second_logit: f32) -> f32 {
         sigmoid(0.5 * (self.weight * first_logit + second_logit - self.threshold))
     }
+
+    /// P(AI-generated) for a photo the second network was not asked about:
+    /// [`Self::probability`] with a neutral second logit, so that scores on
+    /// the two sides of the band's edge are on one scale and a more confident
+    /// photo never scores lower for being outside it. The verdict at 0.5 is
+    /// the first stage's: a spec whose scale would change it keeps the first
+    /// stage's own score (`docs/research/score-scale/PROTOCOL.md`).
+    pub fn alone(&self, first_logit: f32) -> f32 {
+        let scaled = 0.5 * (self.weight * first_logit - self.threshold);
+        sigmoid(if (scaled > 0.0) == (first_logit > 0.0) { scaled } else { first_logit })
+    }
 }
 
 /// The JPEG-quality rule (v0.6.0), defined on the default profile like the
@@ -2517,6 +2528,21 @@ mod tests {
         // ... and a first stage that only just flagged a photo can be overruled too.
         assert!(so.probability(0.4, -1.0) < 0.5);
         assert!(so.probability(0.4, 0.0) > 0.5);
+    }
+
+    #[test]
+    fn a_photo_outside_the_band_is_scored_on_the_band_s_scale() {
+        let so = PhotoSecondOpinion { lo: -4.0, hi: 4.0, weight: 4.3, threshold: 0.94 };
+        // Just inside with a neutral second network, and just outside: the same score, not a lower one.
+        assert!((so.alone(4.0) - so.probability(3.999, 0.0)).abs() < 1e-5);
+        assert!(so.alone(4.01) > so.probability(3.99, 0.0));
+        // Order and the verdict at 0.5 are the first stage's, on both sides.
+        let z = [-30.0f32, -9.0, -5.0, -4.0, 4.0, 4.5, 6.0];
+        assert!(z.windows(2).all(|w| so.alone(w[0]) < so.alone(w[1])));
+        assert!(z.iter().all(|&z| (so.alone(z) > 0.5) == (z > 0.0)));
+        // A spec whose scale would flip a verdict keeps the first stage's score.
+        let odd = PhotoSecondOpinion { lo: -1.0, hi: 0.1, weight: 1.0, threshold: 2.0 };
+        assert_eq!(odd.alone(0.5), sigmoid(0.5));
     }
 
     #[test]
