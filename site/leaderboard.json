@@ -98,7 +98,7 @@
   "cohorts": [
     {
       "id": "open", "name": "Open split", "target": 24961,
-      "note": "TPB v1 covers 27 sets. Tintype’s researchers saw these photos before calibration. Overlap with GPTTrace training data is unknown.",
+      "note": "TPB v1 covers 27 sets. Tintype’s researchers saw these photos before calibration. Overlap with GPTTrace training data is unknown. Several other detectors trained on sources in this split; their report lists which.",
       "runs": [{
         "source": "https://github.com/cheesejaguar/tintype/blob/main/docs/results/batch9-gpttrace/report.md",
         "positive": 13475, "negative": 11486,
@@ -107,6 +107,25 @@
           "commfor":  {"tp": 11335, "fp": 567,  "recallAt1": 70.93, "auroc": 0.970},
           "gpttrace": {"tp": 9984,  "fp": 90,   "recallAt1": 76.51, "auroc": 0.976},
           "swinv2":   {"tp": 6581,  "fp": 1269, "recallAt1": 28.27, "auroc": 0.748}
+        }
+      }, {
+        "source": "https://github.com/cheesejaguar/tintype/blob/main/docs/benchmark/v1/leaderboard-open/RESULT.md",
+        "positive": 13475, "negative": 11486,
+        "scores": {
+          "raiw":      {"tp": 11455, "fp": 90,   "recallAt1": 86.72, "auroc": 0.985},
+          "smaug":     {"tp": 11467, "fp": 897,  "recallAt1": 60.87, "auroc": 0.956},
+          "bsf":       {"tp": 11821, "fp": 1394, "recallAt1": 37.07, "auroc": 0.910},
+          "dffreq":    {"tp": 11633, "fp": 1605, "recallAt1": 30.92, "auroc": 0.907},
+          "detectra":  {"tp": 9770,  "fp": 189,  "recallAt1": 68.11, "auroc": 0.968},
+          "freqnet":   {"tp": 10522, "fp": 2750, "recallAt1": 21.04, "auroc": 0.855},
+          "fatformer": {"tp": 8946,  "fp": 1025, "recallAt1": 51.96, "auroc": 0.829},
+          "spai":      {"tp": 10794, "fp": 4543, "recallAt1": 0.00, "auroc": 0.746},
+          "rine":      {"tp": 8091,  "fp": 542,  "recallAt1": 50.75, "auroc": 0.854},
+          "npr":       {"tp": 7170,  "fp": 904,  "recallAt1": 21.60, "auroc": 0.871},
+          "clip":      {"tp": 7701,  "fp": 3568, "recallAt1": 6.16, "auroc": 0.709},
+          "resnet50":  {"tp": 5779,  "fp": 482,  "recallAt1": 28.69, "auroc": 0.834},
+          "dmimage":   {"tp": 5322,  "fp": 338,  "recallAt1": 32.77, "auroc": 0.793},
+          "univfd":    {"tp": 5398,  "fp": 574,  "recallAt1": 27.90, "auroc": 0.747}
         }
       }]
     },
