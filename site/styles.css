@@ -480,15 +480,17 @@ code { font-family: var(--mono); }
 
 /* Keep the leaderboard link on one line. The homepage still has its
    full benchmark section, and the footer carries the project link. */
-@media (max-width: 61rem) {
+@media (max-width: 68rem) {
   .site-header nav:has(a[href="leaderboard.html"]) a[href="#benchmark"] { display: none; }
 }
 @media (max-width: 54rem) {
-  .site-header nav:has(a[href="leaderboard.html"]) a[href="https://github.com/cheesejaguar/tintype"] { display: none; }
+  .site-header nav a[href="https://github.com/cheesejaguar/tintype"],
+  .site-header nav:has(a[href="./#install"]) a[href="./#try"] { display: none; }
 }
 @media (max-width: 45rem) {
   .site-header nav:has(a[href="leaderboard.html"]) { column-gap: .65rem; }
-  .site-header nav:has(a[href="leaderboard.html"]) a:is([href="#try"], [href="./#reading"]) { display: none; }
+  .site-header nav:has(a[href="leaderboard.html"]) a[href="#try"],
+  .site-header nav a[href="./#reading"] { display: none; }
 }
 
 @media (max-width: 51rem) {
@@ -500,16 +502,20 @@ code { font-family: var(--mono); }
 
 @media (max-width: 33rem) {
   .page-width { width: calc(100% - 2rem); }
-  .site-header, .site-footer { align-items: flex-start; flex-direction: column; gap: .45rem; }
-  .site-header { position: relative; padding-block: 1rem .7rem; }
-  .site-header nav a { display: inline-block; padding-block: .24rem; font-size: .86rem; }
-  .site-header nav { gap: .25rem .6rem; }
-  /* Keep the checker in the first screen. The project link is also in the footer. */
-  .site-header nav a[href="iphone/"] { position: absolute; right: 0; top: .5rem; color: var(--accent); padding-block: .65rem; }
-  .site-header nav a[href="https://github.com/cheesejaguar/tintype"] { display: none; }
-  /* On the homepage the checker is the next thing down. */
-  .site-header nav a[href="#try"] { display: none; }
+  .site-footer { align-items: flex-start; flex-direction: column; gap: .45rem; }
+  /* One line: the wordmark and at most three links. Everything left out is on
+     the homepage below, in the footer, or linked from the page itself. */
+  .site-header { min-height: 3.6rem; gap: .75rem; }
+  .site-header .wordmark { font-size: clamp(1.3rem, 6.2vw, 1.7rem); }
+  .site-header nav, .site-header nav:has(a[href="leaderboard.html"]) { flex-wrap: nowrap; gap: clamp(.55rem, 3vw, 1rem); }
+  .site-header nav a { font-size: .86rem; white-space: nowrap; }
+  .site-header nav a:is([href="#try"], [href="#reading"], [href="./#reading"], [href="benchmark-notes.html"]) { display: none; }
   .contact-print { padding: .55rem; }
+  @media (max-width: 22rem) {
+    .site-header { gap: .5rem; }
+    .site-header .wordmark { font-size: 1.15rem; }
+    .site-header nav a { font-size: .8rem; }
+  }
   .contact-print figcaption, .sample-run { font-size: .76rem; }
   .sample-results > div { font-size: .75rem; }
   .benchmark-table th, .benchmark-table td { padding-inline: .33rem; }
