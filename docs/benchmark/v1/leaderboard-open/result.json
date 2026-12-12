@@ -1,0 +1,2885 @@
+{
+ "smaug": {
+  "tp": 11467,
+  "fp": 897,
+  "fn": 2008,
+  "tn": 10589,
+  "precision": 92.74506632157878,
+  "recall": 85.09833024118738,
+  "fpr": 7.809507226188403,
+  "recall_at_1pct_fpr": 60.868274582560296,
+  "f1": 88.75730484925887,
+  "auroc": 0.9560046351499301,
+  "precision_ci": [
+   92.31265628781156,
+   93.18033854166667
+  ],
+  "recall_ci": [
+   84.50463821892393,
+   85.72170686456401
+  ],
+  "fpr_ci": [
+   7.304544663068083,
+   8.314469789308724
+  ],
+  "recall_at_1pct_fpr_ci": [
+   58.87940630797774,
+   62.47866419294991
+  ],
+  "f1_ci": [
+   88.36435398367063,
+   89.146778733084
+  ],
+  "auroc_ci": [
+   0.9537696645783509,
+   0.9581983067553078
+  ],
+  "per_set": {
+   "aigibench-blip": {
+    "generated": 400,
+    "real": 400,
+    "tp": 398,
+    "fp": 41
+   },
+   "aigibench-dalle-3": {
+    "generated": 440,
+    "real": 412,
+    "tp": 435,
+    "fp": 18
+   },
+   "aigibench-flux1-dev": {
+    "generated": 440,
+    "real": 419,
+    "tp": 436,
+    "fp": 21
+   },
+   "aigibench-glide": {
+    "generated": 397,
+    "real": 386,
+    "tp": 267,
+    "fp": 25
+   },
+   "aigibench-imagen3": {
+    "generated": 450,
+    "real": 411,
+    "tp": 427,
+    "fp": 28
+   },
+   "aigibench-infinite-id": {
+    "generated": 400,
+    "real": 365,
+    "tp": 395,
+    "fp": 18
+   },
+   "aigibench-instantid": {
+    "generated": 400,
+    "real": 372,
+    "tp": 393,
+    "fp": 23
+   },
+   "aigibench-ip-adapter": {
+    "generated": 400,
+    "real": 368,
+    "tp": 190,
+    "fp": 15
+   },
+   "aigibench-midjourney": {
+    "generated": 199,
+    "real": 152,
+    "tp": 190,
+    "fp": 0
+   },
+   "aigibench-photomaker": {
+    "generated": 400,
+    "real": 369,
+    "tp": 198,
+    "fp": 24
+   },
+   "aigibench-progan": {
+    "generated": 450,
+    "real": 447,
+    "tp": 450,
+    "fp": 61
+   },
+   "aigibench-r3gan": {
+    "generated": 400,
+    "real": 365,
+    "tp": 384,
+    "fp": 22
+   },
+   "aigibench-sd3": {
+    "generated": 450,
+    "real": 420,
+    "tp": 449,
+    "fp": 27
+   },
+   "aigibench-sdxl": {
+    "generated": 450,
+    "real": 0,
+    "tp": 450,
+    "fp": 0
+   },
+   "aigibench-stylegan-xl": {
+    "generated": 400,
+    "real": 373,
+    "tp": 66,
+    "fp": 27
+   },
+   "aigibench-stylegan3": {
+    "generated": 400,
+    "real": 361,
+    "tp": 296,
+    "fp": 12
+   },
+   "aigibench-styleswim": {
+    "generated": 400,
+    "real": 367,
+    "tp": 202,
+    "fp": 20
+   },
+   "classic-biggan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 535,
+    "fp": 45
+   },
+   "classic-crn": {
+    "generated": 600,
+    "real": 600,
+    "tp": 516,
+    "fp": 0
+   },
+   "classic-cyclegan": {
+    "generated": 300,
+    "real": 299,
+    "tp": 249,
+    "fp": 87
+   },
+   "classic-deepfake": {
+    "generated": 450,
+    "real": 600,
+    "tp": 390,
+    "fp": 171
+   },
+   "classic-gaugan": {
+    "generated": 600,
+    "real": 600,
+    "tp": 587,
+    "fp": 86
+   },
+   "classic-imle": {
+    "generated": 600,
+    "real": 0,
+    "tp": 474,
+    "fp": 0
+   },
+   "classic-stargan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 526,
+    "fp": 3
+   },
+   "classic-stylegan": {
+    "generated": 600,
+    "real": 564,
+    "tp": 545,
+    "fp": 39
+   },
+   "classic-stylegan2": {
+    "generated": 828,
+    "real": 730,
+    "tp": 747,
+    "fp": 44
+   },
+   "sofake-ood": {
+    "generated": 1541,
+    "real": 1026,
+    "tp": 1272,
+    "fp": 40
+   }
+  },
+  "coverage": {
+   "errors": 0,
+   "generated": 0,
+   "kinds": {}
+  }
+ },
+ "spai": {
+  "tp": 10794,
+  "fp": 4543,
+  "fn": 2681,
+  "tn": 6943,
+  "precision": 70.37882245549977,
+  "recall": 80.1038961038961,
+  "fpr": 39.552498694062336,
+  "recall_at_1pct_fpr": 0.0,
+  "f1": 74.92711370262391,
+  "auroc": 0.7458387382623098,
+  "precision_ci": [
+   69.89795918367346,
+   70.92337917485266
+  ],
+  "recall_ci": [
+   79.43599257884972,
+   80.7643784786642
+  ],
+  "fpr_ci": [
+   38.62963607870451,
+   40.42312380289047
+  ],
+  "recall_at_1pct_fpr_ci": [
+   0.0,
+   0.0
+  ],
+  "f1_ci": [
+   74.44930859565005,
+   75.42129485449324
+  ],
+  "auroc_ci": [
+   0.7395266254603087,
+   0.7526184171292502
+  ],
+  "per_set": {
+   "aigibench-blip": {
+    "generated": 400,
+    "real": 400,
+    "tp": 400,
+    "fp": 263
+   },
+   "aigibench-dalle-3": {
+    "generated": 440,
+    "real": 412,
+    "tp": 404,
+    "fp": 227
+   },
+   "aigibench-flux1-dev": {
+    "generated": 440,
+    "real": 419,
+    "tp": 310,
+    "fp": 226
+   },
+   "aigibench-glide": {
+    "generated": 397,
+    "real": 386,
+    "tp": 350,
+    "fp": 235
+   },
+   "aigibench-imagen3": {
+    "generated": 450,
+    "real": 411,
+    "tp": 234,
+    "fp": 253
+   },
+   "aigibench-infinite-id": {
+    "generated": 400,
+    "real": 365,
+    "tp": 395,
+    "fp": 193
+   },
+   "aigibench-instantid": {
+    "generated": 400,
+    "real": 372,
+    "tp": 358,
+    "fp": 224
+   },
+   "aigibench-ip-adapter": {
+    "generated": 400,
+    "real": 368,
+    "tp": 384,
+    "fp": 213
+   },
+   "aigibench-midjourney": {
+    "generated": 199,
+    "real": 152,
+    "tp": 173,
+    "fp": 83
+   },
+   "aigibench-photomaker": {
+    "generated": 400,
+    "real": 369,
+    "tp": 349,
+    "fp": 220
+   },
+   "aigibench-progan": {
+    "generated": 450,
+    "real": 447,
+    "tp": 280,
+    "fp": 20
+   },
+   "aigibench-r3gan": {
+    "generated": 400,
+    "real": 365,
+    "tp": 400,
+    "fp": 216
+   },
+   "aigibench-sd3": {
+    "generated": 450,
+    "real": 420,
+    "tp": 440,
+    "fp": 199
+   },
+   "aigibench-sdxl": {
+    "generated": 450,
+    "real": 0,
+    "tp": 428,
+    "fp": 0
+   },
+   "aigibench-stylegan-xl": {
+    "generated": 400,
+    "real": 373,
+    "tp": 394,
+    "fp": 200
+   },
+   "aigibench-stylegan3": {
+    "generated": 400,
+    "real": 361,
+    "tp": 300,
+    "fp": 172
+   },
+   "aigibench-styleswim": {
+    "generated": 400,
+    "real": 367,
+    "tp": 378,
+    "fp": 209
+   },
+   "classic-biggan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 411,
+    "fp": 139
+   },
+   "classic-crn": {
+    "generated": 600,
+    "real": 600,
+    "tp": 344,
+    "fp": 44
+   },
+   "classic-cyclegan": {
+    "generated": 300,
+    "real": 299,
+    "tp": 251,
+    "fp": 65
+   },
+   "classic-deepfake": {
+    "generated": 450,
+    "real": 600,
+    "tp": 283,
+    "fp": 126
+   },
+   "classic-gaugan": {
+    "generated": 600,
+    "real": 600,
+    "tp": 429,
+    "fp": 56
+   },
+   "classic-imle": {
+    "generated": 600,
+    "real": 0,
+    "tp": 599,
+    "fp": 0
+   },
+   "classic-stargan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 529,
+    "fp": 274
+   },
+   "classic-stylegan": {
+    "generated": 600,
+    "real": 564,
+    "tp": 492,
+    "fp": 153
+   },
+   "classic-stylegan2": {
+    "generated": 828,
+    "real": 730,
+    "tp": 408,
+    "fp": 184
+   },
+   "sofake-ood": {
+    "generated": 1541,
+    "real": 1026,
+    "tp": 1071,
+    "fp": 349
+   }
+  },
+  "coverage": {
+   "errors": 0,
+   "generated": 0,
+   "kinds": {}
+  }
+ },
+ "detectra": {
+  "tp": 9770,
+  "fp": 189,
+  "fn": 3705,
+  "tn": 11297,
+  "precision": 98.10221909830304,
+  "recall": 72.50463821892393,
+  "fpr": 1.645481455685182,
+  "recall_at_1pct_fpr": 68.1113172541744,
+  "f1": 83.38311854570283,
+  "auroc": 0.9679154359731957,
+  "precision_ci": [
+   97.8371883448483,
+   98.3716956478038
+  ],
+  "recall_ci": [
+   71.76994434137292,
+   73.20222634508349
+  ],
+  "fpr_ci": [
+   1.4104126763015845,
+   1.8805502350687793
+  ],
+  "recall_at_1pct_fpr_ci": [
+   65.81818181818181,
+   69.61781076066791
+  ],
+  "f1_ci": [
+   82.88465653755617,
+   83.85531914893618
+  ],
+  "auroc_ci": [
+   0.9661168537191521,
+   0.9696313653759986
+  ],
+  "per_set": {
+   "aigibench-blip": {
+    "generated": 400,
+    "real": 400,
+    "tp": 400,
+    "fp": 11
+   },
+   "aigibench-dalle-3": {
+    "generated": 440,
+    "real": 412,
+    "tp": 434,
+    "fp": 4
+   },
+   "aigibench-flux1-dev": {
+    "generated": 440,
+    "real": 419,
+    "tp": 358,
+    "fp": 7
+   },
+   "aigibench-glide": {
+    "generated": 397,
+    "real": 386,
+    "tp": 362,
+    "fp": 5
+   },
+   "aigibench-imagen3": {
+    "generated": 450,
+    "real": 411,
+    "tp": 219,
+    "fp": 5
+   },
+   "aigibench-infinite-id": {
+    "generated": 400,
+    "real": 365,
+    "tp": 366,
+    "fp": 5
+   },
+   "aigibench-instantid": {
+    "generated": 400,
+    "real": 372,
+    "tp": 364,
+    "fp": 4
+   },
+   "aigibench-ip-adapter": {
+    "generated": 400,
+    "real": 368,
+    "tp": 245,
+    "fp": 2
+   },
+   "aigibench-midjourney": {
+    "generated": 199,
+    "real": 152,
+    "tp": 139,
+    "fp": 0
+   },
+   "aigibench-photomaker": {
+    "generated": 400,
+    "real": 369,
+    "tp": 280,
+    "fp": 4
+   },
+   "aigibench-progan": {
+    "generated": 450,
+    "real": 447,
+    "tp": 441,
+    "fp": 14
+   },
+   "aigibench-r3gan": {
+    "generated": 400,
+    "real": 365,
+    "tp": 395,
+    "fp": 7
+   },
+   "aigibench-sd3": {
+    "generated": 450,
+    "real": 420,
+    "tp": 417,
+    "fp": 7
+   },
+   "aigibench-sdxl": {
+    "generated": 450,
+    "real": 0,
+    "tp": 449,
+    "fp": 0
+   },
+   "aigibench-stylegan-xl": {
+    "generated": 400,
+    "real": 373,
+    "tp": 345,
+    "fp": 3
+   },
+   "aigibench-stylegan3": {
+    "generated": 400,
+    "real": 361,
+    "tp": 297,
+    "fp": 1
+   },
+   "aigibench-styleswim": {
+    "generated": 400,
+    "real": 367,
+    "tp": 376,
+    "fp": 7
+   },
+   "classic-biggan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 535,
+    "fp": 3
+   },
+   "classic-crn": {
+    "generated": 600,
+    "real": 600,
+    "tp": 245,
+    "fp": 9
+   },
+   "classic-cyclegan": {
+    "generated": 300,
+    "real": 299,
+    "tp": 255,
+    "fp": 10
+   },
+   "classic-deepfake": {
+    "generated": 450,
+    "real": 600,
+    "tp": 3,
+    "fp": 0
+   },
+   "classic-gaugan": {
+    "generated": 600,
+    "real": 600,
+    "tp": 599,
+    "fp": 0
+   },
+   "classic-imle": {
+    "generated": 600,
+    "real": 0,
+    "tp": 367,
+    "fp": 0
+   },
+   "classic-stargan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 196,
+    "fp": 7
+   },
+   "classic-stylegan": {
+    "generated": 600,
+    "real": 564,
+    "tp": 470,
+    "fp": 15
+   },
+   "classic-stylegan2": {
+    "generated": 828,
+    "real": 730,
+    "tp": 472,
+    "fp": 12
+   },
+   "sofake-ood": {
+    "generated": 1541,
+    "real": 1026,
+    "tp": 741,
+    "fp": 47
+   }
+  },
+  "coverage": {
+   "errors": 0,
+   "generated": 0,
+   "kinds": {}
+  }
+ },
+ "bsf": {
+  "tp": 11821,
+  "fp": 1394,
+  "fn": 1654,
+  "tn": 10092,
+  "precision": 89.45138100643209,
+  "recall": 87.72541743970315,
+  "fpr": 12.136514017064252,
+  "recall_at_1pct_fpr": 37.06864564007421,
+  "f1": 88.57999250655676,
+  "auroc": 0.9097402855844188,
+  "precision_ci": [
+   88.95265423242468,
+   89.95277269957343
+  ],
+  "recall_ci": [
+   87.17625231910947,
+   88.30426716141002
+  ],
+  "fpr_ci": [
+   11.50095768761971,
+   12.772070346508793
+  ],
+  "recall_at_1pct_fpr_ci": [
+   34.82003710575139,
+   40.69758812615955
+  ],
+  "f1_ci": [
+   88.17879433419292,
+   88.97705580716398
+  ],
+  "auroc_ci": [
+   0.9057192865590666,
+   0.9135552905093464
+  ],
+  "per_set": {
+   "aigibench-blip": {
+    "generated": 400,
+    "real": 400,
+    "tp": 400,
+    "fp": 2
+   },
+   "aigibench-dalle-3": {
+    "generated": 440,
+    "real": 412,
+    "tp": 4,
+    "fp": 32
+   },
+   "aigibench-flux1-dev": {
+    "generated": 440,
+    "real": 419,
+    "tp": 436,
+    "fp": 41
+   },
+   "aigibench-glide": {
+    "generated": 397,
+    "real": 386,
+    "tp": 395,
+    "fp": 27
+   },
+   "aigibench-imagen3": {
+    "generated": 450,
+    "real": 411,
+    "tp": 440,
+    "fp": 46
+   },
+   "aigibench-infinite-id": {
+    "generated": 400,
+    "real": 365,
+    "tp": 399,
+    "fp": 37
+   },
+   "aigibench-instantid": {
+    "generated": 400,
+    "real": 372,
+    "tp": 400,
+    "fp": 35
+   },
+   "aigibench-ip-adapter": {
+    "generated": 400,
+    "real": 368,
+    "tp": 399,
+    "fp": 34
+   },
+   "aigibench-midjourney": {
+    "generated": 199,
+    "real": 152,
+    "tp": 190,
+    "fp": 43
+   },
+   "aigibench-photomaker": {
+    "generated": 400,
+    "real": 369,
+    "tp": 395,
+    "fp": 26
+   },
+   "aigibench-progan": {
+    "generated": 450,
+    "real": 447,
+    "tp": 446,
+    "fp": 0
+   },
+   "aigibench-r3gan": {
+    "generated": 400,
+    "real": 365,
+    "tp": 398,
+    "fp": 35
+   },
+   "aigibench-sd3": {
+    "generated": 450,
+    "real": 420,
+    "tp": 445,
+    "fp": 27
+   },
+   "aigibench-sdxl": {
+    "generated": 450,
+    "real": 0,
+    "tp": 450,
+    "fp": 0
+   },
+   "aigibench-stylegan-xl": {
+    "generated": 400,
+    "real": 373,
+    "tp": 400,
+    "fp": 35
+   },
+   "aigibench-stylegan3": {
+    "generated": 400,
+    "real": 361,
+    "tp": 381,
+    "fp": 33
+   },
+   "aigibench-styleswim": {
+    "generated": 400,
+    "real": 367,
+    "tp": 400,
+    "fp": 30
+   },
+   "classic-biggan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 522,
+    "fp": 161
+   },
+   "classic-crn": {
+    "generated": 600,
+    "real": 600,
+    "tp": 600,
+    "fp": 504
+   },
+   "classic-cyclegan": {
+    "generated": 300,
+    "real": 299,
+    "tp": 277,
+    "fp": 2
+   },
+   "classic-deepfake": {
+    "generated": 450,
+    "real": 600,
+    "tp": 300,
+    "fp": 3
+   },
+   "classic-gaugan": {
+    "generated": 600,
+    "real": 600,
+    "tp": 583,
+    "fp": 225
+   },
+   "classic-imle": {
+    "generated": 600,
+    "real": 0,
+    "tp": 600,
+    "fp": 0
+   },
+   "classic-stargan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 540,
+    "fp": 6
+   },
+   "classic-stylegan": {
+    "generated": 600,
+    "real": 564,
+    "tp": 590,
+    "fp": 0
+   },
+   "classic-stylegan2": {
+    "generated": 828,
+    "real": 730,
+    "tp": 814,
+    "fp": 1
+   },
+   "sofake-ood": {
+    "generated": 1541,
+    "real": 1026,
+    "tp": 617,
+    "fp": 9
+   }
+  },
+  "coverage": {
+   "errors": 0,
+   "generated": 0,
+   "kinds": {}
+  }
+ },
+ "resnet50": {
+  "tp": 5779,
+  "fp": 482,
+  "fn": 7696,
+  "tn": 11004,
+  "precision": 92.30154927327902,
+  "recall": 42.88682745825603,
+  "fpr": 4.196413024551628,
+  "recall_at_1pct_fpr": 28.69016697588126,
+  "f1": 58.56303202269964,
+  "auroc": 0.8343800648494561,
+  "precision_ci": [
+   91.67593328038126,
+   92.92913133898577
+  ],
+  "recall_ci": [
+   42.04081632653061,
+   43.71799628942486
+  ],
+  "fpr_ci": [
+   3.8394567299320914,
+   4.553369319171165
+  ],
+  "recall_at_1pct_fpr_ci": [
+   27.07977736549165,
+   30.352504638218925
+  ],
+  "f1_ci": [
+   57.7569043851141,
+   59.3606383515984
+  ],
+  "auroc_ci": [
+   0.8297779243715911,
+   0.8395028262203208
+  ],
+  "per_set": {
+   "aigibench-blip": {
+    "generated": 400,
+    "real": 400,
+    "tp": 398,
+    "fp": 2
+   },
+   "aigibench-dalle-3": {
+    "generated": 440,
+    "real": 412,
+    "tp": 41,
+    "fp": 20
+   },
+   "aigibench-flux1-dev": {
+    "generated": 440,
+    "real": 419,
+    "tp": 316,
+    "fp": 19
+   },
+   "aigibench-glide": {
+    "generated": 397,
+    "real": 386,
+    "tp": 260,
+    "fp": 16
+   },
+   "aigibench-imagen3": {
+    "generated": 450,
+    "real": 411,
+    "tp": 120,
+    "fp": 17
+   },
+   "aigibench-infinite-id": {
+    "generated": 400,
+    "real": 365,
+    "tp": 17,
+    "fp": 15
+   },
+   "aigibench-instantid": {
+    "generated": 400,
+    "real": 372,
+    "tp": 115,
+    "fp": 15
+   },
+   "aigibench-ip-adapter": {
+    "generated": 400,
+    "real": 368,
+    "tp": 120,
+    "fp": 19
+   },
+   "aigibench-midjourney": {
+    "generated": 199,
+    "real": 152,
+    "tp": 37,
+    "fp": 12
+   },
+   "aigibench-photomaker": {
+    "generated": 400,
+    "real": 369,
+    "tp": 5,
+    "fp": 18
+   },
+   "aigibench-progan": {
+    "generated": 450,
+    "real": 447,
+    "tp": 443,
+    "fp": 0
+   },
+   "aigibench-r3gan": {
+    "generated": 400,
+    "real": 365,
+    "tp": 5,
+    "fp": 18
+   },
+   "aigibench-sd3": {
+    "generated": 450,
+    "real": 420,
+    "tp": 144,
+    "fp": 18
+   },
+   "aigibench-sdxl": {
+    "generated": 450,
+    "real": 0,
+    "tp": 220,
+    "fp": 0
+   },
+   "aigibench-stylegan-xl": {
+    "generated": 400,
+    "real": 373,
+    "tp": 100,
+    "fp": 21
+   },
+   "aigibench-stylegan3": {
+    "generated": 400,
+    "real": 361,
+    "tp": 162,
+    "fp": 11
+   },
+   "aigibench-styleswim": {
+    "generated": 400,
+    "real": 367,
+    "tp": 295,
+    "fp": 16
+   },
+   "classic-biggan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 55,
+    "fp": 3
+   },
+   "classic-crn": {
+    "generated": 600,
+    "real": 600,
+    "tp": 600,
+    "fp": 217
+   },
+   "classic-cyclegan": {
+    "generated": 300,
+    "real": 299,
+    "tp": 30,
+    "fp": 0
+   },
+   "classic-deepfake": {
+    "generated": 450,
+    "real": 600,
+    "tp": 32,
+    "fp": 11
+   },
+   "classic-gaugan": {
+    "generated": 600,
+    "real": 600,
+    "tp": 3,
+    "fp": 1
+   },
+   "classic-imle": {
+    "generated": 600,
+    "real": 0,
+    "tp": 597,
+    "fp": 0
+   },
+   "classic-stargan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 515,
+    "fp": 0
+   },
+   "classic-stylegan": {
+    "generated": 600,
+    "real": 564,
+    "tp": 333,
+    "fp": 0
+   },
+   "classic-stylegan2": {
+    "generated": 828,
+    "real": 730,
+    "tp": 454,
+    "fp": 1
+   },
+   "sofake-ood": {
+    "generated": 1541,
+    "real": 1026,
+    "tp": 362,
+    "fp": 12
+   }
+  },
+  "coverage": {
+   "errors": 0,
+   "generated": 0,
+   "kinds": {}
+  }
+ },
+ "npr": {
+  "tp": 7170,
+  "fp": 904,
+  "fn": 6305,
+  "tn": 10582,
+  "precision": 88.80356700520188,
+  "recall": 53.20964749536178,
+  "fpr": 7.870450983806373,
+  "recall_at_1pct_fpr": 21.602968460111317,
+  "f1": 66.54601141584297,
+  "auroc": 0.8709676505430343,
+  "precision_ci": [
+   88.14895681707908,
+   89.43531446929445
+  ],
+  "recall_ci": [
+   52.34879406307978,
+   54.08534322820037
+  ],
+  "fpr_ci": [
+   7.391607173950897,
+   8.366707295838411
+  ],
+  "recall_at_1pct_fpr_ci": [
+   19.95547309833024,
+   23.26530612244898
+  ],
+  "f1_ci": [
+   65.81532416502947,
+   67.28583310230108
+  ],
+  "auroc_ci": [
+   0.8665502021174766,
+   0.8752616704953712
+  ],
+  "per_set": {
+   "aigibench-blip": {
+    "generated": 400,
+    "real": 400,
+    "tp": 400,
+    "fp": 11
+   },
+   "aigibench-dalle-3": {
+    "generated": 440,
+    "real": 412,
+    "tp": 85,
+    "fp": 22
+   },
+   "aigibench-flux1-dev": {
+    "generated": 440,
+    "real": 419,
+    "tp": 431,
+    "fp": 27
+   },
+   "aigibench-glide": {
+    "generated": 397,
+    "real": 386,
+    "tp": 292,
+    "fp": 21
+   },
+   "aigibench-imagen3": {
+    "generated": 450,
+    "real": 411,
+    "tp": 345,
+    "fp": 24
+   },
+   "aigibench-infinite-id": {
+    "generated": 400,
+    "real": 365,
+    "tp": 144,
+    "fp": 32
+   },
+   "aigibench-instantid": {
+    "generated": 400,
+    "real": 372,
+    "tp": 140,
+    "fp": 23
+   },
+   "aigibench-ip-adapter": {
+    "generated": 400,
+    "real": 368,
+    "tp": 279,
+    "fp": 22
+   },
+   "aigibench-midjourney": {
+    "generated": 199,
+    "real": 152,
+    "tp": 107,
+    "fp": 14
+   },
+   "aigibench-photomaker": {
+    "generated": 400,
+    "real": 369,
+    "tp": 16,
+    "fp": 27
+   },
+   "aigibench-progan": {
+    "generated": 450,
+    "real": 447,
+    "tp": 443,
+    "fp": 0
+   },
+   "aigibench-r3gan": {
+    "generated": 400,
+    "real": 365,
+    "tp": 30,
+    "fp": 26
+   },
+   "aigibench-sd3": {
+    "generated": 450,
+    "real": 420,
+    "tp": 399,
+    "fp": 25
+   },
+   "aigibench-sdxl": {
+    "generated": 450,
+    "real": 0,
+    "tp": 347,
+    "fp": 0
+   },
+   "aigibench-stylegan-xl": {
+    "generated": 400,
+    "real": 373,
+    "tp": 115,
+    "fp": 26
+   },
+   "aigibench-stylegan3": {
+    "generated": 400,
+    "real": 361,
+    "tp": 241,
+    "fp": 16
+   },
+   "aigibench-styleswim": {
+    "generated": 400,
+    "real": 367,
+    "tp": 330,
+    "fp": 19
+   },
+   "classic-biggan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 87,
+    "fp": 5
+   },
+   "classic-crn": {
+    "generated": 600,
+    "real": 600,
+    "tp": 600,
+    "fp": 549
+   },
+   "classic-cyclegan": {
+    "generated": 300,
+    "real": 299,
+    "tp": 91,
+    "fp": 0
+   },
+   "classic-deepfake": {
+    "generated": 450,
+    "real": 600,
+    "tp": 0,
+    "fp": 0
+   },
+   "classic-gaugan": {
+    "generated": 600,
+    "real": 600,
+    "tp": 8,
+    "fp": 0
+   },
+   "classic-imle": {
+    "generated": 600,
+    "real": 0,
+    "tp": 598,
+    "fp": 0
+   },
+   "classic-stargan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 36,
+    "fp": 0
+   },
+   "classic-stylegan": {
+    "generated": 600,
+    "real": 564,
+    "tp": 398,
+    "fp": 0
+   },
+   "classic-stylegan2": {
+    "generated": 828,
+    "real": 730,
+    "tp": 481,
+    "fp": 0
+   },
+   "sofake-ood": {
+    "generated": 1541,
+    "real": 1026,
+    "tp": 727,
+    "fp": 15
+   }
+  },
+  "coverage": {
+   "errors": 0,
+   "generated": 0,
+   "kinds": {}
+  }
+ },
+ "dffreq": {
+  "tp": 11633,
+  "fp": 1605,
+  "fn": 1842,
+  "tn": 9881,
+  "precision": 87.87581205620184,
+  "recall": 86.33024118738405,
+  "fpr": 13.973532996691624,
+  "recall_at_1pct_fpr": 30.923933209647494,
+  "f1": 87.09617040392318,
+  "auroc": 0.9071337664599026,
+  "precision_ci": [
+   87.39791713493669,
+   88.3685570928995
+  ],
+  "recall_ci": [
+   85.75881261595548,
+   86.93135435992579
+  ],
+  "fpr_ci": [
+   13.346682918335365,
+   14.609089326136166
+  ],
+  "recall_at_1pct_fpr_ci": [
+   28.927643784786643,
+   33.172541743970314
+  ],
+  "f1_ci": [
+   86.69714457018661,
+   87.51676851989865
+  ],
+  "auroc_ci": [
+   0.9032801342087181,
+   0.9111182250748431
+  ],
+  "per_set": {
+   "aigibench-blip": {
+    "generated": 400,
+    "real": 400,
+    "tp": 400,
+    "fp": 7
+   },
+   "aigibench-dalle-3": {
+    "generated": 440,
+    "real": 412,
+    "tp": 9,
+    "fp": 33
+   },
+   "aigibench-flux1-dev": {
+    "generated": 440,
+    "real": 419,
+    "tp": 432,
+    "fp": 38
+   },
+   "aigibench-glide": {
+    "generated": 397,
+    "real": 386,
+    "tp": 382,
+    "fp": 32
+   },
+   "aigibench-imagen3": {
+    "generated": 450,
+    "real": 411,
+    "tp": 434,
+    "fp": 47
+   },
+   "aigibench-infinite-id": {
+    "generated": 400,
+    "real": 365,
+    "tp": 354,
+    "fp": 33
+   },
+   "aigibench-instantid": {
+    "generated": 400,
+    "real": 372,
+    "tp": 399,
+    "fp": 30
+   },
+   "aigibench-ip-adapter": {
+    "generated": 400,
+    "real": 368,
+    "tp": 389,
+    "fp": 40
+   },
+   "aigibench-midjourney": {
+    "generated": 199,
+    "real": 152,
+    "tp": 194,
+    "fp": 40
+   },
+   "aigibench-photomaker": {
+    "generated": 400,
+    "real": 369,
+    "tp": 384,
+    "fp": 25
+   },
+   "aigibench-progan": {
+    "generated": 450,
+    "real": 447,
+    "tp": 449,
+    "fp": 0
+   },
+   "aigibench-r3gan": {
+    "generated": 400,
+    "real": 365,
+    "tp": 398,
+    "fp": 33
+   },
+   "aigibench-sd3": {
+    "generated": 450,
+    "real": 420,
+    "tp": 443,
+    "fp": 30
+   },
+   "aigibench-sdxl": {
+    "generated": 450,
+    "real": 0,
+    "tp": 449,
+    "fp": 0
+   },
+   "aigibench-stylegan-xl": {
+    "generated": 400,
+    "real": 373,
+    "tp": 292,
+    "fp": 31
+   },
+   "aigibench-stylegan3": {
+    "generated": 400,
+    "real": 361,
+    "tp": 375,
+    "fp": 21
+   },
+   "aigibench-styleswim": {
+    "generated": 400,
+    "real": 367,
+    "tp": 398,
+    "fp": 40
+   },
+   "classic-biggan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 536,
+    "fp": 154
+   },
+   "classic-crn": {
+    "generated": 600,
+    "real": 600,
+    "tp": 600,
+    "fp": 592
+   },
+   "classic-cyclegan": {
+    "generated": 300,
+    "real": 299,
+    "tp": 300,
+    "fp": 4
+   },
+   "classic-deepfake": {
+    "generated": 450,
+    "real": 600,
+    "tp": 232,
+    "fp": 156
+   },
+   "classic-gaugan": {
+    "generated": 600,
+    "real": 600,
+    "tp": 600,
+    "fp": 159
+   },
+   "classic-imle": {
+    "generated": 600,
+    "real": 0,
+    "tp": 600,
+    "fp": 0
+   },
+   "classic-stargan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 529,
+    "fp": 49
+   },
+   "classic-stylegan": {
+    "generated": 600,
+    "real": 564,
+    "tp": 597,
+    "fp": 1
+   },
+   "classic-stylegan2": {
+    "generated": 828,
+    "real": 730,
+    "tp": 828,
+    "fp": 0
+   },
+   "sofake-ood": {
+    "generated": 1541,
+    "real": 1026,
+    "tp": 630,
+    "fp": 10
+   }
+  },
+  "coverage": {
+   "errors": 0,
+   "generated": 0,
+   "kinds": {}
+  }
+ },
+ "freqnet": {
+  "tp": 10522,
+  "fp": 2750,
+  "fn": 2953,
+  "tn": 8736,
+  "precision": 79.27968655816757,
+  "recall": 78.08534322820037,
+  "fpr": 23.94219049277381,
+  "recall_at_1pct_fpr": 21.038961038961038,
+  "f1": 78.67798257748532,
+  "auroc": 0.8545855776024179,
+  "precision_ci": [
+   78.74962428614367,
+   79.83614019116978
+  ],
+  "recall_ci": [
+   77.38033395176252,
+   78.8200371057514
+  ],
+  "fpr_ci": [
+   23.16733414591677,
+   24.717046839630854
+  ],
+  "recall_at_1pct_fpr_ci": [
+   19.473098330241186,
+   22.53061224489796
+  ],
+  "f1_ci": [
+   78.18405456781841,
+   79.1951800059506
+  ],
+  "auroc_ci": [
+   0.8502556794962457,
+   0.8592463713993029
+  ],
+  "per_set": {
+   "aigibench-blip": {
+    "generated": 400,
+    "real": 400,
+    "tp": 400,
+    "fp": 54
+   },
+   "aigibench-dalle-3": {
+    "generated": 440,
+    "real": 412,
+    "tp": 294,
+    "fp": 140
+   },
+   "aigibench-flux1-dev": {
+    "generated": 440,
+    "real": 419,
+    "tp": 414,
+    "fp": 133
+   },
+   "aigibench-glide": {
+    "generated": 397,
+    "real": 386,
+    "tp": 324,
+    "fp": 114
+   },
+   "aigibench-imagen3": {
+    "generated": 450,
+    "real": 411,
+    "tp": 366,
+    "fp": 150
+   },
+   "aigibench-infinite-id": {
+    "generated": 400,
+    "real": 365,
+    "tp": 366,
+    "fp": 135
+   },
+   "aigibench-instantid": {
+    "generated": 400,
+    "real": 372,
+    "tp": 376,
+    "fp": 121
+   },
+   "aigibench-ip-adapter": {
+    "generated": 400,
+    "real": 368,
+    "tp": 363,
+    "fp": 133
+   },
+   "aigibench-midjourney": {
+    "generated": 199,
+    "real": 152,
+    "tp": 171,
+    "fp": 109
+   },
+   "aigibench-photomaker": {
+    "generated": 400,
+    "real": 369,
+    "tp": 354,
+    "fp": 118
+   },
+   "aigibench-progan": {
+    "generated": 450,
+    "real": 447,
+    "tp": 448,
+    "fp": 2
+   },
+   "aigibench-r3gan": {
+    "generated": 400,
+    "real": 365,
+    "tp": 245,
+    "fp": 132
+   },
+   "aigibench-sd3": {
+    "generated": 450,
+    "real": 420,
+    "tp": 401,
+    "fp": 145
+   },
+   "aigibench-sdxl": {
+    "generated": 450,
+    "real": 0,
+    "tp": 447,
+    "fp": 0
+   },
+   "aigibench-stylegan-xl": {
+    "generated": 400,
+    "real": 373,
+    "tp": 378,
+    "fp": 128
+   },
+   "aigibench-stylegan3": {
+    "generated": 400,
+    "real": 361,
+    "tp": 393,
+    "fp": 101
+   },
+   "aigibench-styleswim": {
+    "generated": 400,
+    "real": 367,
+    "tp": 391,
+    "fp": 126
+   },
+   "classic-biggan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 288,
+    "fp": 37
+   },
+   "classic-crn": {
+    "generated": 600,
+    "real": 600,
+    "tp": 600,
+    "fp": 589
+   },
+   "classic-cyclegan": {
+    "generated": 300,
+    "real": 299,
+    "tp": 172,
+    "fp": 1
+   },
+   "classic-deepfake": {
+    "generated": 450,
+    "real": 600,
+    "tp": 173,
+    "fp": 5
+   },
+   "classic-gaugan": {
+    "generated": 600,
+    "real": 600,
+    "tp": 63,
+    "fp": 36
+   },
+   "classic-imle": {
+    "generated": 600,
+    "real": 0,
+    "tp": 600,
+    "fp": 0
+   },
+   "classic-stargan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 473,
+    "fp": 0
+   },
+   "classic-stylegan": {
+    "generated": 600,
+    "real": 564,
+    "tp": 442,
+    "fp": 6
+   },
+   "classic-stylegan2": {
+    "generated": 828,
+    "real": 730,
+    "tp": 558,
+    "fp": 10
+   },
+   "sofake-ood": {
+    "generated": 1541,
+    "real": 1026,
+    "tp": 1022,
+    "fp": 225
+   }
+  },
+  "coverage": {
+   "errors": 0,
+   "generated": 0,
+   "kinds": {}
+  }
+ },
+ "fatformer": {
+  "tp": 8946,
+  "fp": 1025,
+  "fn": 4529,
+  "tn": 10461,
+  "precision": 89.72018854678568,
+  "recall": 66.3896103896104,
+  "fpr": 8.923907365488422,
+  "recall_at_1pct_fpr": 51.95547309833024,
+  "f1": 76.31152435383434,
+  "auroc": 0.8286423449439295,
+  "precision_ci": [
+   89.16290726817043,
+   90.28181727008324
+  ],
+  "recall_ci": [
+   65.56586270871985,
+   67.22820037105751
+  ],
+  "fpr_ci": [
+   8.392826049103256,
+   9.454988681873585
+  ],
+  "recall_at_1pct_fpr_ci": [
+   50.968460111317256,
+   53.4025974025974
+  ],
+  "f1_ci": [
+   75.72732336432581,
+   76.960223662473
+  ],
+  "auroc_ci": [
+   0.8235351514483874,
+   0.8339313973258402
+  ],
+  "per_set": {
+   "aigibench-blip": {
+    "generated": 400,
+    "real": 400,
+    "tp": 281,
+    "fp": 9
+   },
+   "aigibench-dalle-3": {
+    "generated": 440,
+    "real": 412,
+    "tp": 53,
+    "fp": 41
+   },
+   "aigibench-flux1-dev": {
+    "generated": 440,
+    "real": 419,
+    "tp": 37,
+    "fp": 43
+   },
+   "aigibench-glide": {
+    "generated": 397,
+    "real": 386,
+    "tp": 313,
+    "fp": 29
+   },
+   "aigibench-imagen3": {
+    "generated": 450,
+    "real": 411,
+    "tp": 27,
+    "fp": 51
+   },
+   "aigibench-infinite-id": {
+    "generated": 400,
+    "real": 365,
+    "tp": 316,
+    "fp": 34
+   },
+   "aigibench-instantid": {
+    "generated": 400,
+    "real": 372,
+    "tp": 196,
+    "fp": 30
+   },
+   "aigibench-ip-adapter": {
+    "generated": 400,
+    "real": 368,
+    "tp": 176,
+    "fp": 47
+   },
+   "aigibench-midjourney": {
+    "generated": 199,
+    "real": 152,
+    "tp": 35,
+    "fp": 40
+   },
+   "aigibench-photomaker": {
+    "generated": 400,
+    "real": 369,
+    "tp": 14,
+    "fp": 32
+   },
+   "aigibench-progan": {
+    "generated": 450,
+    "real": 447,
+    "tp": 449,
+    "fp": 0
+   },
+   "aigibench-r3gan": {
+    "generated": 400,
+    "real": 365,
+    "tp": 397,
+    "fp": 39
+   },
+   "aigibench-sd3": {
+    "generated": 450,
+    "real": 420,
+    "tp": 181,
+    "fp": 38
+   },
+   "aigibench-sdxl": {
+    "generated": 450,
+    "real": 0,
+    "tp": 277,
+    "fp": 0
+   },
+   "aigibench-stylegan-xl": {
+    "generated": 400,
+    "real": 373,
+    "tp": 394,
+    "fp": 45
+   },
+   "aigibench-stylegan3": {
+    "generated": 400,
+    "real": 361,
+    "tp": 369,
+    "fp": 43
+   },
+   "aigibench-styleswim": {
+    "generated": 400,
+    "real": 367,
+    "tp": 398,
+    "fp": 42
+   },
+   "classic-biggan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 540,
+    "fp": 9
+   },
+   "classic-crn": {
+    "generated": 600,
+    "real": 600,
+    "tp": 600,
+    "fp": 355
+   },
+   "classic-cyclegan": {
+    "generated": 300,
+    "real": 299,
+    "tp": 300,
+    "fp": 3
+   },
+   "classic-deepfake": {
+    "generated": 450,
+    "real": 600,
+    "tp": 383,
+    "fp": 3
+   },
+   "classic-gaugan": {
+    "generated": 600,
+    "real": 600,
+    "tp": 600,
+    "fp": 0
+   },
+   "classic-imle": {
+    "generated": 600,
+    "real": 0,
+    "tp": 600,
+    "fp": 0
+   },
+   "classic-stargan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 540,
+    "fp": 2
+   },
+   "classic-stylegan": {
+    "generated": 600,
+    "real": 564,
+    "tp": 557,
+    "fp": 0
+   },
+   "classic-stylegan2": {
+    "generated": 828,
+    "real": 730,
+    "tp": 812,
+    "fp": 0
+   },
+   "sofake-ood": {
+    "generated": 1541,
+    "real": 1026,
+    "tp": 101,
+    "fp": 90
+   }
+  },
+  "coverage": {
+   "errors": 0,
+   "generated": 0,
+   "kinds": {}
+  }
+ },
+ "rine": {
+  "tp": 8091,
+  "fp": 542,
+  "fn": 5384,
+  "tn": 10944,
+  "precision": 93.72176531912429,
+  "recall": 60.04452690166976,
+  "fpr": 4.718788089848511,
+  "recall_at_1pct_fpr": 50.74582560296846,
+  "f1": 73.19522344852543,
+  "auroc": 0.8542132375721092,
+  "precision_ci": [
+   93.25530188897902,
+   94.22780609221287
+  ],
+  "recall_ci": [
+   59.22077922077922,
+   60.91280148423006
+  ],
+  "fpr_ci": [
+   4.327006790875849,
+   5.1018631377328925
+  ],
+  "recall_at_1pct_fpr_ci": [
+   49.12059369202226,
+   52.11873840445269
+  ],
+  "f1_ci": [
+   72.54741809601597,
+   73.86932407449159
+  ],
+  "auroc_ci": [
+   0.8497780923586252,
+   0.8590114124575954
+  ],
+  "per_set": {
+   "aigibench-blip": {
+    "generated": 400,
+    "real": 400,
+    "tp": 342,
+    "fp": 3
+   },
+   "aigibench-dalle-3": {
+    "generated": 440,
+    "real": 412,
+    "tp": 31,
+    "fp": 22
+   },
+   "aigibench-flux1-dev": {
+    "generated": 440,
+    "real": 419,
+    "tp": 39,
+    "fp": 17
+   },
+   "aigibench-glide": {
+    "generated": 397,
+    "real": 386,
+    "tp": 248,
+    "fp": 20
+   },
+   "aigibench-imagen3": {
+    "generated": 450,
+    "real": 411,
+    "tp": 9,
+    "fp": 23
+   },
+   "aigibench-infinite-id": {
+    "generated": 400,
+    "real": 365,
+    "tp": 138,
+    "fp": 15
+   },
+   "aigibench-instantid": {
+    "generated": 400,
+    "real": 372,
+    "tp": 8,
+    "fp": 27
+   },
+   "aigibench-ip-adapter": {
+    "generated": 400,
+    "real": 368,
+    "tp": 98,
+    "fp": 21
+   },
+   "aigibench-midjourney": {
+    "generated": 199,
+    "real": 152,
+    "tp": 34,
+    "fp": 14
+   },
+   "aigibench-photomaker": {
+    "generated": 400,
+    "real": 369,
+    "tp": 7,
+    "fp": 15
+   },
+   "aigibench-progan": {
+    "generated": 450,
+    "real": 447,
+    "tp": 450,
+    "fp": 0
+   },
+   "aigibench-r3gan": {
+    "generated": 400,
+    "real": 365,
+    "tp": 399,
+    "fp": 14
+   },
+   "aigibench-sd3": {
+    "generated": 450,
+    "real": 420,
+    "tp": 186,
+    "fp": 19
+   },
+   "aigibench-sdxl": {
+    "generated": 450,
+    "real": 0,
+    "tp": 229,
+    "fp": 0
+   },
+   "aigibench-stylegan-xl": {
+    "generated": 400,
+    "real": 373,
+    "tp": 394,
+    "fp": 20
+   },
+   "aigibench-stylegan3": {
+    "generated": 400,
+    "real": 361,
+    "tp": 340,
+    "fp": 17
+   },
+   "aigibench-styleswim": {
+    "generated": 400,
+    "real": 367,
+    "tp": 399,
+    "fp": 18
+   },
+   "classic-biggan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 537,
+    "fp": 3
+   },
+   "classic-crn": {
+    "generated": 600,
+    "real": 600,
+    "tp": 580,
+    "fp": 115
+   },
+   "classic-cyclegan": {
+    "generated": 300,
+    "real": 299,
+    "tp": 300,
+    "fp": 5
+   },
+   "classic-deepfake": {
+    "generated": 450,
+    "real": 600,
+    "tp": 275,
+    "fp": 5
+   },
+   "classic-gaugan": {
+    "generated": 600,
+    "real": 600,
+    "tp": 600,
+    "fp": 2
+   },
+   "classic-imle": {
+    "generated": 600,
+    "real": 0,
+    "tp": 600,
+    "fp": 0
+   },
+   "classic-stargan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 540,
+    "fp": 3
+   },
+   "classic-stylegan": {
+    "generated": 600,
+    "real": 564,
+    "tp": 450,
+    "fp": 0
+   },
+   "classic-stylegan2": {
+    "generated": 828,
+    "real": 730,
+    "tp": 738,
+    "fp": 0
+   },
+   "sofake-ood": {
+    "generated": 1541,
+    "real": 1026,
+    "tp": 120,
+    "fp": 144
+   }
+  },
+  "coverage": {
+   "errors": 0,
+   "generated": 0,
+   "kinds": {}
+  }
+ },
+ "univfd": {
+  "tp": 5398,
+  "fp": 574,
+  "fn": 8077,
+  "tn": 10912,
+  "precision": 90.38847957133288,
+  "recall": 40.05936920222634,
+  "fpr": 4.997388124673516,
+  "recall_at_1pct_fpr": 27.896103896103895,
+  "f1": 55.514989458528305,
+  "auroc": 0.7474196448560271,
+  "precision_ci": [
+   89.66722129783693,
+   91.0702113156101
+  ],
+  "recall_ci": [
+   39.28014842300556,
+   40.868274582560296
+  ],
+  "fpr_ci": [
+   4.623019327877416,
+   5.415288176911022
+  ],
+  "recall_at_1pct_fpr_ci": [
+   26.32282003710575,
+   29.172541743970314
+  ],
+  "f1_ci": [
+   54.706064676102905,
+   56.328660595518265
+  ],
+  "auroc_ci": [
+   0.7413493655420473,
+   0.7534284958344062
+  ],
+  "per_set": {
+   "aigibench-blip": {
+    "generated": 400,
+    "real": 400,
+    "tp": 91,
+    "fp": 19
+   },
+   "aigibench-dalle-3": {
+    "generated": 440,
+    "real": 412,
+    "tp": 47,
+    "fp": 18
+   },
+   "aigibench-flux1-dev": {
+    "generated": 440,
+    "real": 419,
+    "tp": 3,
+    "fp": 23
+   },
+   "aigibench-glide": {
+    "generated": 397,
+    "real": 386,
+    "tp": 95,
+    "fp": 26
+   },
+   "aigibench-imagen3": {
+    "generated": 450,
+    "real": 411,
+    "tp": 27,
+    "fp": 22
+   },
+   "aigibench-infinite-id": {
+    "generated": 400,
+    "real": 365,
+    "tp": 118,
+    "fp": 21
+   },
+   "aigibench-instantid": {
+    "generated": 400,
+    "real": 372,
+    "tp": 22,
+    "fp": 15
+   },
+   "aigibench-ip-adapter": {
+    "generated": 400,
+    "real": 368,
+    "tp": 32,
+    "fp": 22
+   },
+   "aigibench-midjourney": {
+    "generated": 199,
+    "real": 152,
+    "tp": 21,
+    "fp": 2
+   },
+   "aigibench-photomaker": {
+    "generated": 400,
+    "real": 369,
+    "tp": 28,
+    "fp": 7
+   },
+   "aigibench-progan": {
+    "generated": 450,
+    "real": 447,
+    "tp": 449,
+    "fp": 1
+   },
+   "aigibench-r3gan": {
+    "generated": 400,
+    "real": 365,
+    "tp": 267,
+    "fp": 19
+   },
+   "aigibench-sd3": {
+    "generated": 450,
+    "real": 420,
+    "tp": 73,
+    "fp": 16
+   },
+   "aigibench-sdxl": {
+    "generated": 450,
+    "real": 0,
+    "tp": 105,
+    "fp": 0
+   },
+   "aigibench-stylegan-xl": {
+    "generated": 400,
+    "real": 373,
+    "tp": 267,
+    "fp": 24
+   },
+   "aigibench-stylegan3": {
+    "generated": 400,
+    "real": 361,
+    "tp": 128,
+    "fp": 19
+   },
+   "aigibench-styleswim": {
+    "generated": 400,
+    "real": 367,
+    "tp": 306,
+    "fp": 19
+   },
+   "classic-biggan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 495,
+    "fp": 5
+   },
+   "classic-crn": {
+    "generated": 600,
+    "real": 600,
+    "tp": 78,
+    "fp": 0
+   },
+   "classic-cyclegan": {
+    "generated": 300,
+    "real": 299,
+    "tp": 294,
+    "fp": 4
+   },
+   "classic-deepfake": {
+    "generated": 450,
+    "real": 600,
+    "tp": 186,
+    "fp": 32
+   },
+   "classic-gaugan": {
+    "generated": 600,
+    "real": 600,
+    "tp": 597,
+    "fp": 2
+   },
+   "classic-imle": {
+    "generated": 600,
+    "real": 0,
+    "tp": 228,
+    "fp": 0
+   },
+   "classic-stargan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 523,
+    "fp": 29
+   },
+   "classic-stylegan": {
+    "generated": 600,
+    "real": 564,
+    "tp": 412,
+    "fp": 3
+   },
+   "classic-stylegan2": {
+    "generated": 828,
+    "real": 730,
+    "tp": 433,
+    "fp": 1
+   },
+   "sofake-ood": {
+    "generated": 1541,
+    "real": 1026,
+    "tp": 73,
+    "fp": 225
+   }
+  },
+  "coverage": {
+   "errors": 0,
+   "generated": 0,
+   "kinds": {}
+  }
+ },
+ "clip": {
+  "tp": 7701,
+  "fp": 3568,
+  "fn": 5774,
+  "tn": 7918,
+  "precision": 68.3379181826249,
+  "recall": 57.150278293135436,
+  "fpr": 31.063903882987987,
+  "recall_at_1pct_fpr": 6.159554730983302,
+  "f1": 62.245392822502424,
+  "auroc": 0.7090383840681097,
+  "precision_ci": [
+   67.68121041520057,
+   69.00133155792277
+  ],
+  "recall_ci": [
+   56.311688311688314,
+   57.9443413729128
+  ],
+  "fpr_ci": [
+   30.245516280689536,
+   31.90841023855128
+  ],
+  "recall_at_1pct_fpr_ci": [
+   5.224489795918367,
+   7.332096474953618
+  ],
+  "f1_ci": [
+   61.56843643448612,
+   62.881744658592524
+  ],
+  "auroc_ci": [
+   0.70256451590498,
+   0.71526198062528
+  ],
+  "per_set": {
+   "aigibench-blip": {
+    "generated": 400,
+    "real": 400,
+    "tp": 187,
+    "fp": 156
+   },
+   "aigibench-dalle-3": {
+    "generated": 440,
+    "real": 412,
+    "tp": 259,
+    "fp": 91
+   },
+   "aigibench-flux1-dev": {
+    "generated": 440,
+    "real": 419,
+    "tp": 138,
+    "fp": 95
+   },
+   "aigibench-glide": {
+    "generated": 397,
+    "real": 386,
+    "tp": 387,
+    "fp": 105
+   },
+   "aigibench-imagen3": {
+    "generated": 450,
+    "real": 411,
+    "tp": 68,
+    "fp": 116
+   },
+   "aigibench-infinite-id": {
+    "generated": 400,
+    "real": 365,
+    "tp": 307,
+    "fp": 83
+   },
+   "aigibench-instantid": {
+    "generated": 400,
+    "real": 372,
+    "tp": 289,
+    "fp": 112
+   },
+   "aigibench-ip-adapter": {
+    "generated": 400,
+    "real": 368,
+    "tp": 221,
+    "fp": 96
+   },
+   "aigibench-midjourney": {
+    "generated": 199,
+    "real": 152,
+    "tp": 17,
+    "fp": 5
+   },
+   "aigibench-photomaker": {
+    "generated": 400,
+    "real": 369,
+    "tp": 182,
+    "fp": 101
+   },
+   "aigibench-progan": {
+    "generated": 450,
+    "real": 447,
+    "tp": 447,
+    "fp": 251
+   },
+   "aigibench-r3gan": {
+    "generated": 400,
+    "real": 365,
+    "tp": 271,
+    "fp": 100
+   },
+   "aigibench-sd3": {
+    "generated": 450,
+    "real": 420,
+    "tp": 260,
+    "fp": 85
+   },
+   "aigibench-sdxl": {
+    "generated": 450,
+    "real": 0,
+    "tp": 272,
+    "fp": 0
+   },
+   "aigibench-stylegan-xl": {
+    "generated": 400,
+    "real": 373,
+    "tp": 186,
+    "fp": 94
+   },
+   "aigibench-stylegan3": {
+    "generated": 400,
+    "real": 361,
+    "tp": 129,
+    "fp": 58
+   },
+   "aigibench-styleswim": {
+    "generated": 400,
+    "real": 367,
+    "tp": 298,
+    "fp": 78
+   },
+   "classic-biggan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 426,
+    "fp": 173
+   },
+   "classic-crn": {
+    "generated": 600,
+    "real": 600,
+    "tp": 48,
+    "fp": 10
+   },
+   "classic-cyclegan": {
+    "generated": 300,
+    "real": 299,
+    "tp": 292,
+    "fp": 64
+   },
+   "classic-deepfake": {
+    "generated": 450,
+    "real": 600,
+    "tp": 447,
+    "fp": 590
+   },
+   "classic-gaugan": {
+    "generated": 600,
+    "real": 600,
+    "tp": 487,
+    "fp": 83
+   },
+   "classic-imle": {
+    "generated": 600,
+    "real": 0,
+    "tp": 58,
+    "fp": 0
+   },
+   "classic-stargan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 533,
+    "fp": 487
+   },
+   "classic-stylegan": {
+    "generated": 600,
+    "real": 564,
+    "tp": 448,
+    "fp": 186
+   },
+   "classic-stylegan2": {
+    "generated": 828,
+    "real": 730,
+    "tp": 632,
+    "fp": 233
+   },
+   "sofake-ood": {
+    "generated": 1541,
+    "real": 1026,
+    "tp": 412,
+    "fp": 116
+   }
+  },
+  "coverage": {
+   "errors": 0,
+   "generated": 0,
+   "kinds": {},
+   "fusion_with_dmimage": {
+    "tp": 10578,
+    "fp": 3757,
+    "fn": 2897,
+    "tn": 7729,
+    "precision": 73.79141960237182,
+    "recall": 78.50092764378479,
+    "fpr": 32.709385338673165,
+    "recall_at_1pct_fpr": 32.28200371057514,
+    "f1": 76.07335490830637,
+    "auroc": 0.8358671959119709
+   }
+  }
+ },
+ "dmimage": {
+  "tp": 5322,
+  "fp": 338,
+  "fn": 8153,
+  "tn": 11148,
+  "precision": 94.02826855123675,
+  "recall": 39.49536178107606,
+  "fpr": 2.9427128678391083,
+  "recall_at_1pct_fpr": 32.77179962894249,
+  "f1": 55.62581656650118,
+  "auroc": 0.7930259084464204,
+  "precision_ci": [
+   93.42590965020214,
+   94.59317585301837
+  ],
+  "recall_ci": [
+   38.61966604823748,
+   40.30426716141002
+  ],
+  "fpr_ci": [
+   2.6467003308375414,
+   3.2561379070172385
+  ],
+  "recall_at_1pct_fpr_ci": [
+   31.695732838589983,
+   33.91465677179963
+  ],
+  "f1_ci": [
+   54.748661979221325,
+   56.443634470190055
+  ],
+  "auroc_ci": [
+   0.7876210516182158,
+   0.7984340442523075
+  ],
+  "per_set": {
+   "aigibench-blip": {
+    "generated": 400,
+    "real": 400,
+    "tp": 400,
+    "fp": 4
+   },
+   "aigibench-dalle-3": {
+    "generated": 440,
+    "real": 412,
+    "tp": 349,
+    "fp": 1
+   },
+   "aigibench-flux1-dev": {
+    "generated": 440,
+    "real": 419,
+    "tp": 265,
+    "fp": 2
+   },
+   "aigibench-glide": {
+    "generated": 397,
+    "real": 386,
+    "tp": 69,
+    "fp": 2
+   },
+   "aigibench-imagen3": {
+    "generated": 450,
+    "real": 411,
+    "tp": 444,
+    "fp": 0
+   },
+   "aigibench-infinite-id": {
+    "generated": 400,
+    "real": 365,
+    "tp": 365,
+    "fp": 1
+   },
+   "aigibench-instantid": {
+    "generated": 400,
+    "real": 372,
+    "tp": 397,
+    "fp": 1
+   },
+   "aigibench-ip-adapter": {
+    "generated": 400,
+    "real": 368,
+    "tp": 391,
+    "fp": 2
+   },
+   "aigibench-midjourney": {
+    "generated": 199,
+    "real": 152,
+    "tp": 181,
+    "fp": 0
+   },
+   "aigibench-photomaker": {
+    "generated": 400,
+    "real": 369,
+    "tp": 149,
+    "fp": 0
+   },
+   "aigibench-progan": {
+    "generated": 450,
+    "real": 447,
+    "tp": 7,
+    "fp": 0
+   },
+   "aigibench-r3gan": {
+    "generated": 400,
+    "real": 365,
+    "tp": 0,
+    "fp": 0
+   },
+   "aigibench-sd3": {
+    "generated": 450,
+    "real": 420,
+    "tp": 450,
+    "fp": 1
+   },
+   "aigibench-sdxl": {
+    "generated": 450,
+    "real": 0,
+    "tp": 449,
+    "fp": 0
+   },
+   "aigibench-stylegan-xl": {
+    "generated": 400,
+    "real": 373,
+    "tp": 0,
+    "fp": 1
+   },
+   "aigibench-stylegan3": {
+    "generated": 400,
+    "real": 361,
+    "tp": 0,
+    "fp": 0
+   },
+   "aigibench-styleswim": {
+    "generated": 400,
+    "real": 367,
+    "tp": 68,
+    "fp": 1
+   },
+   "classic-biggan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 29,
+    "fp": 7
+   },
+   "classic-crn": {
+    "generated": 600,
+    "real": 600,
+    "tp": 0,
+    "fp": 0
+   },
+   "classic-cyclegan": {
+    "generated": 300,
+    "real": 299,
+    "tp": 2,
+    "fp": 28
+   },
+   "classic-deepfake": {
+    "generated": 450,
+    "real": 600,
+    "tp": 77,
+    "fp": 20
+   },
+   "classic-gaugan": {
+    "generated": 600,
+    "real": 600,
+    "tp": 3,
+    "fp": 0
+   },
+   "classic-imle": {
+    "generated": 600,
+    "real": 0,
+    "tp": 0,
+    "fp": 0
+   },
+   "classic-stargan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 152,
+    "fp": 204
+   },
+   "classic-stylegan": {
+    "generated": 600,
+    "real": 564,
+    "tp": 151,
+    "fp": 26
+   },
+   "classic-stylegan2": {
+    "generated": 828,
+    "real": 730,
+    "tp": 27,
+    "fp": 4
+   },
+   "sofake-ood": {
+    "generated": 1541,
+    "real": 1026,
+    "tp": 897,
+    "fp": 33
+   }
+  },
+  "coverage": {
+   "errors": 0,
+   "generated": 0,
+   "kinds": {}
+  }
+ },
+ "raiw": {
+  "tp": 11455,
+  "fp": 90,
+  "fn": 2020,
+  "tn": 11396,
+  "precision": 99.22044174967519,
+  "recall": 85.00927643784787,
+  "fpr": 0.7835625979453248,
+  "recall_at_1pct_fpr": 86.71614100185529,
+  "f1": 91.56674660271783,
+  "auroc": 0.9847290223768421,
+  "precision_ci": [
+   99.06058777902267,
+   99.37467430953622
+  ],
+  "recall_ci": [
+   84.38589981447124,
+   85.60296846011131
+  ],
+  "fpr_ci": [
+   0.6268500783562598,
+   0.9489813686226711
+  ],
+  "recall_at_1pct_fpr_ci": [
+   85.46938775510205,
+   88.01484230055658
+  ],
+  "f1_ci": [
+   91.18755512789672,
+   91.91967487449199
+  ],
+  "auroc_ci": [
+   0.9836097053862781,
+   0.9858554852773902
+  ],
+  "per_set": {
+   "aigibench-blip": {
+    "generated": 400,
+    "real": 400,
+    "tp": 400,
+    "fp": 2
+   },
+   "aigibench-dalle-3": {
+    "generated": 440,
+    "real": 412,
+    "tp": 436,
+    "fp": 2
+   },
+   "aigibench-flux1-dev": {
+    "generated": 440,
+    "real": 419,
+    "tp": 440,
+    "fp": 4
+   },
+   "aigibench-glide": {
+    "generated": 397,
+    "real": 386,
+    "tp": 328,
+    "fp": 8
+   },
+   "aigibench-imagen3": {
+    "generated": 450,
+    "real": 411,
+    "tp": 447,
+    "fp": 5
+   },
+   "aigibench-infinite-id": {
+    "generated": 400,
+    "real": 365,
+    "tp": 399,
+    "fp": 6
+   },
+   "aigibench-instantid": {
+    "generated": 400,
+    "real": 372,
+    "tp": 397,
+    "fp": 3
+   },
+   "aigibench-ip-adapter": {
+    "generated": 400,
+    "real": 368,
+    "tp": 397,
+    "fp": 3
+   },
+   "aigibench-midjourney": {
+    "generated": 199,
+    "real": 152,
+    "tp": 193,
+    "fp": 2
+   },
+   "aigibench-photomaker": {
+    "generated": 400,
+    "real": 369,
+    "tp": 398,
+    "fp": 2
+   },
+   "aigibench-progan": {
+    "generated": 450,
+    "real": 447,
+    "tp": 441,
+    "fp": 5
+   },
+   "aigibench-r3gan": {
+    "generated": 400,
+    "real": 365,
+    "tp": 393,
+    "fp": 2
+   },
+   "aigibench-sd3": {
+    "generated": 450,
+    "real": 420,
+    "tp": 450,
+    "fp": 5
+   },
+   "aigibench-sdxl": {
+    "generated": 450,
+    "real": 0,
+    "tp": 450,
+    "fp": 0
+   },
+   "aigibench-stylegan-xl": {
+    "generated": 400,
+    "real": 373,
+    "tp": 400,
+    "fp": 2
+   },
+   "aigibench-stylegan3": {
+    "generated": 400,
+    "real": 361,
+    "tp": 386,
+    "fp": 2
+   },
+   "aigibench-styleswim": {
+    "generated": 400,
+    "real": 367,
+    "tp": 400,
+    "fp": 4
+   },
+   "classic-biggan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 534,
+    "fp": 4
+   },
+   "classic-crn": {
+    "generated": 600,
+    "real": 600,
+    "tp": 2,
+    "fp": 0
+   },
+   "classic-cyclegan": {
+    "generated": 300,
+    "real": 299,
+    "tp": 290,
+    "fp": 0
+   },
+   "classic-deepfake": {
+    "generated": 450,
+    "real": 600,
+    "tp": 69,
+    "fp": 1
+   },
+   "classic-gaugan": {
+    "generated": 600,
+    "real": 600,
+    "tp": 599,
+    "fp": 2
+   },
+   "classic-imle": {
+    "generated": 600,
+    "real": 0,
+    "tp": 67,
+    "fp": 0
+   },
+   "classic-stargan": {
+    "generated": 540,
+    "real": 540,
+    "tp": 532,
+    "fp": 0
+   },
+   "classic-stylegan": {
+    "generated": 600,
+    "real": 564,
+    "tp": 537,
+    "fp": 3
+   },
+   "classic-stylegan2": {
+    "generated": 828,
+    "real": 730,
+    "tp": 664,
+    "fp": 3
+   },
+   "sofake-ood": {
+    "generated": 1541,
+    "real": 1026,
+    "tp": 1406,
+    "fp": 20
+   }
+  },
+  "coverage": {
+   "errors": 0,
+   "generated": 0,
+   "kinds": {},
+   "decision_overrides": 0
+  }
+ }
+}
