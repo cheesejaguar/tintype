@@ -650,7 +650,7 @@ they mean for other uses.
 | File | Bytes | SHA-256 |
 |---|---|---|
 | models/tintype.safetensors | 86,678,036 | 1187032f067cba5543743109bf3cb0f0f6c10666d5f715715bfff5aec16c62d3 |
-| models/tintype.json | 3,516 | d9eab690fc19204811e65db8e6de55902c05bd2d98ffc64b731263d4fd78fe04 |
+| models/tintype.json | 3,880 | a5df663ac39ffcff86212613ea2320917195594236e520c38a6b987f8b82a6c8 |
 | models/tintype-video.safetensors | 86,678,036 | 77010f7cd733b23a73f269e275dd9c974f266b32e3c38e0e4d4a12e1723c4881 |
 | models/tintype-video.json | 2,161 | 673e9040d941125691bfb80cbcf130e8efe2fdbf26a08f0b947450c4abca4e9c |
 | models/commfor-384.safetensors | 87,262,324 | b89f36275f3bf5e2b040eee36597a8f19db051bff9a473a9cf7b2466284fb387 |

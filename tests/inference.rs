@@ -34,7 +34,7 @@ fn photo_model_gives_the_recorded_logits_on_the_fixture() {
     let pixels = tintype::integrity::sha256_bytes(&img.data);
 
     let weights = common::photo_weights();
-    let spec = tintype::detector::ModelSpec::load_for(&weights).unwrap();
+    let spec = common::v060();
     let views = spec.views.len();
     let det = Detector::load(&weights, Some(spec), views, Device::Cpu).unwrap();
     let (res, _) = det.score_files(std::slice::from_ref(&png), 1);
@@ -60,7 +60,7 @@ fn fixture_views(name: &str) -> (Vec<u8>, tintype::detector::ModelSpec, std::pat
     let img = tintype::image_io::load(&png).unwrap();
     let _ = std::fs::remove_dir_all(&dir);
     let weights = common::photo_weights();
-    let spec = tintype::detector::ModelSpec::load_for(&weights).unwrap();
+    let spec = common::v060();
     let det = Detector::load(&weights, Some(spec.clone()), spec.views.len(), Device::Cpu).unwrap();
     let mut views = vec![0u8; spec.views.len() * 3 * spec.img * spec.img];
     det.preprocessor().apply(&img, &mut views);
@@ -173,7 +173,7 @@ fn a_spec_can_name_a_network_with_fewer_blocks() {
     common::write_fixture(&png);
     let weights = common::photo_weights();
     let logits = |arch: &str| {
-        let mut spec = tintype::detector::ModelSpec::load_for(&weights).unwrap();
+        let mut spec = common::v060();
         spec.arch = arch.into();
         let views = spec.views.len();
         let det = Detector::load(&weights, Some(spec), views, Device::Cpu).unwrap();
@@ -184,7 +184,7 @@ fn a_spec_can_name_a_network_with_fewer_blocks() {
     let eight = logits("vit_small_patch16_d8");
     assert!(eight.iter().all(|l| l.is_finite()) && eight.len() == shipped.len());
     assert!(eight.iter().zip(&shipped).any(|(a, b)| (a - b).abs() > 0.05), "eight blocks gave the twelve-block logits: {eight:?}");
-    let mut spec = tintype::detector::ModelSpec::load_for(&weights).unwrap();
+    let mut spec = common::v060();
     spec.arch = "vit_small_patch16_d13".into();
     assert!(Detector::load(&weights, Some(spec), 1, Device::Cpu).is_err());
     let _ = std::fs::remove_dir_all(&dir);
