@@ -8,7 +8,7 @@ import hashlib, os, shlex, subprocess, sys, tarfile, time
 
 remote, local = sys.argv[1:3]
 RATE = 5e6
-SSH = ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', *shlex.split(os.environ.get('LB_SSH_OPTS', '')), os.environ['LB_SSH_HOST']]
+SSH = ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=4', *shlex.split(os.environ.get('LB_SSH_OPTS', '')), os.environ['LB_SSH_HOST']]
 names = [l.strip() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'blind-names.txt')) if l.strip()]
 os.makedirs(local, exist_ok=True)
 sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
