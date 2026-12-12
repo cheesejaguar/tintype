@@ -38,6 +38,47 @@ def shim_pkg_resources():
         sys.modules['pkg_resources'] = m
 
 
+def commit_gb():
+    """(this process's private commit, the machine's free commit) in GB, from Windows itself."""
+    import ctypes
+    from ctypes import wintypes as w
+
+    class PMC(ctypes.Structure):
+        _fields_ = [('cb', w.DWORD), ('faults', w.DWORD)] + [(n, ctypes.c_size_t) for n in
+                    ('peak_ws', 'ws', 'qpp', 'qp', 'qpnp', 'qnp', 'pagefile', 'peak_pagefile', 'private')]
+
+    class MS(ctypes.Structure):
+        _fields_ = [('len', w.DWORD), ('load', w.DWORD)] + [(n, ctypes.c_uint64) for n in
+                    ('phys', 'avail_phys', 'page', 'avail_page', 'virt', 'avail_virt', 'ext')]
+
+    k, c, m = ctypes.windll.kernel32, PMC(), MS()
+    k.GetCurrentProcess.restype = w.HANDLE
+    k.K32GetProcessMemoryInfo.argtypes = [w.HANDLE, ctypes.c_void_p, w.DWORD]
+    c.cb, m.len = ctypes.sizeof(c), ctypes.sizeof(m)
+    k.K32GetProcessMemoryInfo(k.GetCurrentProcess(), ctypes.byref(c), c.cb)
+    k.GlobalMemoryStatusEx(ctypes.byref(m))
+    return c.private / 2**30, m.avail_page / 2**30
+
+
+def guard_memory():
+    """Detectra and RAIW run on the CPU beside other GPU jobs: at most 4 GB of commit, and never with under 20 GB free.
+    Over the first limit the job ends for good (exit 4); under the second it yields and is queued again (exit 75)."""
+    import threading
+    peak = [0.0]
+
+    def watch():
+        while True:
+            mine, free = commit_gb()
+            peak[0] = max(peak[0], mine)
+            if mine > 4 or free < 20:
+                print(f'memory guard: this job {mine:.1f} GB, free commit {free:.1f} GB: stopping', flush=True)
+                os._exit(4 if mine > 4 else 75)
+            time.sleep(0.5)
+
+    threading.Thread(target=watch, daemon=True).start()
+    return peak
+
+
 class Torch:
     """Batched CUDA inference; out of memory on a single image falls back to the CPU once (PROTOCOL.md, Failures)."""
     batch = 32
@@ -344,6 +385,7 @@ def main():
     if not todo:
         return 0
     folder = os.path.abspath(folder)
+    peak = guard_memory() if name in ('detectra', 'raiw') else None
     t0 = time.time()
     if os.environ.get('LB_DEVICE') == 'cpu' and name not in ('detectra', 'raiw'):       # the function check, while the GPU is busy
         import torch
@@ -396,7 +438,7 @@ def main():
             if time.time() > limit and n < len(todo):
                 print(f'time limit: {n} of {len(todo)} scored, the rest is queued again', flush=True)
                 return 75
-    print(f'{name}: {n} scored in {time.time() - t0:.0f} s, {err} errors', flush=True)
+    print(f'{name}: {n} scored in {time.time() - t0:.0f} s, {err} errors' + (f', peak commit {peak[0]:.1f} GB' if peak else ''), flush=True)
     return 0
 
 
