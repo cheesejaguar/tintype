@@ -15,3 +15,13 @@ duplicates and error types have been looked at, and no score or accuracy figure.
 - **Only those 189 files are run.** The 24,768 scores already saved are kept. A file that fails again is an error, as
   registered.
 - **The read waits.** All 14 detectors are read together, once, after these files are in.
+
+## Outcome, recorded before the read
+
+All 189 files have a score, with no errors. The merged file holds the 24,768 first-run scores unchanged plus these 189.
+
+**The two group sizes agree less closely than I expected.** On the 12 largest check images, the largest difference in the
+logit is 0.66, on a photo scoring about −55.9 (1.2% of its value, and far from the cutoff). In exact arithmetic the group
+size changes nothing, so this is numerical, but I haven't traced it further. The statement above that it doesn't change the
+calculation is true only up to that. 23 of the 189 files score within 0.66 of the cutoff, counted without labels. So at most
+23 verdicts out of 24,961 could depend on the group size, under 0.1% of the files.
