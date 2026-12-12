@@ -1,0 +1,21 @@
+{
+ "default": {
+  "missing": 0,
+  "verdict": 0,
+  "score": 0,
+  "other_fields": 0,
+  "rows": 24961,
+  "flagged": 12714,
+  "largest_score_difference": 1.0706437381102774e-07
+ },
+ "precise": {
+  "missing": 0,
+  "verdict": 0,
+  "score": 0,
+  "other_fields": 0,
+  "rows": 24961,
+  "flagged": 11540,
+  "largest_score_difference": 1.0706437381102774e-07
+ },
+ "passes": true
+}

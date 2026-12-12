@@ -25,7 +25,8 @@ for mode in ("default", "precise"):
         want = o["score"] if o["second_opinion"] else 1 / (1 + math.exp(-((W * (A * o["logit"] + B) - T) / 2 + sh)))
         d = abs(r["score"] - want); worst = max(worst, d); bad["score"] += d > 1e-5
         flagged += r["verdict"] == "ai-generated"
-        bad["verdict"] += r["verdict"] != (o["verdict"] if mode == "default" else ("ai-generated" if r["score"] > cut else "likely-real"))
+        assert mode == "default" or abs(r["cutoff"] - cut) < 1e-7     # the program holds the cutoff as a 32-bit number
+        bad["verdict"] += r["verdict"] != (o["verdict"] if mode == "default" else ("ai-generated" if r["score"] > r["cutoff"] else "likely-real"))
         bad["other_fields"] += any(r.get(f) != o.get(f) for f in ("logit", "views", "second_opinion", "jpeg_quality", "threshold_logit"))
     res[mode] = dict(bad, rows=len(n), flagged=flagged, largest_score_difference=worst)
 res["passes"] = all(not any(res[m][k] for k in ("missing", "verdict", "score", "other_fields")) for m in ("default", "precise"))
