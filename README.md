@@ -11,7 +11,7 @@
 [![Model: ViT-S/16, 22M parameters](https://img.shields.io/badge/model-ViT--S%2F16%20%C2%B7%2022M%20params-1baf7a)](#-how-it-works)
 [![GitHub stars](https://img.shields.io/github/stars/cheesejaguar/tintype?style=flat&color=898781)](https://github.com/cheesejaguar/tintype/stargazers)
 
-[Website](https://cheesejaguar.github.io/tintype/) · [Quick start](#-quick-start) · [Results](#-results) · [How it works](#-how-it-works) · [Use](#-use) · [Limits](#%EF%B8%8F-limits) · [Benchmark](docs/BENCHMARK.md)
+[Website](https://cheesejaguar.github.io/tintype/) · [Quick start](#-quick-start) · [Results](#-results) · [How it works](#-how-it-works) · [Use](#-use) · [Limits](#%EF%B8%8F-limits) · [Leaderboard](https://cheesejaguar.github.io/tintype/leaderboard.html) · [Benchmark](docs/BENCHMARK.md)
 
 </div>
 

@@ -1,0 +1,141 @@
+"""Run with python3 scripts/benchmark/test_leaderboard.py using public aggregates only."""
+
+import json
+import sys
+import unittest
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from leaderboard import render
+
+
+class Results(HTMLParser):
+    """Read rendered cells by cohort and detector without relying on styling."""
+
+    def __init__(self, data):
+        super().__init__()
+        self.section = self.row = self.cell = None
+        self.rows = {}
+        self.feed(render(data))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "section":
+            self.section = dict(attrs).get("id")
+        elif tag == "tr" and "data-id" in dict(attrs):
+            key = (self.section, dict(attrs)["data-id"])
+            self.rows[key] = self.row = []
+        elif self.row is not None and tag in ("td", "th"):
+            self.cell = []
+
+    def handle_data(self, text):
+        if self.cell is not None:
+            self.cell.append(text)
+
+    def handle_endtag(self, tag):
+        if tag in ("td", "th") and self.cell is not None:
+            self.row.append("".join(self.cell).strip())
+            self.cell = None
+        elif tag == "tr":
+            self.row = None
+        elif tag == "section":
+            self.section = None
+
+
+class LeaderboardTests(unittest.TestCase):
+    def setUp(self):
+        self.data = json.loads((ROOT / "site/leaderboard.json").read_text(encoding="utf-8"))
+        self.cohorts = {entry["id"]: entry for entry in self.data["cohorts"]}
+        self.open_run = self.cohorts["open"]["runs"][0]
+
+    def test_v1_metrics(self):
+        rows = Results(self.data).rows
+        for detector, opened, blind in (
+            ("tintype", "96.05%", "95.90%"),
+            ("commfor", "89.33%", "89.29%"),
+            ("gpttrace", "84.79%", "85.38%"),
+            ("swinv2", "61.72%", "62.98%"),
+        ):
+            with self.subTest(detector=detector):
+                self.assertEqual(rows["open", detector][2], opened)
+                self.assertEqual(rows["blind", detector][2], blind)
+        self.assertEqual(rows["open", "tintype"][3:],
+                         ["98.95%", "93.31%", "1.16%", "92.29%", "0.982"])
+        self.assertEqual(rows["blind", "tintype"][-1], "-")
+
+    def test_rounds_and_median(self):
+        rows = Results(self.data).rows
+        self.assertEqual(rows["speed", "tintype"][2:7],
+                         ["1.667", "600", "2.713", "1.667", "1.666"])
+        self.assertEqual(rows["speed", "bsf"][2], "2.491")
+
+    def test_measured_zero_and_missing(self):
+        scores = self.open_run["scores"]
+        scores["tintype"].update(tp=0, fp=0, recallAt1=0, auroc=0)
+        del scores["commfor"]
+        rows = Results(self.data).rows
+        self.assertEqual(rows["open", "tintype"][5:], ["0.00%", "0.00%", "0.000"])
+        self.assertEqual(rows["open", "commfor"][2:], ["-"] * 6)
+
+    def test_authentic_only_cohort(self):
+        self.cohorts["camera"]["runs"] = [{
+            "source": self.open_run["source"], "positive": 0, "negative": 100,
+            "scores": {"tintype": {"tp": 0, "fp": 2}},
+        }]
+        row = Results(self.data).rows["camera", "tintype"]
+        self.assertEqual(row, ["-", "Tintype", "-", "-", "-", "2.00%", "-", "-"])
+
+    def test_mismatched_cohort(self):
+        self.cohorts["open"]["runs"].append({
+            "source": self.open_run["source"], "positive": 20, "negative": 20,
+            "scores": {"rine": {"tp": 10, "fp": 2}},
+        })
+        with self.assertRaisesRegex(ValueError, "Inconsistent sample counts"):
+            render(self.data)
+
+    def test_invalid_timing(self):
+        score = self.data["speed"]["runs"][0]["scores"]["tintype"]
+        for times in ([1.3, 1.2], [1, 0, 2], [1.2, float("nan"), 1.1]):
+            with self.subTest(times=times):
+                score["ms"] = times
+                with self.assertRaises(ValueError):
+                    render(self.data)
+
+    def test_invalid_bounds(self):
+        score = self.open_run["scores"]["tintype"]
+        for key, value in (("tp", self.open_run["positive"] + 1), ("fp", -1),
+                           ("recallAt1", 101), ("auroc", 1.01)):
+            with self.subTest(key=key):
+                original = score[key]
+                score[key] = value
+                with self.assertRaises(ValueError):
+                    render(self.data)
+                score[key] = original
+
+    def test_duplicate_detector(self):
+        self.data["detectors"].append(dict(self.data["detectors"][0]))
+        with self.assertRaises(ValueError):
+            render(self.data)
+
+    def test_unknown_detector(self):
+        self.open_run["scores"]["unknown"] = {"tp": 1, "fp": 0}
+        with self.assertRaises(ValueError):
+            render(self.data)
+
+    def test_overlapping_runs(self):
+        duplicate = dict(self.open_run)
+        duplicate["scores"] = {"tintype": duplicate["scores"]["tintype"]}
+        self.cohorts["open"]["runs"].append(duplicate)
+        with self.assertRaises(ValueError):
+            render(self.data)
+
+    def test_malformed_url(self):
+        self.data["detectors"][0]["url"] = "missing-scheme-and-host"
+        with self.assertRaises(ValueError):
+            render(self.data)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preload" href="assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=iphone">
+  <link rel="stylesheet" href="styles.css?v=leaderboard">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -20,7 +20,7 @@
     <nav aria-label="Main navigation">
       <a href="./#try">Check a photo</a>
       <a href="./#reading">Reading a result</a>
-      <a href="./#benchmark">Benchmark</a>
+      <a href="leaderboard.html">Leaderboard</a>
       <a href="iphone/">iPhone</a>
       <a href="./#install">Install</a>
       <a href="https://github.com/cheesejaguar/tintype">GitHub <span aria-hidden="true">↗</span></a>
@@ -30,6 +30,7 @@
   <main class="page-width benchmark-notes" id="main">
     <a class="text-link" href="./#benchmark"><span aria-hidden="true">←</span> Back to benchmark results</a>
     <h1>Benchmark notes</h1>
+    <p>Use the <a href="leaderboard.html">detector leaderboard</a> to compare F1 scores, change photo sets and download results. The <a href="https://github.com/cheesejaguar/tintype/blob/main/docs/BENCHMARK.md">full benchmark report</a> includes earlier batches.</p>
 
     <h2>Scoring and sample coverage</h2>
     <p>Tintype scores every photo with its own network and asks the Community Forensics network for a second opinion when it is unsure, on about a quarter of photos. The table leaves out one set of 6,990 photos from a collection Tintype trains on; there it found 74.2% of AI photos and flagged 0.14% of real ones, and GPTTrace found 76.5% and flagged 0.03%.</p>
@@ -41,6 +42,7 @@
     <p>The table is now version 1 of the Tintype Photo Benchmark. Its blind split holds 23,843 files from the same 27 sets that nothing had used before, and it was registered before anything was scored. There Tintype scored 99.0% precision, 93.0% recall, 1.2% false positives and 92.5% recall at 1% false positives, all within 0.3 points of the table. <a href="https://github.com/cheesejaguar/tintype/blob/main/docs/benchmark/README.md">See the benchmark <span aria-hidden="true">↗</span></a></p>
 
     <h2 id="photo-speed">Photo detection speed</h2>
+    <p><a href="leaderboard.html?view=speed">Sort timings and see all three rounds</a></p>
     <p>Tintype v0.6.0’s default photo detector was faster than seven of eight published detectors under the registered rule. Those seven took 1.8 to 37 times as long per photo at the median.</p>
     <p>The December 5, 2026 run used the same 2,000-photo sample on a RAM disk on one Apple M6. Each detector ran three timed rounds after warm-up. Times include startup, model loading and decoding.</p>
     <table class="benchmark-table" aria-labelledby="photo-speed">

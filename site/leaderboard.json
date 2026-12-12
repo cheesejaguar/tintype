@@ -1,0 +1,162 @@
+{
+  "detectors": [
+    {
+      "id": "tintype", "name": "Tintype", "variant": "Default + second opinion",
+      "url": "https://github.com/cheesejaguar/tintype/blob/main/models/LICENSE.md",
+      "license": "CC BY-NC-SA 4.0 + MIT", "offline": true, "bytes": 173940360,
+      "files": "https://github.com/cheesejaguar/tintype/blob/89884691/src/integrity.rs#L41-L48"
+    },
+    {
+      "id": "commfor", "name": "Community Forensics", "variant": "ViT-S/16 · 384 px",
+      "url": "https://huggingface.co/OwensLab/commfor-model-384",
+      "license": "MIT", "offline": true, "bytes": 87262324,
+      "files": "https://huggingface.co/OwensLab/commfor-model-384/tree/6076002bf0d9dd37537f965ee2f06f826c333b61"
+    },
+    {
+      "id": "gpttrace", "name": "GPTTrace", "variant": "flag-pec-v3",
+      "url": "https://huggingface.co/nakas/gpttrace-img-flag-pec-v3-onnx",
+      "license": "CC BY-SA 4.0", "offline": true, "bytes": 1266302604,
+      "files": "https://huggingface.co/nakas/gpttrace-img-flag-pec-v3/tree/e5e2423e75f787cbbdf0d0b4810a02117299e9ef"
+    },
+    {
+      "id": "swinv2", "name": "SwinV2", "variant": "haywoodsloan · 256 px",
+      "url": "https://huggingface.co/haywoodsloan/ai-image-detector-deploy",
+      "license": "Apache 2.0", "offline": true, "bytes": 780886280,
+      "files": "https://huggingface.co/haywoodsloan/ai-image-detector-deploy/tree/4ae1822603cb1ec980c217cfde1ef1b8e0477a16"
+    },
+    {
+      "id": "bsf", "name": "BSF", "variant": "AIGIBench Setting II",
+      "url": "https://huggingface.co/HorizonTEL/AIGIBench",
+      "license": "CC BY-NC-SA 4.0", "offline": true, "bytes": 5840987,
+      "files": "https://huggingface.co/HorizonTEL/AIGIBench/tree/6c423c5bfe8c0e72446cfc4b43aa3e942b0c9c07/BSF-main"
+    },
+    {
+      "id": "resnet50", "name": "ResNet-50", "variant": "AIGIBench Setting II",
+      "url": "https://huggingface.co/HorizonTEL/AIGIBench",
+      "license": "CC BY-NC-SA 4.0", "offline": true, "bytes": 5840424,
+      "files": "https://huggingface.co/HorizonTEL/AIGIBench/tree/6c423c5bfe8c0e72446cfc4b43aa3e942b0c9c07/Resnet50-main"
+    },
+    {
+      "id": "npr", "name": "NPR", "variant": "AIGIBench Setting II",
+      "url": "https://huggingface.co/HorizonTEL/AIGIBench",
+      "license": "CC BY-NC-SA 4.0", "offline": true, "bytes": 5840424,
+      "files": "https://huggingface.co/HorizonTEL/AIGIBench/tree/6c423c5bfe8c0e72446cfc4b43aa3e942b0c9c07/NPR-DeepfakeDetection-main"
+    },
+    {
+      "id": "dffreq", "name": "DFFreq", "variant": "AIGIBench Setting II",
+      "url": "https://huggingface.co/HorizonTEL/AIGIBench",
+      "license": "CC BY-NC-SA 4.0", "offline": true, "bytes": 5870542,
+      "files": "https://huggingface.co/HorizonTEL/AIGIBench/tree/6c423c5bfe8c0e72446cfc4b43aa3e942b0c9c07/DFFreq-main"
+    },
+    {
+      "id": "freqnet", "name": "FreqNet", "variant": "AIGIBench Setting II",
+      "url": "https://huggingface.co/HorizonTEL/AIGIBench",
+      "license": "CC BY-NC-SA 4.0", "offline": true, "bytes": 7494042,
+      "files": "https://huggingface.co/HorizonTEL/AIGIBench/tree/6c423c5bfe8c0e72446cfc4b43aa3e942b0c9c07/FreqNet-DeepfakeDetection-main"
+    },
+    {
+      "id": "smaug", "name": "Smaug", "variant": "AI Image Detector",
+      "url": "https://huggingface.co/abacusai/Smaug-AI-Image-Detector", "license": "Apache 2.0"
+    },
+    {
+      "id": "spai", "name": "SPAI", "variant": "Spectral detector",
+      "url": "https://github.com/mever-team/spai", "license": "Apache 2.0"
+    },
+    {
+      "id": "detectra", "name": "Detectra v3", "variant": "ViT-S/16 · ONNX",
+      "url": "https://huggingface.co/TensorFold/detectra-v1", "license": "MIT"
+    },
+    {
+      "id": "simlbr", "name": "SimLBR", "variant": "DINOv3 ViT-L/16",
+      "url": "https://huggingface.co/MVRL/SimLBR", "license": "MIT head · DINOv3 terms"
+    },
+    {
+      "id": "fatformer", "name": "FatFormer", "variant": "CLIP ViT-L/14",
+      "url": "https://github.com/Michel-liu/FatFormer", "license": "Apache 2.0 (code)"
+    },
+    {
+      "id": "rine", "name": "RINE", "variant": "Intermediate CLIP features",
+      "url": "https://github.com/mever-team/rine", "license": "Apache 2.0 (code)"
+    },
+    {
+      "id": "univfd", "name": "UniversalFakeDetect", "variant": "UnivFD · CLIP ViT-L/14",
+      "url": "https://github.com/WisconsinAIVision/UniversalFakeDetect", "license": "MIT (code)"
+    },
+    {
+      "id": "clip", "name": "CLIP-based detector", "variant": "Cozzolino et al.",
+      "url": "https://github.com/grip-unina/ClipBased-SyntheticImageDetection", "license": "Apache 2.0 (code)"
+    },
+    {
+      "id": "dmimage", "name": "DMImageDetection", "variant": "Corvi et al.",
+      "url": "https://github.com/grip-unina/DMimageDetection", "license": "Apache 2.0 (code)"
+    },
+    {
+      "id": "raiw", "name": "RAIW Source Classify", "variant": "Binary detection",
+      "url": "https://huggingface.co/wiltodelta/raiw-source-classify", "license": "Apache 2.0"
+    }
+  ],
+  "cohorts": [
+    {
+      "id": "open", "name": "Open split", "target": 24961,
+      "note": "TPB v1 covers 27 sets. Tintype’s researchers saw these photos before calibration. Overlap with GPTTrace training data is unknown.",
+      "runs": [{
+        "source": "https://github.com/cheesejaguar/tintype/blob/main/docs/results/batch9-gpttrace/report.md",
+        "positive": 13475, "negative": 11486,
+        "scores": {
+          "tintype":  {"tp": 12574, "fp": 133,  "recallAt1": 92.29, "auroc": 0.982},
+          "commfor":  {"tp": 11335, "fp": 567,  "recallAt1": 70.93, "auroc": 0.970},
+          "gpttrace": {"tp": 9984,  "fp": 90,   "recallAt1": 76.51, "auroc": 0.976},
+          "swinv2":   {"tp": 6581,  "fp": 1269, "recallAt1": 28.27, "auroc": 0.748}
+        }
+      }]
+    },
+    {
+      "id": "blind", "name": "Blind split", "target": 23843,
+      "note": "TPB v1 held back different files from the same 27 sets for a registered evaluation. One file that GPTTrace could not decode counted as unflagged. The report omits AUROC.",
+      "runs": [{
+        "source": "https://github.com/cheesejaguar/tintype/blob/main/docs/benchmark/v1/BLIND-RESULT.md",
+        "positive": 13244, "negative": 10599,
+        "scores": {
+          "tintype":  {"tp": 12318, "fp": 127,  "recallAt1": 92.49},
+          "commfor":  {"tp": 11129, "fp": 555,  "recallAt1": 69.96},
+          "gpttrace": {"tp": 9924,  "fp": 79,   "recallAt1": 78.41},
+          "swinv2":   {"tp": 6583,  "fp": 1079, "recallAt1": 28.94}
+        }
+      }]
+    },
+    {
+      "id": "modern", "name": "Recent generators", "target": 20000,
+      "note": "This test pairs images from 2025–26 generators with real photos of similar subjects.", "runs": []
+    },
+    {
+      "id": "social", "name": "Social media", "target": 15000,
+      "note": "How does resizing or recompressing an image for sharing change its score?", "runs": []
+    },
+    {
+      "id": "camera", "name": "Phone cameras", "target": 10000,
+      "note": "The test measures how often detectors flag real photos taken on iPhones and Android phones.", "runs": []
+    },
+    {
+      "id": "screenshots", "name": "Screenshots & artwork", "target": 5000,
+      "note": "We’ll check for false alarms on screenshots, memes, illustrations and other human-made artwork.", "runs": []
+    }
+  ],
+  "speed": {
+    "name": "Apple M6", "sample": 2000,
+    "note": "Each median covers three rounds on an Apple M6, including startup and decoding. All times use the 2,000-photo denominator, even where loaders skipped files. Tintype and BSF overlapped across rounds.",
+    "runs": [{
+      "source": "https://github.com/cheesejaguar/tintype/blob/main/docs/benchmark/v1/speed/more-detectors/RESULT.md",
+      "scores": {
+        "tintype":  {"ms": [2.713, 1.667, 1.666], "scored": 2000},
+        "commfor":  {"ms": [3.064, 2.923, 2.926], "scored": 2000},
+        "gpttrace": {"ms": [61.097, 61.224, 61.210], "scored": 2000},
+        "swinv2":   {"ms": [13.353, 13.042, 12.936], "scored": 2000},
+        "bsf":      {"ms": [2.576, 2.464, 2.491], "scored": 1984},
+        "resnet50": {"ms": [4.341, 4.344, 4.328], "scored": 1999},
+        "npr":      {"ms": [4.423, 4.339, 4.381], "scored": 1999},
+        "dffreq":   {"ms": [5.420, 5.300, 5.294], "scored": 1984},
+        "freqnet":  {"ms": [24.287, 24.338, 24.327], "scored": 1984}
+      }
+    }]
+  }
+}

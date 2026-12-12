@@ -39,7 +39,7 @@ as on a camera's ground glass, not a dashed box.
 
 ```text
 +----------------------------------------------------------------------------+
-| TINTYPE        Check a photo  Reading a result  Benchmark  iPhone  Install  GitHub |
+| TINTYPE   Check a photo  Reading a result  Benchmark  Leaderboard  iPhone  Install  GitHub |
 +----------------------------------------------------------------------------+
 | Is this photo                 | +----------------------------------------+ |
 | AI-generated?                 | | . . . . . . . . . . . . . . . . . . .  | |
@@ -85,7 +85,8 @@ Below the checker, in this order:
    default setting misses.
 2. **Help it keep up** (`#contribute`): what is kept, what never is, for how
    long, what for, and the list of crops kept from this browser.
-3. **The benchmark** (`#benchmark`): the table and its caveats, unchanged.
+3. **The benchmark** (`#benchmark`) links the table and its caveats to the
+   detector leaderboard, speed comparison and detailed notes.
 4. **From one file to a whole feed** (`#quickstart`, `#install`): install
    commands and the command-line and API workflows, unchanged.
 
@@ -93,9 +94,48 @@ On a phone the order is: question, one sentence, frame, then the small
 print (what it accepts, the allowance). The frame and its button are on the
 first screen at 375 by 812.
 
+## Detector leaderboard
+
+The [leaderboard](https://cheesejaguar.github.io/tintype/leaderboard.html)
+has a table per photo set, a speed comparison and a model directory.
+Link to a cohort with `?split=blind`, or use `?view=speed` and `?view=models`.
+The static tables work without JavaScript. The browser adds sorting, a name
+filter and a results-only option. CSV includes the filtered rows in display
+order and every metric, including those hidden on small screens.
+
+See [Claude’s ML queue guide](benchmark/LEADERBOARD-QUEUE.md) before
+scheduling evaluations. Use [leaderboard.json](../site/leaderboard.json)
+for public aggregates only. Never upload individual predictions or media.
+
+- Give each detector a stable ID, name, variant, license and HTTPS project
+  URL. Include optional checkpoint bytes with the files URL. Record offline
+  support only when verified.
+- A planned cohort has a sample target and empty `runs`. For each approved
+  run add a report URL in `source`, counts of generated (`positive`) and real
+  (`negative`) images, and `scores` keyed by detector ID. Supply integer `tp`
+  and `fp`, optional `recallAt1` in percent and optional `auroc` from 0 to 1.
+  Keep identical files and class counts across runs in a cohort.
+- In `speed.runs` use `ms` for the three per-photo times in milliseconds,
+  `scored` for actual coverage and optional `peakMB` for comparable peak RAM.
+  Add measurements only under the same timing protocol and hardware.
+- Omit missing scores. Use null or omit unavailable optional fields.
+  The generator displays a literal `-` for unknown values and leaves them
+  unranked. A measured zero stays zero. F1 is derived from pooled counts.
+  Ranks use displayed F1 or median time, with ties sharing a rank.
+
+Regenerate the marked tables in `site/leaderboard.html` from the repository
+root. Commit the JSON, generated page and supporting report together.
+
+```sh
+python3 scripts/leaderboard.py
+python3 scripts/leaderboard.py --check
+python3 scripts/benchmark/test_leaderboard.py
+node --check site/leaderboard.js
+```
+
 ## Copy
 
-All copy lives in `site/index.html` and `site/site.js`. The rules:
+All homepage copy lives in `site/index.html` and `site/site.js`. The rules:
 
 - **Say what the server does, exactly.** `cargo test` compares the pages
   with the server's constants: the limits, the crop size, the retention

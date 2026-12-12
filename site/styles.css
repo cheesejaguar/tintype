@@ -478,6 +478,19 @@ code { font-family: var(--mono); }
   .workflow { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Keep the leaderboard link on one line. The homepage still has its
+   full benchmark section, and the footer carries the project link. */
+@media (max-width: 61rem) {
+  .site-header nav:has(a[href="leaderboard.html"]) a[href="#benchmark"] { display: none; }
+}
+@media (max-width: 54rem) {
+  .site-header nav:has(a[href="leaderboard.html"]) a[href="https://github.com/cheesejaguar/tintype"] { display: none; }
+}
+@media (max-width: 45rem) {
+  .site-header nav:has(a[href="leaderboard.html"]) { column-gap: .65rem; }
+  .site-header nav:has(a[href="leaderboard.html"]) a:is([href="#try"], [href="./#reading"]) { display: none; }
+}
+
 @media (max-width: 51rem) {
   .page-width { width: calc(100% - 3rem); }
   .site-header nav { gap: .2rem 1rem; font-size: .92rem; }
