@@ -193,9 +193,10 @@ runs at its shipped threshold.
 > Batch 9's pool is now the `open` split of the
 > [Tintype Photo Benchmark v1](docs/benchmark/README.md). Its `blind`
 > split, 23,843 unused files from the same 27 sets registered before
-> scoring, gave version 0.4.0's default 98.98% / 93.01% / 1.20%, with 92.49% recall
-> at 1% false positives. Every difference from the row above is within
-> its interval.
+> scoring, gave version 0.6.0's default 98.96% / 93.05% / 1.22%, with 92.52%
+> recall at 1% false positives, in line with its batch 9 row above. Version
+> 0.4.0 had been read on it first (98.98% / 93.01% / 1.20%), and nothing was
+> tuned on the split.
 >
 > On batch 9's OpenFake test shard (3,520 AI, 3,470 real) the new default
 > finds fewer: 74.18% recall at 0.14% flagged, against 76.48% at 0.17% for

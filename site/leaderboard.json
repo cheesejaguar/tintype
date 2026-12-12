@@ -103,10 +103,15 @@
         "source": "https://github.com/cheesejaguar/tintype/blob/main/docs/results/batch9-gpttrace/report.md",
         "positive": 13475, "negative": 11486,
         "scores": {
-          "tintype":  {"tp": 12574, "fp": 133,  "recallAt1": 92.29, "auroc": 0.982},
           "commfor":  {"tp": 11335, "fp": 567,  "recallAt1": 70.93, "auroc": 0.970},
           "gpttrace": {"tp": 9984,  "fp": 90,   "recallAt1": 76.51, "auroc": 0.976},
           "swinv2":   {"tp": 6581,  "fp": 1269, "recallAt1": 28.27, "auroc": 0.748}
+        }
+      }, {
+        "source": "https://github.com/cheesejaguar/tintype/blob/main/docs/benchmark/v1/leaderboard-blind/RESULT-TINTYPE.md",
+        "positive": 13475, "negative": 11486,
+        "scores": {
+          "tintype":  {"tp": 12581, "fp": 133, "recallAt1": 92.33, "auroc": 0.982}
         }
       }, {
         "source": "https://github.com/cheesejaguar/tintype/blob/main/docs/benchmark/v1/leaderboard-open/RESULT.md",
@@ -131,15 +136,20 @@
     },
     {
       "id": "blind", "name": "Blind split", "target": 23843,
-      "note": "TPB v1 held back different files from the same 27 sets for a registered evaluation. One file that GPTTrace could not decode counted as unflagged. The first report omits AUROC. The split was blind for Tintype only: several other detectors trained on sources in it.",
+      "note": "TPB v1 held back different files from the same 27 sets for a registered evaluation. One file that GPTTrace could not decode counted as unflagged. The report for GPTTrace, Community Forensics and SwinV2 omits AUROC. Tintype v0.6.0 is the second Tintype version scored on this split, and nothing was tuned on it. The split was blind for Tintype only: several other detectors trained on sources in it.",
       "runs": [{
         "source": "https://github.com/cheesejaguar/tintype/blob/main/docs/benchmark/v1/BLIND-RESULT.md",
         "positive": 13244, "negative": 10599,
         "scores": {
-          "tintype":  {"tp": 12318, "fp": 127,  "recallAt1": 92.49},
           "commfor":  {"tp": 11129, "fp": 555,  "recallAt1": 69.96},
           "gpttrace": {"tp": 9924,  "fp": 79,   "recallAt1": 78.41},
           "swinv2":   {"tp": 6583,  "fp": 1079, "recallAt1": 28.94}
+        }
+      }, {
+        "source": "https://github.com/cheesejaguar/tintype/blob/main/docs/benchmark/v1/leaderboard-blind/RESULT-TINTYPE.md",
+        "positive": 13244, "negative": 10599,
+        "scores": {
+          "tintype":  {"tp": 12324, "fp": 129, "recallAt1": 92.52, "auroc": 0.981}
         }
       }, {
         "source": "https://github.com/cheesejaguar/tintype/blob/main/docs/benchmark/v1/leaderboard-blind/RESULT.md",

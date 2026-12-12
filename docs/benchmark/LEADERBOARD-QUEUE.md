@@ -7,14 +7,14 @@ creating jobs. Use the IDs in [leaderboard.json](../../site/leaderboard.json).
 
 ## What to schedule
 
-The initial plan has 19 detectors and six accuracy cohorts. Eight of 114
-detector/cohort pairs have published results. The other 106 include 15
-protected pairs. Treat the four new sample sizes as planning targets.
+The plan has 19 detectors and six accuracy cohorts. As of 2026-12-12, 36 of
+114 detector/cohort pairs have published results. The other 78 include one
+protected pair. Treat the four new sample sizes as planning targets.
 
 | Cohort | Images | Missing pairs | Action |
 | --- | ---: | ---: | --- |
-| TPB v1 `open` | 24,961 | 15 | Start here. Keep the OpenFake shard separate. |
-| TPB v1 `blind` | 23,843 | 15 | Hold. The historical read covers four detectors. |
+| TPB v1 `open` | 24,961 | 1 | [Done for 18](v1/leaderboard-open/RESULT.md). SimLBR waits for access to its DINOv3 backbone. |
+| TPB v1 `blind` | 23,843 | 1 | [Done for 18](v1/leaderboard-blind/RESULT.md), once each. Any further scoring needs a new approval. |
 | `modern` | 20,000 | 19 | Register 2025–26 generators and matched authentic controls. |
 | `social` | 15,000 | 19 | Pair originals with resizes and recompressions for both classes. Record the pipeline and group copies by parent. |
 | `camera` | 10,000 | 19 | Stratify authentic captures by iPhone and Android device and editing history. |
@@ -42,7 +42,7 @@ reporting results.
    backend, precision, OS, hardware, concurrent load, sample coverage, peak
    memory definition and weight bytes including required backbones. Keep each
    hardware series separate. The existing Apple M6 medians use Tintype v0.6.0.
-   The [open comparison](../results/batch9-gpttrace/report.md) uses v0.4.0.
+   The open and blind tables use v0.6.0 too ([result](v1/leaderboard-blind/RESULT-TINTYPE.md)).
    Evaluate the iPhone build separately on device.
 
 ## Before any run
