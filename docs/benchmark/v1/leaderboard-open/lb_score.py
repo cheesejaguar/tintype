@@ -156,9 +156,10 @@ class FatFormer(Torch):
         os.chdir(SRC + 'FatFormer'); sys.path.insert(0, SRC + 'FatFormer')
         from main import get_args_parser
         args = get_args_parser().parse_args(['--test_selected_subsets', 'x', '--eval', '--num_vit_adapter', '3', '--num_context_embedding', '8'])
-        from models.clip import clip
-        clip._download = lambda *a, **k: W + 'clip/ViT-L-14.pt'
-        os.makedirs('pretrained', exist_ok=True)
+        os.makedirs('pretrained', exist_ok=True)            # where its README puts OpenAI's ViT-L/14
+        if not os.path.exists('pretrained/ViT-L-14.pt'):
+            import shutil
+            shutil.copyfile(W + 'clip/ViT-L-14.pt', 'pretrained/ViT-L-14.pt')
         from models import build_model
         self.model = build_model(args)
         self.model.load_state_dict(tensors_only(W + 'fatformer/fatformer.pth', [argparse.Namespace])['model'])
