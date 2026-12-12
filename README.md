@@ -434,12 +434,13 @@ guide to how the profiles compare.
 | `--strict` | up to 6 | 0.5% | 0.995 / 0.824 | Review queues where false alarms are costly |
 | `--sensitive` | up to 6 | 5% | 0.963 / 0.960 | Triage, where a missed fake costs more than a false alarm |
 | `--fast` | 2 | 0.5% | 0.995 / 0.767 | Bulk scanning at the highest throughput |
-| `--precise` | the default's | none: the default's score, flagged above 0.9899 | 0.996 / 0.820 on TPB blind-3; 0.995 / 0.727 on blind-4 | Where a false alarm costs most; photos only |
+| `--precise` | the default's | none: the default's score, flagged above 0.9962 (0.9899 in 0.6.0) | 0.997 / 0.842 on TPB blind-3 and 0.996 / 0.736 on blind-4, recomputed from 0.6.0's scores | Where a false alarm costs most; photos only |
 
 `--precise` is not a separate calibration. It runs the default pipeline,
 second opinion and JPEG rule included, and flags a photo only when the
-default's score is above 0.9899 (t₂, fitted on the benchmark's open split
-to half GPTTrace's false flags). On the third blind draw of the
+default's score is above 0.9962 (t₂, fitted on the benchmark's open split
+to half GPTTrace's false flags). In 0.6.0, with the cutoff then at 0.9899, on
+the third blind draw of the
 [Tintype Photo Benchmark](docs/benchmark/README.md) it flagged 0.44% of
 real photos against the default's 1.31%, and found 82.0% of AI photos
 against 94.0%. Its precision and recall were both above GPTTrace's, with
@@ -447,6 +448,17 @@ the caveats in [its result](docs/benchmark/v1/tpb-strict-claim/RESULT.md).
 On blind-4, read once after `--precise` shipped, they were above
 GPTTrace's again ([result](docs/benchmark/v1/tpb-blind4/RESULT.md)).
 Rows say `"profile": "precise"` and `"cutoff"`; the score is the default's.
+
+**Changed since 0.6.0: one score scale.** In 0.6.0 a photo the second network
+was not asked about kept the first network's score, so a more confident photo
+could score lower than a less confident one. Now every photo is scored on the
+same scale. No default verdict changes (checked on all 24,961 open-split
+photos), but a confident photo's score moves closer to 0 or 1, and
+`--precise` has a new cutoff. On blind-3's saved scores `--precise` finds
+84.2% of AI photos instead of 82.0% and flags 0.36% of real ones instead of
+0.44%. That check was made after blind-3 had been read, so it is not a new
+blind result ([details](docs/research/score-scale/RESULT.md)). The figures
+earlier on this page are 0.6.0's.
 
 ### ⚡ Turbo mode
 
