@@ -1,0 +1,40 @@
+# Tintype website illustrations
+
+The four illustrations below are original OpenAI ImageGen outputs for
+Tintype, made with the built-in image generation tool. The landscape was
+generated from text. The other compositions use the landscape as the sole
+input image. No third-party image was used. The project distributes the
+illustrations with the site under its [MIT](../LICENSE-MIT) or
+[Apache-2.0](../LICENSE-APACHE) terms to the extent applicable. Original
+PNGs are archived on the project data share under `website/tintype/`.
+The [detector sample](LAUNCH.md#release-page-and-demo) is a separate CC0 image.
+
+## Landscape
+
+[kingfisher.webp](../site/assets/kingfisher.webp) was encoded from `kingfisher-c88225eb.png` at quality 89.
+
+Paint an original panoramic 16:9 illustrated endpaper for a book about observing nature in the age of synthesized images. Finished artwork only, absolutely NO words, UI or type. A dazzling, very large, vividly colored common kingfisher caught mid-flight on the RIGHT against an immense pale, light-filled sky over a lovely European riverside town in summer. This is a traditional hand-painted storybook gouache illustration with watercolor washes on softly textured paper, exquisite natural detail and delicate lively dry brushwork, luminous golden hour light. Painterly atmosphere like a beautiful hand-painted Japanese animation background and a classic British natural history book. Strong editorial composition. NOT photorealism, no 3D or flat vector. Wide cinematic 16:9 aspect.
+
+Composition is essential. The entire LEFT 49% of the picture above y=77% is a virtually empty, luminous, warm, pale buttery ivory sky, unbroken negative space reserved for future type. Very subtle fine paper grain. A hint of duck egg blue peeks through the creamy sunlit clouds at top right and along the horizon. No visible sun. No framing foliage or high objects on left.
+
+Hero subject: A SINGLE huge majestic kingfisher in the foreground, shown in full from the side in a powerful dynamic flying pose, beak pointing LEFT and slightly DOWN, head near x=63%, y=44% with long black beak reaching to x=50%. Its gorgeous wings are open and lifted UP toward the upper right corner in an expressive graceful diagonal, their tips touching y=12%, the big nearer wing shows its vivid teal blue upper surface and beautiful individually painted long ultramarine flight feathers. Full bird spans almost the entire RIGHT half from x=50% to x=95% and y=12% to 69%. The bird's glowing cadmium-orange breast, tiny folded vermilion feet, cobalt crown with speckles, single glossy ink black eye, ivory cheek, and luminous turquoise blue back and tail are rendered with meticulous, exquisite natural history detail and warm highlights. It is a large jewel against the quiet warm sky. A few tiny sparkling water droplets trailing behind it. Air all round the bird, no crop. Nothing overlaps the bird. No lens, no glass, no pixelation. I will add an interactive magnifier in code later. No other foreground bird.
+
+Bottom 22% is a lovely rich, low panoramic landscape with distant hazy blue hills, a glittering winding blue river, a small friendly town with ochre and red tiled roofs and a graceful low stone arch bridge crossing the river, a sunny green riverbank park with just a few tiny loose brushstrokes of people walking, cycling and picnicking together, small boats far off. Deep teal reflections, warm glowing sun on rooftops. A few exquisite wildflowers, white daisies, orange poppies, slender reed grasses, at the VERY bottom corners, create depth. The landscape is kept low at the very bottom, tiny and far behind the huge bird. Keep the left area entirely soft luminous warm sky until the bottom fifth. Poetic, bright and hopeful, spacious with a wonderful sense of scale. No letters or watermark.
+
+## Portrait
+
+[kingfisher-portrait.webp](../site/assets/kingfisher-portrait.webp) was encoded from `kingfisher-phone-f6317504.png` at quality 86.
+
+Recompose this same gouache artwork into an ultra-tall 9:19 portrait phone wallpaper. Keep exactly this beautiful hand-painted sunny scene and colors, a single very detailed vivid bright kingfisher in flight facing left with lifted wings, sparkling river and sunny town, poppies and grasses along the bottom. Most important change is the layout. The TOP 50 PERCENT of this tall portrait is completely empty luminous warm pale buttery ivory watercolor SKY with faint grainy washes and nothing else. The subject is positioned very low. The WHOLE complete flying bird, including wingtips, fits inside the band from y=51% to y=85% down the image, almost edge to edge, glorious large bird same pose, black beak at left, lifted wings toward upper right. Lower the entire bird until half the image is quiet empty warm sky above the wingtips. Along the BOTTOM 15% of the artwork, the red roof town and arch bridge and river park with tiny people and flowers frame the bottom edge as before. Keep the beautiful blues of the wings. No text, no UI, no magnifier, no lettering.
+
+## Community
+
+[community.webp](../site/assets/community.webp) was encoded from `park-c2708bcf.png` at 1128 pixels wide, quality 85 with transparency.
+
+A single compact and expertly painted traditional gouache and watercolor spot illustration for a literary nature magazine, TRANSPARENT background. This is a NEW scene accompanying the provided bird panorama, a closer view of the townspeople in the riverside park. Keep the same warm golden afternoon palette, charming, observant brushwork, natural proportions, fine dry brush detail. A tight informal group of THREE everyday adult community volunteers at an outdoor wooden picnic table, captured in candid conversation, examining photographs together. One adult woman with a red-orange loose bun and a soft ochre jacket is holding up a small photographic print of a BLUE KINGFISHER toward a grey-haired older man wearing a dark teal shirt and round glasses. He peers intently at the print. A younger dark skinned woman with curly hair in a light blue blouse is seated to their right, with an open laptop. She leans in smiling. On the table, a vintage camera and a couple of prints, wildflowers on the grassy edges. Very subtle hints of blue water, warm distant terracotta roof towns on a low hill and a tree in the far background. Let the colors dissolve into transparent ragged dry-brush edges clearly on ALL four sides as if a small vignette painted on a blank book page. The silhouettes of the figures paint their own outline against empty clear space, no wall behind them. Natural, hopeful, graceful, adult, nostalgic hand painted picture book art rendered with richly textured gouache on cold-pressed paper in the same exact style as the bird landscape. Wide 3:2 format, keep whole vignette with clear space at edges. No border or text, no logo, no lettering, no watermark, no extra birds flying.
+
+## Social preview
+
+[kingfisher-share.jpg](../site/assets/kingfisher-share.jpg) was exported from `social-eb159095.png` at 1200 × 630, quality 90.
+
+Create a beautiful, beautifully typeset social sharing card for the project Tintype out of this exact watercolor. Landscape, 1.91:1 width to height. Keep the original kingfisher and town artwork on the right and along the whole bottom edge, including its colors and proportions. Position it so none of the flying bird is cut off. On the blank pale yellow sky on the LEFT typeset exactly these words in dark ink blue-teal, color #103740. Set the single largest word "Tintype" in a wonderful elegant traditional bold book serif like Georgia with slightly tight letter spacing. Below that place a smaller regular weight humanist sans serif subtitle in 2 lines, left aligned: "Open-source AI detection" on line one and "for everyone." on line two. The whole group is left aligned at x=7% and centered vertically within the open sky. Spacious margins. Typography should look perfectly crisp and intentional like an art director designed the card. No extra text or quotes, no logos, no change to the beautiful bird or painting. No shadows, borders, lines or decoration.

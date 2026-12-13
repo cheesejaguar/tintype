@@ -63,7 +63,7 @@ Try “Use Tintype to screen `./incoming` for signs of AI generation and summari
 
 1. Build and test the release artifacts on their target platforms. Publish the verified release and confirm the Pages deployment is serving that release’s installer. [Distribution](DISTRIBUTION.md)
 2. Copy the exact installer command from the deployed page and run it on a fresh machine. Reproduce the two demo results and check the download, quickstart, API, and benchmark links.
-3. Use the Pages URL for the GitHub Release and any launch posts. The page includes a [1200 × 630 share image](../site/assets/share.jpg). When recording a clip, show the install command, the two demo runs, and the benchmark table. Close on the URL so viewers can repeat the result.
+3. Use the Pages URL for the GitHub Release and any launch posts. The page includes a [1200 × 630 share image](../site/assets/kingfisher-share.jpg). When recording a clip, show the install command, the two demo runs, and the benchmark table. Close on the URL so viewers can repeat the result.
 4. Ask for misses with the Tintype version, profile, source category, and expected label. Share media only with permission. Link confirmed reports from the benchmark or release notes.
 
 ## Benchmark copy

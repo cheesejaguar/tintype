@@ -14,11 +14,11 @@ from leaderboard import render
 class Results(HTMLParser):
     """Read rendered cells by cohort and detector without relying on styling."""
 
-    def __init__(self, data):
+    def __init__(self, html):
         super().__init__()
         self.section = self.row = self.cell = None
         self.rows = {}
-        self.feed(render(data))
+        self.feed(html)
         self.close()
 
     def handle_starttag(self, tag, attrs):
@@ -51,7 +51,7 @@ class LeaderboardTests(unittest.TestCase):
         self.open_run = self.cohorts["open"]["runs"][0]
 
     def test_v1_metrics(self):
-        rows = Results(self.data).rows
+        rows = Results(render(self.data)).rows
         for detector, opened, blind in (
             ("tintype", "96.08%", "95.92%"),
             ("commfor", "89.33%", "89.29%"),
@@ -67,8 +67,24 @@ class LeaderboardTests(unittest.TestCase):
                          ["98.96%", "93.05%", "1.22%", "92.52%", "0.981"])
         self.assertEqual(rows["blind", "commfor"][-1], "-")
 
+    def test_homepage_standings(self):
+        home = (ROOT / "site/index.html").read_text(encoding="utf-8")
+        rows = Results(render(self.data)).rows
+        ranked = [(detector, cells[:3]) for (group, detector), cells in rows.items()
+                  if group == "open" and cells[0] != "-"]
+        featured = [(detector, cells) for (group, detector), cells in Results(home).rows.items()
+                    if group == "reading"]
+        self.assertEqual(featured, ranked[:5])
+        self.assertEqual(ranked[0][0], "tintype")
+        self.assertIn(f"First among {len(ranked)} detectors.", home)
+        for metric in rows["open", "tintype"][3:5]:
+            self.assertIn(metric, home)
+        for metric in rows["blind", "tintype"][4:6]:
+            self.assertIn(metric, home)
+        self.assertIn(f'{rows["speed", "tintype"][3]} photos per second', home)
+
     def test_rounds_and_median(self):
-        rows = Results(self.data).rows
+        rows = Results(render(self.data)).rows
         self.assertEqual(rows["speed", "tintype"][2:7],
                          ["1.667", "600", "2.713", "1.667", "1.666"])
         self.assertEqual(rows["speed", "bsf"][2], "2.491")
@@ -77,7 +93,7 @@ class LeaderboardTests(unittest.TestCase):
         scores = self.open_run["scores"]
         scores["gpttrace"].update(tp=0, fp=0, recallAt1=0, auroc=0)
         del scores["commfor"]
-        rows = Results(self.data).rows
+        rows = Results(render(self.data)).rows
         self.assertEqual(rows["open", "gpttrace"][5:], ["0.00%", "0.00%", "0.000"])
         self.assertEqual(rows["open", "commfor"][2:], ["-"] * 6)
 
@@ -86,7 +102,7 @@ class LeaderboardTests(unittest.TestCase):
             "source": self.open_run["source"], "positive": 0, "negative": 100,
             "scores": {"tintype": {"tp": 0, "fp": 2}},
         }]
-        row = Results(self.data).rows["camera", "tintype"]
+        row = Results(render(self.data)).rows["camera", "tintype"]
         self.assertEqual(row, ["-", "Tintype", "-", "-", "-", "2.00%", "-", "-"])
 
     def test_mismatched_cohort(self):

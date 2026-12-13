@@ -172,3 +172,6 @@ tbody td[aria-label="Unavailable"] { color: var(--secondary); font-weight: 400; 
   .views [aria-pressed=true] { border-bottom-color: Highlight; }
   .track { display: none; }
 }
+
+.search, .filters select { border-radius: .55rem; }
+#download { color: var(--accent); }

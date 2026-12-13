@@ -1,22 +1,96 @@
 # The website
 
-The website is a tool first: a visitor checks a photo and gets a score. Its
-second job is to collect, with consent, the photos and labels Tintype is
-trained on. This document records how the homepage is laid out, what each
-part says, and what to keep true when changing it.
+The [public site](https://cheesejaguar.github.io/tintype/) introduces
+Tintype's nonprofit work, invites funding and offers a free photo checker.
+GitHub Pages serves [site/](../site/) directly. No build step is required.
 
-- Product facts: [PRODUCT.md](../PRODUCT.md).
-- Visual system (colours, type, components): [DESIGN.md](../DESIGN.md).
-- Data collection, consent and storage: [CONTRIBUTIONS.md](CONTRIBUTIONS.md),
-  which also has the flow diagram of a visit.
-- The server behind the checker: [API.md](API.md#public-demo-mode) and
-  [HOSTING.md](HOSTING.md).
+- [Product and audiences](../PRODUCT.md) and [design system](../DESIGN.md)
+- [Consent, storage and the flow of a visit](CONTRIBUTIONS.md)
+- [Public checker API](API.md#public-demo-mode) and [hosting](HOSTING.md)
+
+## Homepage
+
+The opening links straight to **Check a photo** and **See rankings**.
+**Support us** stays visible in the masthead even when the navigation folds
+into a menu. All paths below are fragments of [index.html](../site/index.html).
+
+| Destination | Purpose |
+| --- | --- |
+| `#mission` | Explain who needs a free detector and how to inspect the project. |
+| `#reading` | Show the top five detectors by F1 on the open benchmark. Link to the full leaderboard, the separate speed comparison and the blind test. |
+| `#support` | Seek grants and computing resources to test new generators and shared images and publish results. **Discuss funding** opens an email to `shadow@tzel.ai`. Show the address for people without a mail app. |
+| `#try` | Choose or drop a photo, check it and optionally contribute a crop and feedback. |
+| `#contribute` | Explain retention and let people remove crops they contributed from this browser. |
+| `#benchmark` | Summarise the blind test, link to the leaderboard and notes and disclose further results. |
+| `#quickstart`, `#install` | Offer the App Store download, iPhone overview, command-line installers, sample commands, credential checks, batch processing and API instructions. |
+
+Use native `details` for the art credit, contribution manager, extended
+results and command groups. [site.js](../site/site.js) opens the relevant
+group on page load or a fragment change. Keep direct links to `#sample`,
+`#provenance`, `#turbo`, `#api` and `#contribute` working.
+
+### Illustration and evidence
+
+The [opening and mission illustrations](WEBSITE-ART.md) are AI-generated. [lens.js](../site/lens.js)
+samples only the displayed artwork and draws a stylised mosaic in a canvas.
+It neither runs the detector nor reads a visitor's upload.
+**AI-generated artwork** explains why seeing pixels alone tells us little
+about a picture's origin. Keep that explanation available without scripting.
+
+The [leaderboard tests](../scripts/benchmark/test_leaderboard.py) compare
+the homepage ranking and top five scores with the open leaderboard.
+Count only detectors with a score.
+
+The [resizing example](../site/benchmark-notes.html#resizing) uses the
+landscape with the red door.
+[Recorded default CPU scores](PROVENANCE.md#same-image-different-files)
+are 0.874 for the original and 0.420 for the resized file. The
+[sample commands](LAUNCH.md#release-page-and-demo) compare both files and try the resized copy again in sensitive mode. Sensitive mode gives 0.974 on that copy.
+Keep the two comparisons and the iPhone's own measurements distinct.
+
+The [benchmark notes](../site/benchmark-notes.html) document the
+preregistered blind test of 23,843 files. The expanded table and checker
+error rates refer to photo batch 9, a separate 24,961-photo comparison
+which the project had already seen during research. Quote only registered
+[benchmark results](PREREGISTRATION.md) and keep their caveats visible.
+
+## Checker and consent
+
+Keep the checker copy in `site/index.html` and `site/site.js` aligned with
+the server. `cargo test` checks limits, crop size, retention, consent version
+and the generator list. Call it the checker in visitor-facing copy.
+`--demo` is the server option.
+
+1. **Choose a photo.** The checker accepts one JPEG, PNG or WebP up to
+   10 MB and 50 megapixels. Each network shares an allowance of 30 photos
+   per 10 minutes and 200 per UTC day. Report remaining checks and any
+   wait time beside the frame.
+2. **Ask before keeping a crop.** When the server supports contributions
+   and the [consent version](CONTRIBUTIONS.md#consent) matches, ask before
+   uploading the first file unless a current choice is saved. Give
+   **Yes, keep a crop** and **No, just check it** equal prominence. Both
+   choices run the check. With collection disabled, skip the question and
+   feedback form.
+3. **Score the original upload.** Send the file supplied by the picker
+   without resizing it in the browser. The server scores it in memory.
+   Keep the photo in the frame while the panel below changes. A score
+   above 0.500 is flagged. Show the numeric score and threshold, both
+   error rates, the limitations of copies and the retention outcome.
+4. **Offer feedback.** If the visitor declined to contribute, explain
+   that choosing **Keep a crop and send my answer** will save a crop of
+   this photo only. State the size and retention period before they act.
+5. **Manage contributions.** Keep **Stop contributing** separate from
+   removing earlier crops. The server keeps only the agreed crop (at most
+   768 pixels per side), score, day and feedback for training and testing.
+   It discards the original file, filename and metadata and deletes
+   crops after 24 months. The browser holds the removal keys. Warn when
+   storage fails and offer removal from the current result.
 
 ## Tintype for iPhone
 
 The iPhone link opens a self-contained set of static pages. The app runs the
-photo detector on the phone. The online checker's upload, contribution and
-retention rules apply only to the web checker. Keep the links between the
+photo detector on the phone. The upload, contribution and retention rules above
+apply only to the web checker. Keep the links between the
 two privacy notices visible. The iPhone pages do not run `site.js`.
 
 | App Store field | Published path |
@@ -28,71 +102,14 @@ two privacy notices visible. The iPhone pages do not run `site.js`.
 The iPhone release includes these same files. To refresh them from that
 checkout, run `python3 scripts/site.py --website /path/to/tintype` there.
 Review the resulting diff under `site/iphone/` and check the support address,
-the [sitemap](../site/iphone/sitemap.xml) and the app screenshots. Use only
-the public product URL assigned by Apple for a download link once available.
+the [sitemap](../site/iphone/sitemap.xml) and the app screenshots.
 
-## Layout
-
-Desktop, first screen. The frame is the hero; the question beside it is the
-only headline above the fold. The drop target is marked by four corner marks,
-as on a camera's ground glass, not a dashed box.
-
-```text
-+----------------------------------------------------------------------------+
-| TINTYPE   Check a photo  Reading a result  Benchmark  Leaderboard  iPhone  Install  GitHub |
-+----------------------------------------------------------------------------+
-| Is this photo                 | +----------------------------------------+ |
-| AI-generated?                 | | . . . . . . . . . . . . . . . . . . .  | |
-|                               | | .                                    . | |
-| Add a photo and Tintype       | | .           [ Choose a photo ]       . | |
-| scores it in a few seconds.   | | .            or drop one here        . | |
-| Free, no account, and nothing | | .   JPEG, PNG or WebP · up to 10 MB  . | |
-| is kept unless you say yes.   | | . . . . . . . . . . . . . . . . . . .  | |
-|                               | +----------------------------------------+ |
-| Accepts    one photo, 10 MB…  |  how the photo is handled · terms · privacy |
-| Allowance  30 per 10 min…     |                                            |
-| Result     a signal, not proof|                                            |
-+----------------------------------------------------------------------------+
-```
-
-The frame, state by state. The photo stays in place; the panel under it
-changes.
-
-```text
- asking (once)                 scoring               result
-+--------------------------+  +------------------+  +----------------------------+
-| Your photo   Check another|  | Your photo       |  | Your photo   Check another |
-| [photo, dark and warm]   |  | [photo, dark]    |  | [photo, developed]         |
-| Keep a crop of this photo|  | Developing…      |  | Flagged: likely AI-generated|
-| to help train Tintype?   |  | ---- hairline -- |  | 0 ------|----------▮---- 1 |
-| what is kept, what is not|  +------------------+  | Score 0.912 · above 0.500… |
-| [Yes, keep a crop]       |                        | error rates at this setting|
-| [No, just check it]      |                        | A crop was kept until … Remove|
-+--------------------------+                        +----------------------------+
-                                                     What is this picture, really?
-                                                     (AI-generated) (A real photo)
-                                                     (Real, edited with AI) (I don't know)
-                                                     How do you know?  Made with [ ▾ ]
-                                                     [Send answer]
-                                                     You are contributing … Stop contributing
-                                                     29 of 30 photos left …
-```
-
-Below the checker, in this order:
-
-1. **A score, not proof** (`#reading`): what a score is, the two error rates
-   at the checker's setting, why copies are harder, and the sample image the
-   default setting misses.
-2. **Help it keep up** (`#contribute`): what is kept, what never is, for how
-   long, what for, and the list of crops kept from this browser.
-3. **The benchmark** (`#benchmark`) links the table and its caveats to the
-   detector leaderboard, speed comparison and detailed notes.
-4. **From one file to a whole feed** (`#quickstart`, `#install`): install
-   commands and the command-line and API workflows, unchanged.
-
-On a phone the order is: question, one sentence, frame, then the small
-print (what it accepts, the allowance). The frame and its button are on the
-first screen at 375 by 812.
+The homepage and iPhone overview link directly to [Tintype on the App Store](https://apps.apple.com/app/id6846359587).
+Both pages use the same [local badge](../site/iphone/assets/app-store.svg),
+the unmodified [black English SVG from Apple](https://toolbox.marketingtools.apple.com/api/badges/download-on-the-app-store/black/en-us?size=250x83).
+The badge remains subject to [Apple's marketing guidelines and artwork licence](https://developer.apple.com/app-store/marketing/guidelines/).
+Use it once per page, at least 40 px tall, with a quarter of its height
+clear on all sides. Keep the credit in each footer.
 
 ## Detector leaderboard
 
@@ -133,106 +150,39 @@ python3 scripts/benchmark/test_leaderboard.py
 node --check site/leaderboard.js
 ```
 
-## Copy
+## Accessibility and device checks
 
-All homepage copy lives in `site/index.html` and `site/site.js`. The rules:
+- Test the skip link, keyboard navigation and Escape to dismiss the mobile
+  menu. On narrow phones and portrait tablets the browser selects a
+  separately composed scene. Check the headline, actions, lens and credit
+  in both orientations. Drag the lens, tap the painting, use arrow keys
+  and activate the lens button to cycle through details.
+- Test the whole check by keyboard. Focus should reach the file input,
+  consent question, verdict and radio groups. Screen readers should
+  announce the verdict, score, errors and limits. Keep the gauge
+  decorative and include the word “Flagged” in the flagged state.
+- Check text contrast, visible focus, 320 px layouts, 200% zoom and
+  reduced motion. Without JavaScript, visitors should still find the
+  navigation, funding email, research, both sets of install commands and
+  a notice pointing from the unavailable checker to installation.
+- On iPhone and Android, check touch targets, safe areas, the menu and the
+  lens. Try a check on the deployed site, open the feedback keyboard and
+  rotate the device. Avoid sticky hover states and automatic field zoom.
+  The iOS picker can convert HEIC to JPEG before upload. In that case
+  Tintype sees the converted copy.
 
-- **Say what the server does, exactly.** `cargo test` compares the pages
-  with the server's constants: the limits, the crop size, the retention
-  period, the consent version and the list of generators. Change the
-  constant and the page together.
-- **Every result carries its error rates.** The sentence under a score is
-  not optional.
-- **No new figures.** Benchmark numbers are quoted from registered reads
-  ([PREREGISTRATION.md](PREREGISTRATION.md)).
-- **Controls name their action.** "Yes, keep a crop", "No, just check it",
-  "Keep a crop and send my answer", "Remove it", "Stop contributing".
-- **It is "the checker" to visitors**; "demo" is the server mode's name in
-  the code and the API reference.
+## Loading and privacy
 
-| Block | Where | Text |
-|---|---|---|
-| Headline | `#headline` | Is this photo AI-generated? |
-| Lede | `.lede` | Add a photo and Tintype scores it in a few seconds. Free, no account, and nothing is kept unless you say yes. |
-| Primary action | `.drop-title` | Choose a photo · or drop one here |
-| Consent question | `#ask-title`, `#consent-text` | Keep a crop of this photo to help train Tintype? followed by the consent text (versioned; see [CONTRIBUTIONS.md](CONTRIBUTIONS.md#consent)) |
-| Waiting | `#demo-wait` | Developing… |
-| Verdict | `#demo-verdict` | Flagged: likely AI-generated · Not flagged: likely real |
-| Kept line | `#demo-kept` | A crop of this photo is kept until *date* to help train Tintype, then deleted. Remove it · This photo was not kept. |
-| Feedback | `#feedback` | What is this picture, really? · How do you know? · Made with |
-| Late contribution | `#feedback-note` | Shown when the photo was not kept: sending the answer keeps a crop of this one photo, and says how large and for how long |
-| Usage | `.check-facts`, `#demo-remaining` | 30 photos per 10 minutes and 200 photos per day from your network; then "n of 30 photos left…" after each check |
-| At capacity | `site.js` | The checker is at capacity for today… with the time it starts again and the install link |
-| Price | lede | Free, no account |
-
-## Accessibility
-
-- The whole flow works from the keyboard: the file input covers the drop
-  target and takes focus; the consent question and the verdict receive
-  focus when they appear; the label choices are radio groups, so arrow keys
-  move within them.
-- A status region announces the verdict and score; errors and limits are
-  written to a `role="status"` paragraph.
-- The gauge is decorative (`aria-hidden`); the score and threshold are in
-  the text beside it.
-- Text contrast is at least 4.5:1 on paper and on the dark frame. The
-  flagged state is red text with the word "Flagged", never colour alone.
-- Motion: the photo developing and the gauge mark travelling are the only
-  authored motion, apart from the short pressed state of a control, and all
-  of it stops under `prefers-reduced-motion`.
-- The page reads and works at 320 px wide, at 200% zoom, and without
-  JavaScript shows a notice that the checker is unavailable with the
-  install link.
-
-## On a phone
-
-The page should feel like a tool on the phone, not a website in a browser.
-Each of these is one declaration, and each has a reason:
-
-| What a phone does | What the site does about it |
-|---|---|
-| A tapped control keeps its hover style until the next tap | Every `:hover` rule sits inside `@media (hover: hover) and (pointer: fine)` |
-| The browser flashes grey over a tapped control | `-webkit-tap-highlight-color: transparent`, and every control has its own `:active` state |
-| iOS zooms into a field under 16px and stays zoomed | The tool list and the tool-name field are 16px. Zoom itself is never disabled |
-| A tap waits to see if it is a double tap | `touch-action: manipulation` on links, buttons, labels and fields |
-| A long press selects a button's label | `user-select: none` on controls only; all text stays selectable |
-| `vh` is the height with the browser's bars hidden | The frame's sizes use `svh`, the smallest visible height |
-| The notch and home indicator | `viewport-fit=cover`, and the body is padded by the safe-area insets |
-| Text grows when the phone is turned | `text-size-adjust: 100%` |
-| Small targets | On a coarse pointer, chips, buttons and fields are at least 44px tall and inline actions get a larger touch area |
-| "Drop one here" means nothing to a finger | That line is hidden on touch-only devices |
-
-Not done, on purpose: pull-to-refresh stays (this is a document that
-scrolls, not an app shell), and the page stays light in dark mode, with one
-`theme-color` matching the paper at the top.
-
-None of this can be confirmed in a desktop browser's phone mode. Sticky
-hover, the tap flash, the zoom into a field, the tap delay and the safe
-areas only show on a real phone: open the deployed page on an iPhone and an
-Android phone, check a photo, answer the questions with the keyboard open,
-and turn the phone on its side once. On iOS, a HEIC photo is converted to
-JPEG by the photo picker before it is sent, so what the detector reads is
-the phone's conversion, not the original file.
-
-## Performance
-
-- No frameworks, analytics or third-party requests. The page is one HTML
-  file (about 29 kB), one stylesheet (31 kB) and one script (23 kB), before
-  compression.
-- The three typefaces are served from the site: Instrument Serif,
-  Instrument Sans (one variable file for every weight) and IBM Plex Mono in
-  two weights, about 65 kB for Latin text, with Latin Extended loaded only
-  when a page needs it. The serif and sans are preloaded; text shows at once
-  in a fallback sized to the same width, so lines do not move when the font
-  arrives.
-- The only image, the sample, is below the fold and loads lazily.
-- On load the page sends one empty request to the checker's `/health`. It
-  wakes a stopped server, so the first photo does not wait for a cold start,
-  and tells the page whether to ask about contributing.
-- A photo is sent as the original file, never resized in the browser:
-  resizing would change what the detector reads.
-- A contributed photo's crop is cut on the server while the photo is being
-  scored, so contributing adds little to the wait.
+- [styles.css](../site/styles.css) supplies shared styles and local fonts.
+  [home.css](../site/home.css) lays out the homepage. The shared
+  [navigation script](../site/navigation.js) handles the menu.
+  Keep fonts, images and scripts on the site, with no analytics or cookies.
+- Preload the Latin display and body fonts and prioritise the opening
+  image selected by `picture`. Load the measured example lazily.
+- On load the page requests `/health` to wake the checker and learn
+  whether it accepts contributions under the current consent text. This
+  request carries no photo and consumes no allowance. When uncertain,
+  default to checking without collection.
 
 ## Trying it locally
 
@@ -242,9 +192,9 @@ target/release/tintype serve --device cpu --bind 127.0.0.1:8791 \
   --demo --demo-origin http://localhost:8000 --contributions /tmp/tintype-contributions
 ```
 
-Then `scripts/serve-site.py` serves `site/` on port 8000 with the checker
-pointed at that server; open `http://localhost:8000`. Add `--host 0.0.0.0` to
-open the page from a phone on the same network (the local checker answers
-only a page on localhost, so on the phone the checks themselves will fail). Leave
-out `--contributions` to see the page when the server is not collecting: no
-question, no feedback form.
+In a second terminal, run `python3 scripts/serve-site.py` and open
+[localhost:8000](http://localhost:8000). The script points the checker at
+the local server. Omit `--contributions` from the server command to test
+with collection disabled. Add `--host 0.0.0.0` to the site script to preview
+from a phone on the same network. The checker above only allows requests
+from the localhost page, so checks from the phone will fail.

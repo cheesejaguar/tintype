@@ -8,83 +8,86 @@ web
 
 ## Users
 
-- **Primary: anyone checking an image.** A member of the public who saw a
-  picture and wants to know whether it is AI-generated. They arrive at the
-  website to check it, usually one picture or a handful at a time.
-  (Confirmed by the maintainer, 2026-12-02.)
-- **Secondary: developers and researchers** who install Tintype and run it
-  on their own machine or server, in bulk or over HTTP.
+- **People checking photos** want a free way to investigate a picture they
+  received, a clear explanation of their result and control over their file.
+- **Grantmakers and research partners** need to see the problem, what
+  Tintype already does, where it fails and how their support could help.
+- **Developers and researchers** want reproducible results, code and tools
+  they can run locally, in bulk or over HTTP.
 
 ## Product Purpose
 
-Tintype detects AI-generated photos and video. The website is first a tool:
-a visitor checks a photo and gets a score. The website's second job is to
-collect training data: with the visitor's consent it keeps a small copy of
-the photo, the result, and what the visitor says the picture really is, so
-the detector can be improved.
-
-Success for a visitor: an answer about their photo in a few seconds, stated
-with its limits. Success for the project: consented, labelled photos from
-real use.
+Tintype is a nonprofit project building free, open-source tools to detect
+AI-generated photos and video. The website lets people check a photo,
+inspect the evidence behind the detector and contact the project about
+funding. When collection is enabled, visitors can also help improve the
+detector by contributing labelled crops.
 
 ## Positioning
 
-An open-source detector whose benchmarks are registered before the data is
-read and published with their limitations. It runs on the visitor's own
-hardware as one Rust binary, and the hosted checker is the same model.
+Show what people can do with Tintype, from checking a photo offline to
+scanning an archive. Lead with Tintype's F1 ranking on its open photo
+benchmark. Explain the separate blind test and speed measurement, and
+link to the methods and reproducible examples in the benchmark notes.
+Show how grants and computing time could accelerate testing and releases.
+
+The funding invitation opens an email to [shadow@tzel.ai](mailto:shadow@tzel.ai).
+Keep it separate from photo contributions. The site takes no payments and
+makes no claims about charity registration or tax treatment.
 
 ## Operating Context
 
-- The website is static, served by GitHub Pages from `site/`.
-- The checker is `tintype serve --demo` on Cloud Run
-  ([docs/HOSTING.md](docs/HOSTING.md)): photos only, one per request, rate
-  limits compiled in.
-- Contributed photos are stored only when the server is started with a
-  contributions directory and the visitor has agreed
-  ([docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md)).
+- GitHub Pages serves the static [site](site/). The hosted checker runs
+  `tintype serve --demo` on [Cloud Run](docs/HOSTING.md) and accepts one
+  photo per request. The server enforces file and rate limits.
+- The [Rust binary](docs/DISTRIBUTION.md) checks photos and video on the
+  user's hardware. The hosted checker uses the same photo detector.
+  [Tintype for iPhone](site/iphone/) checks saved photos on the phone.
+- The server stores crops only if configured to collect them and the
+  visitor has agreed. See [consent, retention and outstanding sign-off
+  items](docs/CONTRIBUTIONS.md#before-turning-contributions-on).
 
 ## Capabilities and Constraints
 
-- A result is one statistical signal, not proof. The site must say so and
-  must not present the tool as anything other than a detector that also
-  collects consented data.
-- Benchmark figures on the site are quoted from registered reads
-  ([docs/PREREGISTRATION.md](docs/PREREGISTRATION.md)); do not add or change
-  a figure without one.
-- The bundled weights are CC BY-NC-SA 4.0, so the hosted checker stays free
-  and non-commercial.
-- Budget for the hosted checker: $100 a month (maintainer, 2026-12-02).
-- Contributed crops are deleted automatically after 24 months (maintainer,
+- A score measures signs of AI generation. It cannot prove origin or
+  establish what happened in a scene. Encourage independent corroboration.
+- Only quote benchmark figures from [registered reads](docs/PREREGISTRATION.md).
+  Identify the sample, settings and limitations. Keep blind tests distinct
+  from development comparisons.
+- The code is available under MIT or Apache-2.0. The bundled Tintype
+  weights are CC BY-NC-SA 4.0. Keep the hosted checker free and
+  non-commercial. Its operating budget is $100 a month (maintainer,
   2026-12-02).
-- No cookies or analytics, and nothing loaded from third parties: the
-  three typefaces are served from the site itself.
-- Open: the items listed for sign-off in
-  [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md#before-turning-contributions-on).
+- The server deletes contributed crops automatically after 24 months.
+  Visitors can remove them earlier from the browser that holds their keys.
+- Serve all fonts, images and scripts locally. No cookies or analytics.
 
 ## Brand Commitments
 
-- The name and wordmark "Tintype".
-- The current identity is kept: warm paper, near-black ink, one red accent,
-  serif display headlines, mono for measurements (maintainer, 2026-12-02:
-  "keep identity, rebuild layout").
-- Plain statements with their caveats attached; no claims of certainty.
+Use the Tintype wordmark and aperture. The illustrated kingfisher and
+movable lens invite a closer look. Label the artwork as AI-generated and
+keep the visual effect distinct from measured results. See [DESIGN.md](DESIGN.md).
 
 ## Evidence on Hand
 
-- The photo benchmark table and blind-draw results
-  ([docs/BENCHMARK.md](docs/BENCHMARK.md), `site/benchmark-notes.html`).
-- The AI-generated sample image `site/assets/demo.png` with its recorded
-  scores.
-- No testimonials, customer names or usage numbers exist; do not invent any.
+- [Original and resized files with recorded CPU scores](docs/PROVENANCE.md#same-image-different-files)
+  and the [downloadable example](site/assets/demo.png).
+- [Photo and video benchmark](docs/BENCHMARK.md), [test notes](site/benchmark-notes.html)
+  and [detector leaderboard](site/leaderboard.html).
+- [How Tintype evaluates new generators](docs/NEW_GENERATOR_PLAYBOOK.md).
+- No documented testimonials, usage counts, named backers or fundraising
+  totals. Use measured results and concrete research needs instead.
 
 ## Product Principles
 
-1. The tool comes first: a visitor can check a photo before reading anything.
-2. Nothing is kept without a clear yes, and a no costs the visitor nothing.
-3. Every result carries its error rates.
-4. What the page says about data is exactly what the server does.
+1. Offer direct paths to checking a photo and discussing funding.
+2. Show both error rates with every checker result and explain how to
+   interpret the score in the benchmark notes.
+3. Give people the same check whether they agree to contribute or decline.
+4. Match the privacy, consent and deletion copy to the server's behaviour.
 
 ## Accessibility & Inclusion
 
-Keyboard and screen-reader use of the whole check, consent and feedback
-flow; WCAG 2.2 AA contrast; honours reduced motion.
+Support the keyboard and screen readers throughout navigation, the lens,
+the checker, consent and feedback. Aim for WCAG 2.2 AA contrast, preserve
+zoom and honour reduced motion.

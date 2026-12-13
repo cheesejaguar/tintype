@@ -33,8 +33,10 @@ p { margin: .7rem 0 1.15rem; }
 em { color: var(--red); }
 .hero { display: grid; grid-template-columns: 1.02fr 1fr; align-items: center; gap: 3rem; padding: clamp(3rem, 9vw, 6rem) 0; }
 .hero p { color: var(--muted); max-width: 31rem; font-size: 1.13rem; }
-.action { display: inline-flex; align-items: center; gap: .7rem; padding: .9rem 1.45rem; background: var(--ink); color: var(--paper); border-radius: 2rem; font-weight: 600; text-decoration: none; }
-.action:hover { color: var(--paper); background: var(--red); }
+.app-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.4rem; }
+.app-links a { display: inline-flex; align-items: center; gap: .35em; min-height: 44px; font-weight: 550; }
+.app-links img { width: auto; height: 52px; }
+footer small { flex-basis: 100%; }
 figure { margin: .8rem; padding: .8rem; background: var(--border); transform: rotate(-4deg); box-shadow: 0 .7rem 1.5rem #0002; }
 figure img { width: 100%; height: auto; display: block; }
 figcaption { padding-top: .7rem; font: .8rem ui-monospace, monospace; }

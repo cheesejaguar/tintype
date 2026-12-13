@@ -393,7 +393,7 @@ if (demo?.dataset.endpoint) {
     verdict.textContent = flagged ? 'Flagged: likely AI-generated' : 'Not flagged: likely real';
     verdict.classList.toggle('flagged', flagged);
     $('demo-score').textContent = `Score ${data.score.toFixed(3)} · photos above 0.500 are flagged`;
-    $('demo-explain').textContent = 'At this setting, Tintype flagged 1.2% of real photos and missed 6.7% of AI-generated ones on its ninth photo batch. Resized, re-saved or screenshotted copies are harder to judge.';
+    $('demo-explain').textContent = 'At this setting, Tintype flagged 1.2% of real photos and missed 6.6% of AI-generated ones on its ninth photo batch. Resized, re-saved or screenshotted copies are harder to judge.';
     showKept();
     showReceipts();
     gauge.style.setProperty('--score', '0');
@@ -550,3 +550,20 @@ if (demo?.dataset.endpoint) {
   show('empty');
   say('');
 }
+
+// Keep links to the sample, API and contribution manager working when folded.
+function revealSection() {
+  const target = document.getElementById(location.hash.slice(1));
+  const section = target?.closest('details.disclosure');
+  if (section && !section.open) {
+    section.open = true;
+    target.scrollIntoView();
+  }
+}
+window.addEventListener('hashchange', revealSection);
+// Following the current fragment again doesn't fire hashchange.
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (link && link.hash === location.hash) revealSection();
+});
+revealSection();

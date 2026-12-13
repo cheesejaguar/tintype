@@ -4,25 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f6f3eb">
+  <meta name="theme-color" content="#fff9ea">
   <title>Benchmark notes — Tintype</title>
   <meta name="description" content="Methodology, blind-split results, speed comparisons, and limitations for Tintype’s photo benchmark.">
   <link rel="canonical" href="https://cheesejaguar.github.io/tintype/benchmark-notes.html">
-  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="icon" type="image/svg+xml" href="assets/aperture.svg">
   <link rel="preload" href="assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=leaderboard">
+  <link rel="stylesheet" href="styles.css?v=kingfisher">
+  <script defer src="navigation.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header page-width">
     <a class="wordmark" href="./" aria-label="Tintype home">Tintype</a>
-    <nav aria-label="Main navigation">
+    <a class="action support-link" href="./#support">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 21C10 19 2 13.7 2 8.4a5.4 5.4 0 0 1 10-2.9 5.4 5.4 0 0 1 10 2.9C22 13.7 14 19 12 21Z"/></svg>
+      Support us
+    </a>
+    <button type="button" class="menu-toggle" aria-controls="navigation" aria-expanded="false" aria-label="Open menu" hidden>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="bars" d="M3 8h18M3 16h18"/><path class="cross" d="M5 5l14 14M5 19 19 5"/></svg>
+    </button>
+    <nav id="navigation" aria-label="Main navigation">
       <a href="./#try">Check a photo</a>
-      <a href="./#reading">Reading a result</a>
-      <a href="leaderboard.html">Leaderboard</a>
-      <a href="iphone/">iPhone</a>
-      <a href="./#install">Install</a>
+      <a href="./#benchmark">Research</a>
+      <a href="./#quickstart">Get Tintype</a>
       <a href="https://github.com/cheesejaguar/tintype">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
@@ -32,14 +38,14 @@
     <h1>Benchmark notes</h1>
     <p>Use the <a href="leaderboard.html">detector leaderboard</a> to compare F1 scores, change photo sets and download results. The <a href="https://github.com/cheesejaguar/tintype/blob/main/docs/BENCHMARK.md">full benchmark report</a> includes earlier batches.</p>
 
-    <h2>Scoring and sample coverage</h2>
+    <h2 id="scoring">Scoring and sample coverage</h2>
     <p>Tintype scores every photo with its own network and asks the Community Forensics network for a second opinion when it is unsure, on about a quarter of photos. The table leaves out one set of 6,990 photos from a collection Tintype trains on; there it found 74.2% of AI photos and flagged 0.14% of real ones, and GPTTrace found 76.5% and flagged 0.03%.</p>
 
     <h2>Comparison with GPTTrace</h2>
     <p>Tintype’s and GPTTrace’s precision on batch 9 are not separated: the 95% interval for the difference runs from −0.09 to +0.40 points. GPTTrace’s recall is 19 points lower, and most of the gap is on older generators. GPTTrace finds more than Tintype on a few recent ones, including PhotoMaker and Midjourney. <a href="https://github.com/cheesejaguar/tintype/blob/main/docs/results/batch9-gpttrace/report.md">See the GPTTrace comparison <span aria-hidden="true">↗</span></a></p>
 
     <h2>Checked on a blind split</h2>
-    <p>The table is now version 1 of the Tintype Photo Benchmark. Its blind split holds 23,843 files from the same 27 sets that nothing had used before, and it was registered before anything was scored. There Tintype scored 99.0% precision, 93.0% recall, 1.2% false positives and 92.5% recall at 1% false positives, all within 0.3 points of the table. <a href="https://github.com/cheesejaguar/tintype/blob/main/docs/benchmark/README.md">See the benchmark <span aria-hidden="true">↗</span></a></p>
+    <p>We reserved 23,843 photos from the same 27 sets for a blind test and registered the plan before scoring them. We tested Tintype v0.4.0 first, then v0.6.0. We did not tune either version on these photos. Version 0.6.0 achieved 95.92% F1, 98.96% precision and 93.05% recall. It flagged 1.22% of real photos and reached 92.52% recall at a 1% false-positive rate. <a href="leaderboard.html?split=blind">See the results and reports <span aria-hidden="true">→</span></a></p>
 
     <h2 id="photo-speed">Photo detection speed</h2>
     <p><a href="leaderboard.html?view=speed">Sort timings and see all three rounds</a></p>
@@ -110,14 +116,27 @@
     <p>Matched-rate comparisons set the thresholds retrospectively on each batch. Default recall was 14.3% on the FaceForensics++ face-swap subset. On the distorted NTIRE 2026 public-test JPEGs, Tintype found 2.2% of generated images at 1% false positives. <a href="https://github.com/cheesejaguar/tintype/blob/main/docs/EVIDENCE.md#cvpr-2026-ntire-public-test">See the NTIRE comparison <span aria-hidden="true">↗</span></a> Use flags to prioritize review and corroborate them with other evidence. <a href="https://github.com/cheesejaguar/tintype/blob/main/docs/EVIDENCE.md">See the evidence and limitations <span aria-hidden="true">↗</span></a></p>
     <p><strong>94.8% recall, 0.35% of authentic photos flagged</strong> on 14,526 held-out originals that Tintype never trained on, at the shipped cutoff. On 4,800 copies put through JPEG, resizing, reposts, blur, noise and sharpening: 79.3% and 1.62%. Every authentic original there is a large camera JPEG and every generated one a small PNG, so the originals are the easy case. <a href="https://github.com/cheesejaguar/tintype/blob/main/docs/runbooks/frozen-eval.md#the-incumbent-on-the-split">See the held-out split <span aria-hidden="true">↗</span></a></p>
 
-    <h2>Interpreting flags</h2>
-    <p>How often a flag is right depends on how common AI-generated files are in what you scan. If 1 in 100 is AI-generated, about 45% of default-profile flags are, at batch 9’s 93.3% recall and 1.2% false-positive rate. For GPTTrace, at 74.1% and 0.8%, about 49% are.</p>
+    <h2 id="interpretation">Interpreting flags</h2>
+    <p>Tintype scores a photo from 0 to 1 and flags scores above 0.500 at its default setting. A score tells you how strongly the model sees signs of AI generation. It can’t prove where a picture came from. Check the source and ask for the original file when possible.</p>
+    <p>How often a flag is right depends on how common AI-generated files are in what you scan. If 1 in 100 is AI-generated, about 45% of default-profile flags are, at batch 9’s 93.37% recall and 1.16% false-positive rate. For GPTTrace, at 74.1% and 0.8%, about 49% are.</p>
+
+    <h2 id="resizing">How resizing affects a score</h2>
+    <p>We made this image with AI. With the default CPU settings, Tintype flagged the original at 0.874. Resizing it to 880 × 660 changed the patterns in its pixels. The copy scored 0.420, below the 0.500 cutoff.</p>
+    <figure class="sample-photo">
+      <img src="assets/demo.png" width="880" height="660" loading="lazy" decoding="async" alt="A white building with an orange door beside a road through volcanic hills">
+      <figcaption>AI-generated sample. <a href="assets/demo.png" download="tintype-demo.png">Download the resized PNG</a></figcaption>
+    </figure>
+    <p><a href="https://github.com/cheesejaguar/tintype/blob/main/docs/PROVENANCE.md#same-image-different-files">View the original and recorded scores</a> or <a href="./#sample">repeat the comparison on your computer</a>.</p>
   </main>
 
   <footer class="site-footer page-width">
     <a class="wordmark" href="./" aria-label="Tintype home">Tintype</a>
     <p>Rust code under MIT or Apache-2.0. Bundled weights under CC BY-NC-SA 4.0.</p>
     <nav aria-label="Project links">
+      <a href="./#try">Check a photo</a>
+      <a href="iphone/">iPhone</a>
+      <a href="leaderboard.html">Leaderboard</a>
+      <a href="./#support">Support us</a>
       <a href="privacy.html">Privacy</a>
       <a href="terms.html">Terms</a>
       <a href="https://github.com/cheesejaguar/tintype">GitHub <span aria-hidden="true">↗</span></a>
