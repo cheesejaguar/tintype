@@ -29,16 +29,24 @@
 <main id="main">
 <article>
 <h1>Privacy policy for Tintype on iPhone</h1>
-<p>Effective December 12, 2026</p>
-<p>This policy covers the iPhone app and its Share extension. The <a href="https://cheesejaguar.github.io/tintype/privacy.html">online checker has a separate privacy notice</a>. It processes pictures on a server.</p>
+<p>Effective December 13, 2026</p>
+<p>This policy covers the iPhone app and its Share extension, including TestFlight builds. Features vary by version. The <a href="https://cheesejaguar.github.io/tintype/privacy.html">online checker has a separate privacy notice</a>. It processes pictures on a server.</p>
 <h2>Your photos</h2>
 <p>Tintype checks photos on your device. The app receives the image you choose in Photos, send through Share or pass from Shortcuts. It doesn’t ask for access to the rest of your library. Photos or a file provider may need to download an item you select.</p>
 <h2>What stays on your device</h2>
 <p>Tintype has no sign-in, advertising or tracking. The model ships with the app. Scanning a photo never uploads it or its score. You can scan a locally available image offline.</p>
+<h2>Content Credentials</h2>
+<p>Starting in version 1.1, Show evidence checks the selected file on this device. Tintype uses bundled trust lists, leaves external credential links unopened and does not contact certificate providers. Credential contents and camera or software tags stay out of feedback and result cards.</p>
+<h2>Daily challenge</h2>
+<p>In version 1.2 and later, Beat Tintype uses bundled public images and precomputed Tintype results. The app keeps guesses for up to 31 rounds and a streak counter in local settings, separately from photo scans. They are never submitted to Tintype or used for training. A shared card or invitation can show both scores. Its link identifies only the public round. Opening the game on the web contacts Google Cloud, which receives the round number, network address and standard request headers and may keep request logs. Choosing a source credit opens the external website.</p>
 <h2>Optional corrections</h2>
 <p>Starting in version 1.0.2, opening Report a mistake contacts Google Cloud to check availability. Opening the form sends no photo or result. Send feedback shares your correction, selected generator if any, detector version, platform, score, verdict and technical details such as JPEG quality and whether a second model was used. Aaron Cohen (Tintype) uses these reports to improve detection. Without an image, reports contribute to aggregate counts only. The app sends no name, account, filename or source link.</p>
-<h2>Optional image pilot</h2>
-<p>When available, Include my image is off for each new report. Only US adults who created the image and have permission to share it can opt in. Do not send images of children, sensitive documents, medical or intimate images, anything unlawful or images of people without their permission. You can always send feedback alone.</p>
+<h2>Creator mode</h2>
+<p>Starting in 1.3, you can choose a source for up to 25 images before checking them. Tintype uses temporary file hashes to skip identical copies in the batch. The images, hashes and batch membership stay on your device. Opening Review feedback checks availability. Each time you tap Send feedback, one correction goes to the same service with a flag that you chose the source in advance. The service counts these reports separately. Close the sheet to discard your results.</p>
+<h2>Comparing copies</h2>
+<p>From version 1.4, Compare copies checks a saved repost or makes a temporary simulation on this device. The images, file hashes and scores stay on the phone. Opening Report verdict change checks availability on Google Cloud. If you choose Send feedback, Tintype sends the type of copy, the direction the verdict changed, the model version, the platform and a random ID for retries. The service keeps aggregate counts to guide detector improvements. This report contains no image or correction. Comparisons are cleared when you close the sheet or start over.</p>
+<h2>Future image pilot</h2>
+<p>These releases block image uploads. If a future version offers a pilot, Include my image is off for each new report. Only US adults who created the image and have permission to share it can opt in. Do not send images of children, sensitive documents, medical or intimate images, anything unlawful or images of people without their permission. You can always send feedback alone.</p>
 <h2>How contributed images are handled</h2>
 <p>Only Send image and feedback uploads a full-size copy with identifying file metadata removed. The picture itself can still identify people or places. Google screens images for harmful content. Cleared images and their reports are stored privately on Google Cloud in the US for Aaron Cohen to review. You grant permission to use approved images to train and test Tintype models. The images are never published or sold. Improved models may be released publicly.</p>
 <h2>Retention and removal</h2>
@@ -57,7 +65,7 @@
 <h2>Sharing a result</h2>
 <p>Tintype creates the card on your device. With “Share image,” the destination you choose in iOS receives the card as shown, including any visible photo. Turn off “Include photo” on the result card to leave the picture out. “Guess first” hides the verdict. “Share text only” sends a short result summary without a picture. Tintype doesn’t attach the original file, its metadata, its filename or the source link.</p>
 <h2>Other apps and support</h2>
-<p>Shortcuts receives the text result of a requested action. The destinations you choose and your shortcut steps may store or send what you share. Closing a scan in Tintype can’t remove those copies. Share and Shortcuts never submit reports. If you post a support issue on GitHub, it is public and subject to GitHub’s policies. Leave out private photos and URLs.</p>
+<p>Shortcuts receives the text result of a requested action. The destinations you choose and your shortcut steps may store or send what you share. Cropping a screenshot happens on this device. Closing a scan in Tintype can’t remove those copies. Starting in 1.0.3, Share can send a correction only when you choose Send feedback. Shortcuts never submits reports. If you post a support issue on GitHub, it is public and subject to GitHub’s policies. Leave out private photos and URLs.</p>
 <h2>Questions</h2>
 <p>For privacy questions or to request deletion of a support email, contact Aaron Cohen (Tintype) at <a href="mailto:support@tzel.ai">support@tzel.ai</a>. Your email address and message are used to answer your request. Correspondence can remain in the support mailbox after a reply. Please leave out photos, removal keys and private links.</p>
 <p>For help or a privacy question, see <a href="support.html#contact">iPhone support</a>.</p>
