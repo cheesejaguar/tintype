@@ -130,7 +130,7 @@ access to the secret.
 Its limits are compiled in, in `src/demo.rs`, and the server won't start
 without them. In memory, the server keeps only a keyed hash of each caller's
 network, and it logs only aggregate counts. It does not load the video model,
-and without `--contributions` ([4a](#4a-contributions)) no upload is ever
+and no upload is ever
 written to disk.
 
 ```sh
@@ -172,75 +172,15 @@ Once you have the demo's URL, set it as `data-endpoint` on `#demo` in
 
 ### 4a. Contributions
 
-Optional, and off until you add it: the demo keeps the photos visitors agree
-to contribute, as training data. Read
-[CONTRIBUTIONS.md](CONTRIBUTIONS.md) first, and close its
-[open items](CONTRIBUTIONS.md#before-turning-contributions-on) before running
-these commands.
+The demo can no longer create or label stored crops. Keep the existing
+deployment without `--contributions`. If a historical installation has
+receipts, keep its original directory mounted with that option for deletion
+and expiry only. Never mount a Misses bucket into the checker.
 
-The store is a private bucket in the same region, mounted into the service
-as a volume. The server writes plain files to the mount.
-
-```sh
-BUCKET=$PROJECT-tintype-contributions
-gcloud storage buckets create "gs://$BUCKET" --location="$REGION" \
-  --uniform-bucket-level-access --public-access-prevention --soft-delete-duration=0
-gcloud storage buckets update "gs://$BUCKET" --lifecycle-file=deploy/contributions-lifecycle.json
-gcloud storage buckets add-iam-policy-binding "gs://$BUCKET" \
-  --member="serviceAccount:tintype-demo@$PROJECT.iam.gserviceaccount.com" \
-  --role=roles/storage.objectUser
-
-gcloud run deploy tintype-demo --image "$IMAGE" --region "$REGION" \
-  --service-account "tintype-demo@$PROJECT.iam.gserviceaccount.com" \
-  --args=serve,--bind,0.0.0.0:8080,--device,cpu,--demo,--demo-origin,"$SITE_ORIGIN",--client-address,last-forwarded-for,--contributions,/contributions \
-  --add-volume=name=contributions,type=cloud-storage,bucket="$BUCKET",mount-options="uid=65532;gid=65532" \
-  --add-volume-mount=volume=contributions,mount-path=/contributions \
-  --set-env-vars=RAYON_NUM_THREADS=2 \
-  --cpu=2 --memory=2Gi --concurrency=4 --max-instances=1 --min-instances=0 \
-  --timeout=60 --execution-environment=gen2 --allow-unauthenticated
-```
-
-- **Soft delete is off and versioning is never turned on**, so a crop a
-  contributor removes is gone, not held for a week.
-- **The lifecycle rule** moves crops to Nearline after 30 days and deletes
-  anything more than 730 days old. The server itself deletes a day's crops
-  once 730 days have passed; the rule is the backstop.
-- **`mount-options`** gives the mounted files to the image's user (65532).
-  The flags above were written from the Cloud Run documentation and have not
-  been run for this project: check them on the first deployment. The server
-  writes a probe file when it starts and refuses to start if it cannot, so a
-  mount it cannot write to fails the revision instead of dropping
-  contributions silently.
-- **Memory is 2 GiB** rather than 1: a contributed photo is decoded a second
-  time, to cut its crop, while it is scored. The server cuts one crop at a
-  time.
-- **Cost.** A contributed photo is decoded twice and its crop compressed and
-  written before the response is sent, since Cloud Run gives no CPU after
-  it. That time has not been measured on Cloud Run. Measure it (compare the
-  response time of a request with and without `-F consent=...`) and revisit
-  the daily cap.
-
-Check it:
-
-```sh
-curl -s "$DEMO/health"   # "contributions": true, and the consent version
-curl -s -H "Origin: $SITE_ORIGIN" -F file=@site/assets/demo.png -F consent=2026-12-02 "$DEMO/v1/detect"
-gcloud storage ls --recursive "gs://$BUCKET"   # one .png and one .json under today's date
-```
-
-Then delete it with the `id` and `token` from the response, and list the
-bucket again:
-
-```sh
-curl -s -H "Origin: $SITE_ORIGIN" -H 'Content-Type: application/json' \
-  -d '{"token":"<token>"}' "$DEMO/v1/contributions/<id>/delete"
-```
-
-The start-up log says which it is: `contributions: on. ...` or
-`contributions: off. No photo is stored`. To turn contributions off, deploy
-again without `--contributions` and the volume flags; the website stops
-asking as soon as `/health` says so. The bucket and what it holds stay until
-you delete them or their 24 months pass.
+The separate [reporting service](CONTRIBUTIONS.md) accepts corrections.
+Its feedback-only deployment rejects image bodies before multipart parsing.
+The [deployment guide](../misses/README.md) covers the isolated database,
+logging exclusions, rollback, review access and pilot gates.
 
 ## 5. Keep request logs out of storage
 
@@ -257,11 +197,8 @@ gcloud logging sinks update _Default --add-exclusion=name=tintype-request-logs,f
 
 The container's own output stays in the logs. For the demo, that is:
 
-- the start-up line;
-- an hourly line of counts (photos scored, refusals by limit, and
-  contributions stored, labelled and deleted);
-- with contributions on, a line when retention deletes old days, and an
-  error line if a crop cannot be stored. Neither names a visitor.
+- The startup line and hourly request counts.
+- Legacy deletion and retention counters without credentials or addresses.
 
 Data Access audit logs are off by default. Cloud Run doesn't audit-log service
 invocations.
@@ -364,10 +301,6 @@ prices:
   or about 41,000 a day.
 - **The cap.** The cap is 40,000 a day. A full month at the cap costs about
   $97 if every photo is that slow, and about $25 at 0.4 s a photo.
-- **With contributions on.** These figures are for scoring on a 1 GiB
-  instance. The 2 GiB instance of [4a](#4a-contributions) makes the slow
-  photo $0.0000852, a full month at the cap about $102, and each contributed
-  photo adds processing that has not been measured yet.
 - **The free allowance.** The calculation ignores Cloud Run's free monthly
   allowance. That allowance is shared across the billing account, so it is
   extra margin rather than part of the budget.
@@ -408,14 +341,10 @@ became the default: a photo that takes it now spends a further 0.6 to
   and it took 6.2 s from instance start to listening against 1.2–2.3 s.
   Both services stay on the second generation.
 - **Cold starts.** An instance that has stopped takes about 1.3–2.3 s to
-  start before it answers. The website hides most of that: when the page
-  loads it sends an empty request to `/health`, which starts an instance
-  before the visitor has chosen a photo (and tells the page whether the
-  server is collecting contributions). (Cloud Run
-  answers `/healthz` itself without reaching the container, since it keeps
-  paths ending in `z`; `/health` is the same check.) It is sent at
-  most once in 10 minutes after that, counts toward no limit and is
-  described in the privacy notice.
+  start before it answers. The reporting service is independent and does
+  not add a network dependency to the checker. Use `/health` to reach the
+  application. Cloud Run answers `/healthz` itself.
+
 - **What would cost more.** `--min-instances=1` on the demo would remove
   cold starts entirely, but an idle instance is billed at about $0.0000025
   per vCPU-second and per GiB-second, about $20 a month for 2 vCPU and 1 GiB.

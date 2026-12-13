@@ -1,0 +1,107 @@
+blinker==1.9.0
+    # via flask
+certifi==2026.11.20
+    # via requests
+cffi==2.1.1
+    # via cryptography
+charset-normalizer==3.5.3
+    # via requests
+click==8.5.1
+    # via flask
+cryptography==51.0.1
+    # via
+    #   -r misses/requirements.in
+    #   google-auth
+flask==3.1.3
+    # via -r misses/requirements.in
+google-api-core==2.46.1
+    # via
+    #   google-cloud-core
+    #   google-cloud-firestore
+    #   google-cloud-storage
+    #   google-cloud-vision
+google-auth==2.63.5
+    # via
+    #   -r misses/requirements.in
+    #   google-api-core
+    #   google-cloud-core
+    #   google-cloud-firestore
+    #   google-cloud-storage
+    #   google-cloud-vision
+google-cloud-core==2.9.1
+    # via
+    #   google-cloud-firestore
+    #   google-cloud-storage
+google-cloud-firestore==2.34.3
+    # via -r misses/requirements.in
+google-cloud-storage==3.18.1
+    # via -r misses/requirements.in
+google-cloud-vision==3.16.0
+    # via -r misses/requirements.in
+google-crc32c==1.9.1
+    # via
+    #   google-cloud-storage
+    #   google-resumable-media
+google-resumable-media==2.11.0
+    # via google-cloud-storage
+googleapis-common-protos==1.76.0
+    # via
+    #   google-api-core
+    #   grpcio-status
+grpcio==1.86.0
+    # via
+    #   google-api-core
+    #   google-cloud-firestore
+    #   google-cloud-vision
+    #   grpcio-status
+grpcio-status==1.86.0
+    # via google-api-core
+gunicorn==26.2.0
+    # via -r misses/requirements.in
+idna==3.22
+    # via requests
+itsdangerous==2.2.0
+    # via flask
+jinja2==3.1.6
+    # via flask
+markupsafe==3.0.4
+    # via
+    #   flask
+    #   jinja2
+    #   werkzeug
+opentelemetry-api==1.46.1
+    # via google-api-core
+pillow==13.0.0
+    # via -r misses/requirements.in
+proto-plus==1.29.0
+    # via
+    #   google-api-core
+    #   google-cloud-firestore
+    #   google-cloud-vision
+protobuf==7.37.0
+    # via
+    #   google-api-core
+    #   google-cloud-firestore
+    #   google-cloud-vision
+    #   googleapis-common-protos
+    #   grpcio-status
+    #   proto-plus
+pyasn1==0.6.5
+    # via pyasn1-modules
+pyasn1-modules==0.4.2
+    # via google-auth
+pycparser==3.12
+    # via cffi
+requests==2.34.2
+    # via
+    #   google-api-core
+    #   google-auth
+    #   google-cloud-storage
+typing-extensions==4.16.0
+    # via
+    #   grpcio
+    #   opentelemetry-api
+urllib3==2.8.0
+    # via requests
+werkzeug==3.1.9
+    # via flask

@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+.venv/
+.env*
+*.pem
+*.key
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.json

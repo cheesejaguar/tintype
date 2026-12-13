@@ -1466,8 +1466,8 @@ fn the_demo_scores_one_real_photo_and_reports_its_limits() {
     let photo = std::fs::read(common::repo().join("site/assets/demo.png")).unwrap();
     let mut body = b"--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"demo.png\"\r\n\r\n".to_vec();
     body.extend_from_slice(&photo);
-    // Offered as a contribution, with the consent the page shows.
-    body.extend_from_slice(format!("\r\n--b\r\nContent-Disposition: form-data; name=\"consent\"\r\n\r\n{}", tintype::contribute::CONSENT_VERSION).as_bytes());
+    // Old clients may still send a blanket-consent field.
+    body.extend_from_slice(b"\r\n--b\r\nContent-Disposition: form-data; name=\"consent\"\r\n\r\n2026-12-02");
     body.extend_from_slice(b"\r\n--b--\r\n");
     let response = ureq::post(&format!("http://{address}/v1/detect"))
         .header("Content-Type", "multipart/form-data; boundary=b")
@@ -1488,15 +1488,9 @@ fn the_demo_scores_one_real_photo_and_reports_its_limits() {
     assert_eq!(row["name"], "photo.png");
     assert_eq!(row["verdict"], expected["verdict"]);
     assert!((row["score"].as_f64().unwrap() - score_of(expected).unwrap()).abs() < 1e-6, "{row} against {expected}");
-    // The contributed photo: a crop of at most 768 pixels a side and its record, nothing else.
-    assert_eq!(row["contribution"]["stored"], true, "{row}");
-    let id = row["contribution"]["id"].as_str().unwrap();
-    let day = kept.join(&id[..4]).join(&id[4..6]).join(&id[6..8]);
-    let crop = image::open(day.join(format!("{id}.png"))).unwrap();
-    assert_eq!((crop.width(), crop.height()), (768, 660), "the 880 by 660 sample, cut to the kept width");
-    let record: serde_json::Value = serde_json::from_slice(&std::fs::read(day.join(format!("{id}.json"))).unwrap()).unwrap();
-    assert_eq!(record["result"]["score"], row["score"]);
-    assert_eq!(std::fs::read_dir(&day).unwrap().count(), 2);
+    assert_eq!(row["contribution"]["stored"], false, "{row}");
+    assert_eq!(row["model_version"], env!("CARGO_PKG_VERSION"));
+    assert_eq!(std::fs::read_dir(&kept).unwrap().count(), 0);
     child.kill().unwrap();
     child.wait().unwrap();
     let _ = std::fs::remove_dir_all(&kept);

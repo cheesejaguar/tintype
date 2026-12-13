@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!requirements.txt
+!app.py
+!images.py
+!policy.py
+!store.py
+!static/
+!static/**
+!templates/
+!templates/**
