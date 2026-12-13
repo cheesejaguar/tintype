@@ -20,8 +20,8 @@ web
 Tintype is a nonprofit project building free, open-source tools to detect
 AI-generated photos and video. The website lets people check a photo,
 inspect the evidence behind the detector and contact the project about
-funding. When collection is enabled, visitors can also help improve the
-detector by contributing labelled crops.
+funding. Visitors can also report detection errors. During the US image
+pilot, adult creators may opt in to contribute one image with a correction.
 
 ## Positioning
 
@@ -43,9 +43,10 @@ makes no claims about charity registration or tax treatment.
 - The [Rust binary](docs/DISTRIBUTION.md) checks photos and video on the
   user's hardware. The hosted checker uses the same photo detector.
   [Tintype for iPhone](site/iphone/) checks saved photos on the phone.
-- The server stores crops only if configured to collect them and the
-  visitor has agreed. See [consent, retention and outstanding sign-off
-  items](docs/CONTRIBUTIONS.md#before-turning-contributions-on).
+- The checker discards every uploaded photo. Its optional legacy store
+  supports only removal and expiry. The separate [reporting service](docs/CONTRIBUTIONS.md)
+  counts corrections without photos. Each image requires explicit consent,
+  two successful Google safety checks and private review before dataset use.
 
 ## Capabilities and Constraints
 
@@ -58,8 +59,9 @@ makes no claims about charity registration or tax treatment.
   weights are CC BY-NC-SA 4.0. Keep the hosted checker free and
   non-commercial. Its operating budget is $100 a month (maintainer,
   2026-12-02).
-- The server deletes contributed crops automatically after 24 months.
-  Visitors can remove them earlier from the browser that holds their keys.
+- Pending images expire after 30 days. Approved images expire within 730
+  days of submission, subject to legal holds. Visitors can withdraw earlier
+  from the browser that holds their keys.
 - Serve all fonts, images and scripts locally. No cookies or analytics.
 
 ## Brand Commitments

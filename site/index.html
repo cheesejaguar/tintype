@@ -20,10 +20,10 @@
   <link rel="icon" type="image/svg+xml" href="assets/aperture.svg">
   <link rel="preload" href="assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=kingfisher">
+  <link rel="stylesheet" href="styles.css?v=misses1">
   <link rel="stylesheet" href="home.css">
   <script defer src="lens.js"></script>
-  <script defer src="site.js?v=kingfisher"></script>
+  <script defer src="site.js?v=misses1"></script>
   <script defer src="navigation.js"></script>
 </head>
 <body class="home">
@@ -152,7 +152,7 @@
     <section class="check page-width" id="try" aria-labelledby="try-heading">
       <div class="check-intro">
         <h2 id="try-heading">Check a photo</h2>
-        <p class="lede">Get a free score in seconds. You don’t need an account. We only keep a crop if you agree.</p>
+        <p class="lede">Get a free score in seconds. The checker reads your photo in memory and discards it after the check.</p>
         <dl class="check-facts">
           <div>
             <dt>Accepts</dt>
@@ -169,7 +169,7 @@
         </dl>
       </div>
 
-      <div class="demo" id="demo" data-endpoint="https://tintype-demo-38911793532.us-central1.run.app/v1/detect" data-max-bytes="10000000" data-consent="2026-12-02">
+      <div class="demo" id="demo" data-endpoint="https://tintype-demo-38911793532.us-central1.run.app/v1/detect" data-max-bytes="10000000" data-misses="https://tintype-misses-38911793532.us-central1.run.app/v1/misses" data-consent="2026-12-12">
         <div class="frame" id="frame" data-state="empty">
           <form class="frame-drop" id="demo-form">
             <label class="drop" for="demo-file">
@@ -191,16 +191,6 @@
               <button type="button" class="frame-again" id="demo-again" hidden>Check another photo</button>
             </div>
 
-            <div class="frame-panel frame-ask" id="ask" hidden>
-              <h2 class="frame-title" id="ask-title" tabindex="-1">Keep a crop of this photo to help train Tintype?</h2>
-              <p id="consent-text">If you say yes, Tintype keeps a crop of each photo you check, at most 768 pixels a side, with its score and what you tell us about it. It does not keep the original file, its name or its metadata, or your network address. Crops are used only to train and test Tintype, are not published, and are deleted after 24 months, or sooner if you remove them on this page. Only contribute photos you have the right to share, and none that show other people who have not agreed. You must be 18 or older.</p>
-              <div class="frame-choice">
-                <button type="button" class="button" id="ask-yes">Yes, keep a crop</button>
-                <button type="button" class="button" id="ask-no">No, just check it</button>
-              </div>
-              <p class="frame-small">Either way your photo is checked now. Your choice is remembered on this device and you can change it under the photo at any time. <a href="privacy.html#contributions">Privacy notice</a></p>
-            </div>
-
             <div class="frame-panel frame-wait" id="demo-wait" hidden>
               <p class="frame-title">Developing…</p>
               <span class="frame-progress" aria-hidden="true"></span>
@@ -216,94 +206,84 @@
               </div>
               <p class="demo-score" id="demo-score"></p>
               <p class="demo-explain" id="demo-explain"></p>
-              <p class="demo-kept" id="demo-kept" hidden><span id="demo-kept-text"></span> <button type="button" class="link-button" id="demo-remove">Remove it</button></p>
+              <div class="report-action">
+                <button type="button" class="link-button" id="report-toggle" aria-expanded="false" aria-controls="feedback">Report a mistake</button>
+                <span id="report-response" role="status"></span>
+                <a id="report-receipt" href="#contribute" hidden>Manage contribution</a>
+              </div>
             </div>
           </div>
         </div>
 
         <p class="demo-status" id="demo-status" role="status">The checker is not available on this copy of the page. <a href="#install">Install Tintype</a> to run it yourself.</p>
 
-        <form class="feedback" id="feedback" aria-labelledby="feedback-title" hidden>
-          <h2 class="feedback-title" id="feedback-title">What is this picture, really?</h2>
-          <p class="feedback-lead" id="feedback-lead"></p>
-          <fieldset class="chips">
-            <legend class="visually-hidden">What the picture is</legend>
-            <label class="chip"><input type="radio" name="label" value="ai"><span>AI-generated</span></label>
-            <label class="chip"><input type="radio" name="label" value="real"><span>A real photo</span></label>
-            <label class="chip"><input type="radio" name="label" value="edited"><span>A real photo, edited with AI</span></label>
-            <label class="chip"><input type="radio" name="label" value="unsure"><span>I don’t know</span></label>
+        <form class="feedback" id="feedback" aria-labelledby="feedback-title" autocomplete="off" hidden>
+          <h3 class="feedback-title" id="feedback-title" tabindex="-1">Help improve Tintype</h3>
+          <fieldset class="feedback-fields" id="feedback-fields">
+            <legend>What is this image?</legend>
+            <label class="correction"><input type="radio" name="label" value="real" required>A real photograph</label>
+            <label class="correction"><input type="radio" name="label" value="ai" required>AI-generated</label>
+            <label class="correction"><input type="radio" name="label" value="edited" required>A photograph edited with AI</label>
+            <div class="feedback-made" id="feedback-made" hidden>
+              <label for="feedback-generator">Generator (optional)</label>
+              <select name="generator" id="feedback-generator">
+                <option value="">Choose a tool</option>
+                <option value="chatgpt">ChatGPT or DALL·E</option>
+                <option value="gemini">Gemini or Imagen</option>
+                <option value="midjourney">Midjourney</option>
+                <option value="stable-diffusion">Stable Diffusion</option>
+                <option value="flux">Flux</option>
+                <option value="firefly">Adobe Firefly</option>
+                <option value="grok">Grok</option>
+                <option value="other">Another tool</option>
+                <option value="unknown">I don’t know</option>
+              </select>
+            </div>
+            <label class="correction include" id="feedback-include" hidden>
+              <input type="checkbox" id="feedback-image" aria-controls="feedback-consent">Include my image to help improve Tintype
+            </label>
+            <div id="feedback-consent" class="feedback-note" hidden>
+              <p>Send this full photo again for Google safety screening and private review by Aaron Cohen (Tintype). We remove metadata. If approved, we may use the image to train or test Tintype for up to 24 months. You can remove it here sooner. <a href="privacy.html#contributions" target="_blank" rel="noopener">Details</a></p>
+              <label class="correction"><input type="checkbox" id="feedback-confirm">I’m 18 or older and in the US. I created this image and have permission for this use. It shows no children, sensitive material or people who haven’t agreed.</label>
+            </div>
+            <p class="feedback-description" id="feedback-description">Your answer goes with the detector result and version. Your photo stays out of this report.</p>
+            <div class="feedback-send">
+              <button type="submit" class="button" id="feedback-submit" disabled>Send feedback</button>
+              <button type="button" class="link-button" id="feedback-cancel">Cancel</button>
+            </div>
           </fieldset>
-          <fieldset class="chips" id="feedback-basis" hidden>
-            <legend>How do you know?</legend>
-            <label class="chip"><input type="radio" name="basis" value="own"><span>I made or took it</span></label>
-            <label class="chip"><input type="radio" name="basis" value="source"><span>Its source says so</span></label>
-            <label class="chip"><input type="radio" name="basis" value="guess"><span>It’s my guess</span></label>
-          </fieldset>
-          <div class="feedback-made" id="feedback-made" hidden>
-            <label for="feedback-generator">Made with</label>
-            <select name="generator" id="feedback-generator">
-              <option value="">Choose a tool</option>
-              <option value="midjourney">Midjourney</option>
-              <option value="openai">ChatGPT or DALL·E (OpenAI)</option>
-              <option value="google">Gemini or Imagen (Google)</option>
-              <option value="flux">Flux</option>
-              <option value="stable-diffusion">Stable Diffusion</option>
-              <option value="firefly">Adobe Firefly</option>
-              <option value="grok">Grok (xAI)</option>
-              <option value="meta">Meta AI</option>
-              <option value="ideogram">Ideogram</option>
-              <option value="leonardo">Leonardo</option>
-              <option value="seedream">Seedream (ByteDance)</option>
-              <option value="recraft">Recraft</option>
-              <option value="other">Another tool</option>
-              <option value="unknown">I don’t know</option>
-            </select>
-            <label for="feedback-name" id="feedback-name-label" hidden>Its name</label>
-            <input type="text" id="feedback-name" name="generator_name" maxlength="60" pattern="[A-Za-z0-9 ._+\-]*" autocomplete="off" spellcheck="false" autocapitalize="none" autocorrect="off" enterkeyhint="send" aria-describedby="feedback-name-hint" hidden>
-            <span class="feedback-hint" id="feedback-name-hint" hidden>Letters, digits, spaces and . - _ + only</span>
-          </div>
-          <p class="feedback-note" id="feedback-note" hidden>This photo was not kept, and an answer is only useful with the picture. Sending your answer keeps a crop of this one photo, at most 768 pixels a side, with its score and your answer, for up to 24 months, to train and test Tintype. <a href="#contribute">What is kept</a></p>
-          <div class="feedback-send">
-            <button type="submit" class="button" id="feedback-submit" disabled>Send answer</button>
-            <p class="feedback-status" id="feedback-status" role="status"></p>
-          </div>
+          <p class="feedback-status" id="feedback-status" role="status"></p>
         </form>
 
-        <p class="demo-keeping" id="demo-keeping" hidden><span id="demo-keeping-text"></span> <button type="button" class="link-button" id="demo-keeping-change"></button></p>
         <p class="demo-remaining" id="demo-remaining" aria-live="polite"></p>
-        <p class="demo-notice">Your photo is sent in its original form and scored in memory. Unless you agreed to contribute it, it is discarded when the result comes back and never written to disk. Do not use a result as the only basis for a decision about a person. By using the checker you agree to the <a href="terms.html">terms of use</a>. Read our <a href="privacy.html">privacy notice</a> or <a href="#contribute">manage contributed photos</a>.</p>
+        <p class="demo-notice">Your original photo goes to our server for this check. A score alone should never decide how someone is treated. By using the checker you agree to the <a href="terms.html">terms of use</a>. Read our <a href="privacy.html">privacy notice</a> or <a href="#contribute">manage contributions</a>.</p>
         <p class="visually-hidden" role="status" id="demo-announce"></p>
       </div>
     </section>
 
     <details class="disclosure page-width" id="contribute">
-      <summary>Contributing photos and removing crops</summary>
+      <summary>My contributions</summary>
       <div class="contribute-body">
-        <p class="contribute-off" id="contribute-off" hidden>The checker is not collecting photos at the moment. It will not ask, and nothing you check is kept.</p>
         <dl class="kept">
           <div>
-            <dt>Kept, if you say yes</dt>
-            <dd>A crop of the photo at its original resolution, at most 768 pixels a side. Its score, the day, and your answer about what the picture is.</dd>
+            <dt>Reporting mistakes</dt>
+            <dd>Choose “Report a mistake” under a result to tell us how the image was made. We count corrections even without a photo.</dd>
           </div>
           <div>
-            <dt>Never kept</dt>
-            <dd>The original file, its name and its metadata, such as the camera, date or location. Your network address. Anything that says who you are.</dd>
+            <dt>Optional image</dt>
+            <dd>When image contributions are available, adult creators in the US can choose to include a photo with a report. The choice applies to one image. We never publish contributed images.</dd>
           </div>
           <div>
-            <dt>For how long</dt>
-            <dd>24 months, then the crop is deleted. You can remove a crop sooner, below, from the browser you contributed it with.</dd>
-          </div>
-          <div>
-            <dt>Used for</dt>
-            <dd>Training and testing Tintype. Crops are not published or passed on.</dd>
+            <dt>Review and removal</dt>
+            <dd>Images awaiting review expire after 30 days. Approved images can help train or test Tintype for up to 24 months from submission. Remove them here at any time. <a href="privacy.html#contributions">How this works</a></dd>
           </div>
         </dl>
         <div class="receipts" id="receipts" hidden>
-          <h3 id="receipts-heading">Crops kept from this browser</h3>
-          <p class="receipts-empty" id="receipts-empty">None.</p>
+          <h3 id="receipts-heading">Image receipts on this browser</h3>
+          <p class="receipts-empty" id="receipts-empty">No receipts saved here.</p>
           <ul class="receipts-list" id="receipts-list" aria-labelledby="receipts-heading"></ul>
           <p class="receipts-actions"><button type="button" class="button quiet" id="receipts-clear" hidden>Remove all</button> <span class="receipts-status" id="receipts-status" role="status"></span></p>
-          <p class="receipts-note">The keys that remove these crops are stored in this browser only. If you clear its site data, the crops can no longer be removed from here, and are deleted when their 24 months are up.</p>
+          <p class="receipts-note">Receipts let you withdraw an image even if you missed the server’s reply. A receipt doesn’t mean the image was approved or is still on file. Clearing site data erases your removal keys without withdrawing your images.</p>
         </div>
       </div>
     </details>

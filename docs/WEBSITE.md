@@ -19,8 +19,8 @@ into a menu. All paths below are fragments of [index.html](../site/index.html).
 | `#mission` | Explain who needs a free detector and how to inspect the project. |
 | `#reading` | Show the top five detectors by F1 on the open benchmark. Link to the full leaderboard, the separate speed comparison and the blind test. |
 | `#support` | Seek grants and computing resources to test new generators and shared images and publish results. **Discuss funding** opens an email to `shadow@tzel.ai`. Show the address for people without a mail app. |
-| `#try` | Choose or drop a photo, check it and optionally contribute a crop and feedback. |
-| `#contribute` | Explain retention and let people remove crops they contributed from this browser. |
+| `#try` | Choose or drop a photo, check it and optionally report a mistake. |
+| `#contribute` | Explain retention and let visitors withdraw images with this browser’s receipts. |
 | `#benchmark` | Summarise the blind test, link to the leaderboard and notes and disclose further results. |
 | `#quickstart`, `#install` | Offer the App Store download, iPhone overview, command-line installers, sample commands, credential checks, batch processing and API instructions. |
 
@@ -56,42 +56,45 @@ which the project had already seen during research. Quote only registered
 
 ## Checker and consent
 
-Keep the checker copy in `site/index.html` and `site/site.js` aligned with
-the server. `cargo test` checks limits, crop size, retention, consent version
-and the generator list. Call it the checker in visitor-facing copy.
-`--demo` is the server option.
+Call it the checker in visitor-facing copy. `--demo` is the server option.
+The checker and the separate [reporting service](CONTRIBUTIONS.md) have
+independent availability and limits. Keep `site/index.html`, `site/site.js`,
+the terms, the privacy notice and both services aligned.
 
 1. **Choose a photo.** The checker accepts one JPEG, PNG or WebP up to
    10 MB and 50 megapixels. Each network shares an allowance of 30 photos
-   per 10 minutes and 200 per UTC day. Report remaining checks and any
-   wait time beside the frame.
-2. **Ask before keeping a crop.** When the server supports contributions
-   and the [consent version](CONTRIBUTIONS.md#consent) matches, ask before
-   uploading the first file unless a current choice is saved. Give
-   **Yes, keep a crop** and **No, just check it** equal prominence. Both
-   choices run the check. With collection disabled, skip the question and
-   feedback form.
-3. **Score the original upload.** Send the file supplied by the picker
-   without resizing it in the browser. The server scores it in memory.
-   Keep the photo in the frame while the panel below changes. A score
-   above 0.500 is flagged. Show the numeric score and threshold, both
-   error rates, the limitations of copies and the retention outcome.
-4. **Offer feedback.** If the visitor declined to contribute, explain
-   that choosing **Keep a crop and send my answer** will save a crop of
-   this photo only. State the size and retention period before they act.
-5. **Manage contributions.** Keep **Stop contributing** separate from
-   removing earlier crops. The server keeps only the agreed crop (at most
-   768 pixels per side), score, day and feedback for training and testing.
-   It discards the original file, filename and metadata and deletes
-   crops after 24 months. The browser holds the removal keys. Warn when
-   storage fails and offer removal from the current result.
+   per 10 minutes and 200 per UTC day. Show the allowance and any wait.
+2. **Score the file.** Upload the original with a generic filename.
+   The server scores it in memory and discards it. The browser ignores
+   earlier blanket choices. Keep the photo in the frame while the panel
+   changes. A score above 0.500 is flagged. Show the numeric score,
+   threshold, both error rates and limitations of copies.
+3. **Report a mistake.** Opening the form requests `GET /v1/misses/config`.
+   Offer corrections that differ from the verdict, including partial edits.
+   Only AI-generated corrections offer a generator selector. **Send feedback**
+   submits a small JSON report. The service retains aggregate counts.
+4. **Offer an image only when enabled.** Require the current consent version,
+   size limits, a decisive result (below 0.4 or above 0.6), an unedited
+   correction label and explicit US adult creator and permissions checks.
+   Clear both checkboxes when switching photos or closing the form.
+   **Send image and feedback** rechecks availability and uploads a second
+   copy under a generic filename. The reporting service strips embedded metadata in memory.
+   Do not enable image intake until both Google screening services and
+   incident procedures are in place.
+5. **Manage contributions.** Save a random ID, date and private removal
+   token in local storage before sending an image. If storage fails, keep
+   feedback without an image available. Retain the key on uncertain
+   delivery. **My contributions** can withdraw images even during an
+   intake pause. It can still remove legacy crops. Unreviewed images
+   expire after 30 days, approved images within 730 days of submission,
+   subject to legal holds. Never publish the images.
 
 ## Tintype for iPhone
 
 The iPhone link opens a self-contained set of static pages. The app runs the
-photo detector on the phone. The upload, contribution and retention rules above
-apply only to the web checker. Keep the links between the
-two privacy notices visible. The iPhone pages do not run `site.js`.
+photo detector on the phone. Both clients use the same optional reporting
+service and retention policy. Keep the links between the two privacy notices
+visible. The iPhone pages do not run `site.js`.
 
 | App Store field | Published path |
 | --- | --- |
@@ -158,7 +161,8 @@ node --check site/leaderboard.js
   in both orientations. Drag the lens, tap the painting, use arrow keys
   and activate the lens button to cycle through details.
 - Test the whole check by keyboard. Focus should reach the file input,
-  consent question, verdict and radio groups. Screen readers should
+  verdict, report button, radio group and conditional image consent.
+  Screen readers should
   announce the verdict, score, errors and limits. Keep the gauge
   decorative and include the word “Flagged” in the flagged state.
 - Check text contrast, visible focus, 320 px layouts, 200% zoom and
@@ -166,7 +170,7 @@ node --check site/leaderboard.js
   navigation, funding email, research, both sets of install commands and
   a notice pointing from the unavailable checker to installation.
 - On iPhone and Android, check touch targets, safe areas, the menu and the
-  lens. Try a check on the deployed site, open the feedback keyboard and
+  lens. Try a check on the deployed site, open the generator menu and
   rotate the device. Avoid sticky hover states and automatic field zoom.
   The iOS picker can convert HEIC to JPEG before upload. In that case
   Tintype sees the converted copy.
@@ -179,22 +183,35 @@ node --check site/leaderboard.js
   Keep fonts, images and scripts on the site, with no analytics or cookies.
 - Preload the Latin display and body fonts and prioritise the opening
   image selected by `picture`. Load the measured example lazily.
-- On load the page requests `/health` to wake the checker and learn
-  whether it accepts contributions under the current consent text. This
-  request carries no photo and consumes no allowance. When uncertain,
-  default to checking without collection.
+- On load the page requests `/health` to wake the checker and learn its
+  version for older builds. This request carries no photo and consumes
+  no allowance. Newer builds include `model_version` with each result.
+  A scan never waits for health or reporting configuration.
 
 ## Trying it locally
 
 ```sh
 cargo build --release --bin tintype
 target/release/tintype serve --device cpu --bind 127.0.0.1:8791 \
-  --demo --demo-origin http://localhost:8000 --contributions /tmp/tintype-contributions
+  --demo --demo-origin http://localhost:8000
 ```
 
 In a second terminal, run `python3 scripts/serve-site.py` and open
 [localhost:8000](http://localhost:8000). The script points the checker at
-the local server. Omit `--contributions` from the server command to test
-with collection disabled. Add `--host 0.0.0.0` to the site script to preview
-from a phone on the same network. The checker above only allows requests
-from the localhost page, so checks from the phone will fail.
+the local server and defaults reporting to `http://127.0.0.1:8080/v1/misses`.
+Override this with `--misses` for a local service configured to accept the
+page’s exact origin. Neither endpoint defaults to production in this script.
+
+For automated coverage, use Node 22 or newer with Playwright and Chromium
+installed. The test intercepts all browser requests, serves the site and
+bundled demo image locally and simulates both APIs. It checks opt-in,
+metadata fields, error recovery, blocked storage, receipt withdrawal and
+narrow layouts. Set `TINTYPE_CHROMIUM` to use an existing Chromium binary.
+
+```sh
+node scripts/test-site-misses.cjs
+```
+
+Add `--host 0.0.0.0` to the site script to preview from a phone on the
+same network. The checker above only allows requests from the localhost
+page, so checks from the phone will fail.

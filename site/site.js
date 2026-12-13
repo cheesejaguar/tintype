@@ -91,8 +91,6 @@ if (install && tablist) {
 }
 
 // The checker: one photo to the hosted endpoint, sent as the original file.
-// The server enforces every limit and decides what is kept; this page asks,
-// explains and remembers the visitor's choice.
 const demo = document.getElementById('demo');
 if (demo?.dataset.endpoint) {
   const endpoint = demo.dataset.endpoint;
@@ -110,7 +108,6 @@ if (demo?.dataset.endpoint) {
   preview.addEventListener('load', () => {
     caption.textContent = `Your photo · ${preview.naturalWidth} × ${preview.naturalHeight}`;
   });
-  const ask = $('ask');
   const wait = $('demo-wait');
   const result = $('demo-result');
   const again = $('demo-again');
@@ -119,72 +116,45 @@ if (demo?.dataset.endpoint) {
   const demoStatus = $('demo-status');
   const remaining = $('demo-remaining');
   const announce = $('demo-announce');
-  const kept = $('demo-kept');
-  const keeping = $('demo-keeping');
   const feedback = $('feedback');
   const feedbackStatus = $('feedback-status');
   const types = ['image/jpeg', 'image/png', 'image/webp'];
-  const request = { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' };
 
-  // What this browser remembers: the answer to the contribute question and
-  // the keys that remove kept crops. Nothing else, and nothing is sent
-  // anywhere but back to the checker when a crop is labelled or removed.
-  const memory = {};
-  const recall = (key) => {
-    try {
-      return JSON.parse(localStorage.getItem(key)) ?? memory[key] ?? null;
-    } catch {
-      return memory[key] ?? null;
-    }
-  };
-  const remember = (key, value) => {
-    memory[key] = value;
-    try {
-      if (value === null) localStorage.removeItem(key);
-      else localStorage.setItem(key, JSON.stringify(value));
-      return true;
-    } catch {
-      return false;
-    }
-  };
-  const CHOICE = 'tintype.contribute';
-  const RECEIPTS = 'tintype.receipts';
-  // 'yes', 'no', or null when the visitor has not been asked this consent.
-  const choice = () => {
-    const saved = recall(CHOICE);
-    return saved?.consent === consentVersion && ['yes', 'no'].includes(saved.choice) ? saved.choice : null;
-  };
-  const receipts = () => (Array.isArray(recall(RECEIPTS)) ? recall(RECEIPTS) : []);
-
-  let contributions = false; // whether the server stores contributed photos
-  let pending = null; // the photo waiting on the contribute question
-  let current = null; // { file, data, receipt } for the result on screen
+  const misses = demo.dataset.misses;
+  const request = { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', redirect: 'error' };
+  let current = null;
   let previewUrl = null;
 
-  // On load, one empty request asks the server whether it stores
-  // contributions, and under which consent. It also starts a server that
-  // has stopped since its last visitor, so the first photo is scored sooner.
-  // It carries nothing and counts toward no limit.
+  // The checker and the optional feedback API are separate services.
+  // Ordinary scans never wait for configuration, receipts or a health check.
+  const fetchTimed = async (url, options = {}, timeout = 10000) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeout);
+    try {
+      const response = await fetch(url, { ...request, ...options, signal: controller.signal });
+      const data = response.status === 204 ? null : await response.json().catch(() => null);
+      return { response, data };
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  const postJSON = (url, body) => fetchTimed(url, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  }, 30000);
+
+  // Older checker builds report the version only in /health.
+  const health = () => fetchTimed(new URL('/health', endpoint))
+    .then(({ response, data }) => response.ok ? data?.version : null)
+    .catch(() => null);
   let woke = Date.now();
-  const hello = fetch(new URL('/health', endpoint), request)
-    .then((response) => response.json())
-    .then((health) => {
-      contributions = health?.demo?.contributions === true && health.demo.consent === consentVersion;
-    })
-    .catch(() => {})
-    .finally(() => {
-      showKeeping();
-      showReceipts();
-    });
-  const known = Promise.race([hello, new Promise((resolve) => { setTimeout(resolve, 4000); })]);
+  let version = health();
   const wake = () => {
     if (Date.now() - woke < 600000) return;
     woke = Date.now();
-    fetch(new URL('/health', endpoint), { ...request, mode: 'no-cors' }).catch(() => {});
+    version = health();
   };
   input.addEventListener('click', wake);
   frame.addEventListener('dragenter', wake);
-
   const say = (text, link) => {
     demoStatus.textContent = text;
     if (link) {
@@ -224,141 +194,122 @@ if (demo?.dataset.endpoint) {
     remaining.textContent = text;
   };
 
-  // empty → asking (once per consent) → scoring → result.
-  const show = (state) => {
-    frame.dataset.state = state;
-    form.hidden = state !== 'empty';
-    print.hidden = state === 'empty';
-    ask.hidden = state !== 'asking';
-    wait.hidden = state !== 'scoring';
-    result.hidden = state !== 'result';
-    again.hidden = state !== 'result' && state !== 'asking';
-    input.disabled = state === 'scoring';
-    if (state !== 'result') feedback.hidden = true;
-  };
 
-  const showKeeping = () => {
-    keeping.hidden = !contributions || choice() === null;
-    if (keeping.hidden) return;
-    const on = choice() === 'yes';
-    $('demo-keeping-text').textContent = on
-      ? 'You are contributing: a crop of each photo you check is kept.'
-      : 'You are not contributing: nothing you check is kept.';
-    $('demo-keeping-change').textContent = on ? 'Stop contributing' : 'Ask me again';
-  };
-  $('demo-keeping-change').addEventListener('click', () => {
-    // Stopping is one click; starting always goes back through the question.
-    remember(CHOICE, choice() === 'yes' ? { choice: 'no', consent: consentVersion } : null);
-    showKeeping();
-    feedbackNote();
-  });
-
-  // The list of kept crops, with the key that removes each.
-  const labels = { ai: 'AI-generated', real: 'a real photo', edited: 'a real photo, edited with AI', unsure: 'not sure' };
-  const post = (path, body) => fetch(new URL(path, endpoint), {
-    ...request,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  // True once the crop is gone from the server (or was already).
-  const removeCrop = async (receipt) => {
+  // A distinct key per image avoids overwriting another tab's receipt.
+  // Deletion remains available even if all new reports are paused.
+  const receiptPrefix = 'tintype.misses.receipt.';
+  const legacyKey = 'tintype.receipts';
+  const readLocal = (key) => {
     try {
-      const response = await post(`/v1/contributions/${receipt.id}/delete`, { token: receipt.token });
-      if (!response.ok && response.status !== 404) return false;
+      return JSON.parse(localStorage.getItem(key));
+    } catch {
+      return null;
+    }
+  };
+  const legacyReceipts = () => {
+    const stored = readLocal(legacyKey);
+    return Array.isArray(stored) ? stored : [];
+  };
+  const receipts = () => {
+    const all = legacyReceipts()
+      .filter((r) => /^\d{8}-[0-9a-f]{32}$/.test(r?.id) && /^[0-9a-f]{32}$/.test(r.token))
+      .map((r) => ({ ...r, legacy: true }));
+    try {
+      for (const key of Object.keys(localStorage)) {
+        if (!key.startsWith(receiptPrefix)) continue;
+        const id = key.slice(receiptPrefix.length);
+        const saved = readLocal(key);
+        if (/^[0-9a-f]{32}$/.test(id) && /^[0-9a-f]{64}$/.test(saved?.token)) {
+          all.push({ id, day: saved.day, token: saved.token });
+        }
+      }
+    } catch { /* Storage may be restricted. No image can be sent in that case. */ }
+    return all.sort((a, b) => String(b.day).localeCompare(String(a.day)));
+  };
+  const saveReceipt = (id, token) => {
+    const key = receiptPrefix + id;
+    const day = new Date().toISOString().slice(0, 10);
+    try {
+      localStorage.setItem(key, JSON.stringify({ day, token }));
+      return readLocal(key)?.token === token;
     } catch {
       return false;
     }
-    remember(RECEIPTS, receipts().filter((r) => r.id !== receipt.id));
-    if (current?.receipt?.id === receipt.id) {
-      current.receipt = null;
-      showKept();
-      feedbackNote();
-    }
-    return true;
   };
+  const removeImage = async ({ id, token, legacy }) => {
+    try {
+      if (legacy) {
+        const url = new URL('/v1/contributions/' + id + '/delete', endpoint);
+        const { response, data } = await postJSON(url, { token });
+        if (!(response.ok && data?.deleted === true) &&
+            !(response.status === 404 && data?.error?.code === 'not_found')) return false;
+        localStorage.setItem(legacyKey, JSON.stringify(legacyReceipts().filter((r) => r?.id !== id)));
+      } else {
+        const { response } = await postJSON(misses + '/' + id + '/delete', { token });
+        if (response.status !== 204) return false;
+        localStorage.removeItem(receiptPrefix + id);
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  let removing = false;
   const showReceipts = () => {
-    const section = $('receipts');
     const all = receipts();
-    $('contribute-off').hidden = contributions;
-    section.hidden = !contributions && all.length === 0;
+    $('receipts').hidden = !all.length && !$('receipts-status').textContent;
     $('receipts-empty').hidden = all.length > 0;
     $('receipts-clear').hidden = all.length < 2;
-    const list = $('receipts-list');
-    list.replaceChildren(...all.map((receipt) => {
+    $('receipts-clear').disabled = removing;
+    $('receipts-list').replaceChildren(...all.map((receipt) => {
       const item = document.createElement('li');
       const text = document.createElement('span');
-      const when = document.createElement('time');
-      when.dateTime = receipt.day;
-      when.textContent = longDate(receipt.day);
-      text.append(when, ` · ${receipt.flagged ? 'flagged' : 'not flagged'}${receipt.label ? ` · you said ${labels[receipt.label] ?? receipt.label}` : ''} · kept until ${longDate(receipt.expires)}`);
+      const title = (receipt.legacy ? 'Earlier crop' : 'Image') + ' · ' + longDate(receipt.day) + ' · ' + receipt.id.slice(-8);
+      text.textContent = title;
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'link-button';
       remove.textContent = 'Remove';
-      remove.setAttribute('aria-label', `Remove the crop kept on ${longDate(receipt.day)}`);
-      remove.addEventListener('click', async () => {
-        remove.disabled = true;
-        const gone = await removeCrop(receipt);
-        $('receipts-status').textContent = gone ? 'Crop removed.' : 'The crop could not be removed just now. Try again in a minute.';
-        showReceipts();
-      });
+      remove.setAttribute('aria-label', 'Remove ' + title);
+      remove.disabled = removing;
+      remove.addEventListener('click', () => withdraw([receipt]));
       item.append(text, remove);
       return item;
     }));
   };
-  $('receipts-clear').addEventListener('click', async () => {
-    const button = $('receipts-clear');
-    button.disabled = true;
+  const withdraw = async (selected) => {
+    if (removing) return;
+    removing = true;
+    const message = $('receipts-status');
+    message.textContent = 'Removing…';
+    showReceipts();
     let failed = 0;
-    for (const receipt of receipts()) if (!(await removeCrop(receipt))) failed += 1;
-    button.disabled = false;
-    $('receipts-status').textContent = failed ? `${failed} could not be removed just now. Try again in a minute.` : 'All crops removed.';
+    for (const receipt of selected) if (!(await removeImage(receipt))) failed += 1;
+    removing = false;
+    message.textContent = failed ? 'Some images could not be removed. Your keys are still here. Please try again later.'
+      : 'Removal confirmed. Withdrawn images are excluded from future training and testing.';
     showReceipts();
-  });
-
-  const showKept = () => {
-    const receipt = current?.receipt;
-    kept.hidden = !contributions;
-    $('demo-remove').hidden = !receipt;
-    $('demo-kept-text').textContent = receipt
-      ? `A crop of this photo is kept until ${longDate(receipt.expires)} to help train Tintype, then deleted.`
-      : 'This photo was not kept.';
   };
-  $('demo-remove').addEventListener('click', async () => {
-    const button = $('demo-remove');
-    button.disabled = true;
-    const gone = await removeCrop(current.receipt);
-    button.disabled = false;
-    if (!gone) $('demo-kept-text').textContent = 'The crop could not be removed just now. Try again in a minute.';
-    showReceipts();
-  });
+  $('receipts-clear').addEventListener('click', () => withdraw(receipts()));
+  $('contribute').addEventListener('toggle', showReceipts);
+  window.addEventListener('storage', showReceipts);
 
-  // Send one photo. `consent` asks the server to keep a crop of it.
-  const send = async (file, consent) => {
-    // The file goes as it is: no resizing or re-encoding, which would change
-    // what the detector reads. Its name stays here.
+  const show = (state) => {
+    frame.dataset.state = state;
+    form.hidden = state !== 'empty';
+    print.hidden = state === 'empty';
+    wait.hidden = state !== 'scoring';
+    result.hidden = state !== 'result';
+    again.hidden = state !== 'result';
+    input.disabled = state === 'scoring';
+  };
+  const send = async (file) => {
     const body = new FormData();
     body.append('file', file, 'photo');
-    if (consent) body.append('consent', consentVersion);
     const response = await fetch(endpoint, { ...request, method: 'POST', body });
     showRemaining(response.headers);
-    let data = null;
-    try { data = await response.json(); } catch { /* not JSON */ }
+    const data = await response.json().catch(() => null);
     return { response, data };
-  };
-  const keep = (data) => {
-    const stored = data?.contribution;
-    if (!stored?.stored) return null;
-    const receipt = {
-      id: stored.id,
-      token: stored.token,
-      day: `${stored.id.slice(0, 4)}-${stored.id.slice(4, 6)}-${stored.id.slice(6, 8)}`,
-      expires: stored.expires,
-      flagged: data.verdict === 'ai-generated',
-    };
-    remember(RECEIPTS, [receipt, ...receipts()].slice(0, 500));
-    return receipt;
   };
   const explainFailure = (response, data) => {
     if (response.status === 429 && data?.error?.limit === 'global_daily') {
@@ -371,13 +322,13 @@ if (demo?.dataset.endpoint) {
     }
   };
 
-  const check = async (file, consent) => {
+  const check = async (file) => {
     show('scoring');
     say('');
     let response;
     let data;
     try {
-      ({ response, data } = await send(file, consent));
+      ({ response, data } = await send(file));
     } catch {
       say('The checker is busy or could not be reached. Try again in a minute, or', 'install Tintype to run it yourself.');
       show('empty');
@@ -388,28 +339,20 @@ if (demo?.dataset.endpoint) {
       show('empty');
       return;
     }
-    current = { file, data, receipt: keep(data) };
     const flagged = data.verdict === 'ai-generated';
     verdict.textContent = flagged ? 'Flagged: likely AI-generated' : 'Not flagged: likely real';
     verdict.classList.toggle('flagged', flagged);
     $('demo-score').textContent = `Score ${data.score.toFixed(3)} · photos above 0.500 are flagged`;
     $('demo-explain').textContent = 'At this setting, Tintype flagged 1.2% of real photos and missed 6.6% of AI-generated ones on its ninth photo batch. Resized, re-saved or screenshotted copies are harder to judge.';
-    showKept();
-    showReceipts();
+    current = { file, data, prediction: flagged ? 'ai' : 'real', model: data.model_version ?? version };
+    toggle.hidden = false;
+    reportResponse.textContent = '';
+    $('report-receipt').hidden = true;
     gauge.style.setProperty('--score', '0');
     show('result');
     // The mark travels from zero to the score as the photo comes up.
     requestAnimationFrame(() => requestAnimationFrame(() => gauge.style.setProperty('--score', String(Math.min(1, Math.max(0, data.score))))));
     announce.textContent = `${verdict.textContent}. Score ${data.score.toFixed(3)}.`;
-    if (contributions) {
-      feedback.reset();
-      feedbackChanged();
-      $('feedback-lead').textContent = flagged
-        ? 'Tintype flagged it. If you know better, or know it is right, say so.'
-        : 'Tintype did not flag it. If you know better, or know it is right, say so.';
-      feedbackStatus.textContent = '';
-      feedback.hidden = false;
-    }
     verdict.focus({ preventScroll: true });
   };
 
@@ -429,39 +372,15 @@ if (demo?.dataset.endpoint) {
     preview.src = previewUrl;
     caption.textContent = 'Your photo';
     current = null;
-    if (contributions && choice() === null) {
-      // Asked once, before the first photo goes anywhere.
-      pending = file;
-      show('asking');
-      $('ask-title').focus({ preventScroll: true });
-    } else {
-      check(file, contributions && choice() === 'yes');
-    }
+    closeReport();
+    check(file);
   };
-  const answer = (yes) => {
-    const saved = remember(CHOICE, { choice: yes ? 'yes' : 'no', consent: consentVersion });
-    if (!saved && yes) say('Your browser is not saving your choice or the keys that remove kept crops. Remove this crop before you leave the page if you change your mind.');
-    showKeeping();
-    const file = pending;
-    pending = null;
-    if (file) check(file, yes);
-  };
-  $('ask-yes').addEventListener('click', () => answer(true));
-  $('ask-no').addEventListener('click', () => answer(false));
-
-  // A photo chosen before the server has said whether it stores
-  // contributions waits for the answer (four seconds at most), so that the
-  // contribute question is not skipped. Without an answer nothing is kept.
-  const chooseWhenKnown = (file) => known.then(() => choose(file));
   input.addEventListener('change', () => {
     const file = input.files?.[0];
     input.value = '';
-    chooseWhenKnown(file);
+    choose(file);
   });
-  again.addEventListener('click', () => {
-    pending = null;
-    input.click();
-  });
+  again.addEventListener('click', () => input.click());
   // A photo dropped anywhere on the frame, in any state but scoring.
   let dragDepth = 0;
   frame.addEventListener('dragenter', (event) => {
@@ -478,75 +397,195 @@ if (demo?.dataset.endpoint) {
     event.preventDefault();
     dragDepth = 0;
     delete frame.dataset.drag;
-    chooseWhenKnown(event.dataTransfer?.files?.[0]);
+    choose(event.dataTransfer?.files?.[0]);
   });
 
-  // Feedback: what the picture is, how the visitor knows, and what made it.
-  const picked = (name) => feedback.querySelector(`input[name="${name}"]:checked`)?.value ?? null;
-  const feedbackNote = () => {
-    const unkept = Boolean(current) && !current.receipt;
-    $('feedback-note').hidden = !unkept;
-    $('feedback-submit').textContent = unkept ? 'Keep a crop and send my answer' : 'Send answer';
+  const toggle = $('report-toggle');
+  const reportResponse = $('report-response');
+  const fieldsGroup = $('feedback-fields');
+  const submit = $('feedback-submit');
+  const include = $('feedback-image');
+  const confirm = $('feedback-confirm');
+  const generator = $('feedback-generator');
+  const imageFree = $('feedback-description').textContent;
+  const picked = () => feedback.querySelector('input[name="label"]:checked')?.value;
+  const hex = (size) => Array.from(crypto.getRandomValues(new Uint8Array(size)),
+    (value) => value.toString(16).padStart(2, '0')).join('');
+  let report = null;
+  const eligible = () => {
+    const config = report?.config;
+    const score = current?.data.score;
+    const pixels = preview.naturalWidth * preview.naturalHeight;
+    return config?.feedback_enabled === true && config.images_enabled === true &&
+      config.consent_version === consentVersion &&
+      Number.isSafeInteger(config.max_bytes) && current.file.size <= config.max_bytes &&
+      Number.isSafeInteger(config.max_pixels) && pixels > 0 && pixels <= config.max_pixels &&
+      (score < 0.4 || score > 0.6) && picked() !== 'edited';
   };
-  const feedbackChanged = () => {
-    const label = picked('label');
-    const generated = label === 'ai' || label === 'edited';
-    $('feedback-basis').hidden = !label || label === 'unsure';
-    $('feedback-made').hidden = !generated;
-    const other = generated && $('feedback-generator').value === 'other';
-    for (const id of ['feedback-name', 'feedback-name-label', 'feedback-name-hint']) $(id).hidden = !other;
-    $('feedback-submit').disabled = !label;
-    feedbackNote();
+  const updateReport = () => {
+    if (!report) return;
+    const label = picked();
+    $('feedback-made').hidden = label !== 'ai';
+    if (label !== 'ai') generator.value = '';
+    $('feedback-include').hidden = !eligible();
+    if ($('feedback-include').hidden) include.checked = false;
+    if (!include.checked) confirm.checked = false;
+    $('feedback-consent').hidden = !include.checked;
+    $('feedback-description').textContent = include.checked
+      ? 'This report includes your photo. Keep this browser’s site data to save your removal key.'
+      : imageFree;
+    submit.textContent = include.checked ? 'Send image and feedback' : 'Send feedback';
+    submit.disabled = !report.ready || report.busy || !label || label === current.prediction ||
+      (include.checked && !confirm.checked);
   };
-  feedback.addEventListener('change', feedbackChanged);
+  preview.addEventListener('load', updateReport);
+  const closeReport = () => {
+    report = null;
+    feedback.hidden = true;
+    feedback.reset();
+    feedbackStatus.textContent = '';
+    toggle.setAttribute('aria-expanded', 'false');
+  };
+  const cancelReport = () => {
+    if (report?.busy) return;
+    closeReport();
+    toggle.focus();
+  };
+  $('feedback-cancel').addEventListener('click', cancelReport);
+  feedback.addEventListener('change', updateReport);
+  toggle.addEventListener('click', async () => {
+    if (report) return cancelReport();
+    if (!current || toggle.hidden) return;
+    const session = {};
+    report = session;
+    for (const radio of feedback.querySelectorAll('input[name="label"]')) {
+      // Offer only corrections to this prediction.
+      radio.disabled = radio.value === current.prediction;
+      radio.closest('label').hidden = radio.disabled;
+    }
+    updateReport();
+    toggle.setAttribute('aria-expanded', 'true');
+    feedback.hidden = false;
+    $('feedback-title').focus();
+    feedbackStatus.textContent = 'Checking feedback availability…';
+    try {
+      const [{ response, data }, model] = await Promise.all([
+        fetchTimed(misses + '/config'), Promise.resolve(current.model).then((v) => v || health()),
+      ]);
+      if (report !== session) return;
+      if (!response.ok || data?.feedback_enabled !== true ||
+          typeof model !== 'string' || !/^\d+\.\d+\.\d+$/.test(model)) throw new Error();
+      session.model = model;
+      session.config = data;
+      session.ready = true;
+      feedbackStatus.textContent = '';
+      updateReport();
+    } catch {
+      if (report === session) feedbackStatus.textContent = 'Feedback is unavailable. Close this form and try again later.';
+    }
+  });
+
+  const sendError = (response) => {
+    if (response.status === 429) {
+      const wait = Number(response.headers.get('Retry-After'));
+      return 'The daily report limit has been reached. Try again ' + (wait > 0 ? 'in ' + minutes(wait) : 'later') + '.';
+    }
+    if (response.status === 413) return 'The file is too large. You can send just your correction.';
+    if (response.status === 400 || response.status === 415) return 'We couldn’t accept this report. Check your choices and try again.';
+    return 'Feedback is temporarily unavailable. Try again later.';
+  };
+  const reportFields = (label) => {
+    // Explicit allowlist. No file details, metadata, source URLs or free text.
+    const { score, views, jpeg_quality, second_opinion, downsampled } = current.data;
+    const fields = { platform: 'web', model: report.model, score, verdict: current.prediction, label };
+    if (Number.isInteger(views) && views > 0 && views <= 64) fields.views = views;
+    if (Number.isInteger(jpeg_quality) && jpeg_quality > 0 && jpeg_quality <= 100) fields.jpeg_quality = jpeg_quality;
+    if (typeof second_opinion === 'boolean') fields.second_opinion = second_opinion;
+    if (typeof downsampled === 'boolean') fields.downsampled = downsampled;
+    if (label === 'ai' && generator.value) fields.generator = generator.value;
+    return fields;
+  };
+  const setSending = (busy) => {
+    report.busy = busy;
+    input.disabled = again.disabled = toggle.disabled = fieldsGroup.disabled = busy;
+    updateReport();
+  };
   feedback.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const label = picked('label');
-    if (!label || !current) return;
-    const name = $('feedback-name');
-    if (!name.hidden && !name.checkValidity()) {
-      name.reportValidity();
-      return;
+    if (!report?.ready || report.busy || feedback.hidden) return;
+    const label = picked();
+    const withImage = include.checked;
+    if (!label || label === current.prediction || (withImage && (!eligible() || !confirm.checked))) return;
+    const fields = reportFields(label);
+    const signature = JSON.stringify([fields, withImage]);
+    // Reuse the same ID on transport failures. A changed answer is a new report.
+    const retrying = current.attempt?.signature === signature;
+    if (!retrying) {
+      current.attempt = { signature, id: hex(16), token: withImage ? hex(32) : null };
     }
-    const submit = $('feedback-submit');
-    submit.disabled = true;
+    const { id, token } = current.attempt;
+    fields.id = id;
+    setSending(true);
     feedbackStatus.textContent = 'Sending…';
-    const fail = (text) => {
-      feedbackStatus.textContent = text;
-      submit.disabled = false;
-    };
+    let accepted = false;
     try {
-      if (!current.receipt) {
-        // The visitor chose, for this one photo, to send it with the answer.
-        const { response, data } = await send(current.file, true);
-        current.receipt = response.ok ? keep(data) : null;
-        if (!current.receipt) {
-          return fail(response.status === 429
-            ? 'You have used your allowance for now, so the photo could not be sent with your answer. Try again later.'
-            : 'The photo could not be kept, so your answer was not sent.');
+      let body;
+      if (withImage) {
+        // A tab may have been open for hours. Recheck the gate just before
+        // attaching bytes. A paused pilot must never silently change consent.
+        const latest = await fetchTimed(misses + '/config').catch(() => null);
+        report.config = latest?.response.ok ? latest.data : null;
+        if (!eligible()) {
+          report.ready = report.config?.feedback_enabled === true;
+          feedbackStatus.textContent = report.ready
+            ? 'Image contributions are unavailable. You can still send just your correction.'
+            : 'Feedback is unavailable. Close this form and try again later.';
+          return;
         }
-        showKept();
+        if (!saveReceipt(id, token)) {
+          feedbackStatus.textContent = 'This browser couldn’t save your removal key. Uncheck “Include my image” to send just your correction.';
+          return;
+        }
+        Object.assign(fields, { token, consent_version: consentVersion, us_adult: true, creator: true, permission: true });
+        body = new FormData();
+        body.append('report', JSON.stringify(fields));
+        body.append('image', current.file, 'photo');
       }
-      const generated = label === 'ai' || label === 'edited';
-      const generator = generated ? $('feedback-generator').value || null : null;
-      const response = await post(`/v1/contributions/${current.receipt.id}/feedback`, {
-        token: current.receipt.token,
-        label,
-        basis: label === 'unsure' ? null : picked('basis'),
-        generator,
-        generator_name: generator === 'other' ? name.value.trim() || null : null,
-      });
-      if (!response.ok) return fail('Your answer could not be saved just now. Try again in a minute.');
+      const { response, data } = withImage
+        ? await fetchTimed(misses, { method: 'POST', body }, 60000)
+        : await postJSON(misses, fields);
+      accepted = response.status === 202 && data?.id === id && data.received === true;
+      if (!accepted) {
+        feedbackStatus.textContent = sendError(response);
+        if (withImage && !retrying && [400, 413, 415, 429].includes(response.status)) {
+          // These responses are definitive rejections before admission.
+          localStorage.removeItem(receiptPrefix + id);
+          current.attempt = null;
+        }
+      }
     } catch {
-      return fail('The checker could not be reached. Try again in a minute.');
+      feedbackStatus.textContent = 'We couldn’t confirm delivery. Check your connection and try again.';
+    } finally {
+      setSending(false);
     }
-    remember(RECEIPTS, receipts().map((r) => (r.id === current.receipt.id ? { ...r, label } : r)));
-    showReceipts();
-    feedbackNote();
-    feedbackStatus.textContent = 'Thank you. Your answer was saved with the crop. You can change it and send again.';
-    submit.disabled = false;
+    if (withImage) {
+      showReceipts();
+      $('report-receipt').hidden = !readLocal(receiptPrefix + id);
+      if (!accepted && !$('report-receipt').hidden) {
+        feedbackStatus.textContent += ' We saved a removal key under My contributions in case your image arrived.';
+      }
+    }
+    if (accepted) {
+      closeReport();
+      toggle.hidden = true;
+      reportResponse.textContent = withImage ? 'Thanks. We received your report and saved a removal key in this browser.'
+        : 'Thank you. We received your correction without the image.';
+      reportResponse.tabIndex = -1;
+      reportResponse.focus();
+    }
   });
 
+  showReceipts();
   show('empty');
   say('');
 }

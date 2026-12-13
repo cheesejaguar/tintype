@@ -271,13 +271,12 @@ below. The frame holds a single photo through four states.
 | State | What changes |
 | --- | --- |
 | Empty | Four viewfinder corners frame a native file input. Dragging a file highlights the target. |
-| Asking | The photo preview sits above the consent question and equally prominent choices. |
 | Scoring | The preview stays in place while a progress line and “Developing…” indicate work. |
-| Result | The picture clears. Show the verdict, score, cutoff, error rates, retention status and available actions together. |
+| Result | The picture clears. Show the verdict, score, cutoff, error rates and available actions together. |
 
 Keep feedback beneath the frame. Use labelled radio groups, visible
 selection and nearby validation messages. Explain what sending an answer
-will keep. Keep removal actions and the browser's crop list accessible
+will keep. Keep removal actions and the browser's image receipts accessible
 through the contribution disclosure.
 
 ### Research and installation
@@ -297,8 +296,8 @@ a narrower single column, a serif title and sans subheadings.
 ## Interaction and accessibility
 
 - Use rounded primary links for the main destinations, underlined links
-  in prose and labelled buttons for actions. Give both consent choices
-  the same size, contrast and weight. Explain disabled controls nearby.
+  in prose and labelled buttons for actions. Keep each image opt-in unchecked
+  by default and make the upload explicit on the send button. Explain disabled controls nearby.
 - Preserve visible keyboard focus and do not rely on hover or colour
   alone. Keep text and commands selectable. Allow browser zoom, respect
   safe areas, use 16px form fields and aim for 44px touch targets.
