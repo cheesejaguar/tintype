@@ -30,9 +30,10 @@
 <article>
 <h1>Tintype for iPhone support</h1>
 <p id="contact">For help or feedback, email <a href="mailto:support@tzel.ai">support@tzel.ai</a>. Include your iPhone model, iOS version and what happened. Leave out photos and private links.</p>
+<p>Some features are available first in TestFlight. You can find your app version in <strong>About Tintype</strong> under Detector and credits.</p>
 <nav class="topics" aria-label="Help topics">
   <a href="#photos">Photos</a><a href="#share">Sharing</a><a href="#links">Links</a>
-  <a href="#score">Scores</a><a href="#feedback">Feedback</a><a href="#errors">Troubleshooting</a>
+  <a href="#score">Scores</a><a href="#copies">Copies</a><a href="#feedback">Feedback</a><a href="#errors">Troubleshooting</a>
   <a href="#shortcuts">Shortcuts</a><a href="#updates">Model updates</a>
 </nav>
 <h2 id="photos">Check a photo</h2>
@@ -55,16 +56,25 @@
 <h2 id="score">What does the score mean?</h2>
 <p>A higher score means Tintype found more patterns associated with AI generation. A score of 0.8 does not mean an 80% chance that AI made the photo. The detector flags scores above 0.5. To show uncertainty near this cutoff, the app describes scores from 0.4 through 0.6 as <strong>Inconclusive</strong>.</p>
 <p>Camera photos can be flagged and generated images can be missed. Check the source and look for the original before making a claim. <a href="./#example">Compare the two sample results</a>.</p>
+<h2>How do I check Content Credentials?</h2>
+<p>From a result in version 1.1 or later, tap <strong>Show evidence</strong>. A trusted signature confirms who signed the declaration and that it matches this file. The signer’s statement and the detector’s score can disagree. Many original files lack credentials. Screenshots and exports often lose them. The offline check uses bundled trust lists and skips online revocation checks.</p>
+<h2>What is Beat Tintype?</h2>
+<p>In 1.2 and later, play five public images in the app or open a shared round in a browser. Everyone faces the same saved predictions. These rounds deliberately include misses. The game stores guesses and a streak locally. Sharing a scorecard or link leaves the answers out. Rounds change at midnight UTC.</p>
+<h2>How do I check my own work?</h2>
+<p>In 1.3 or later, open <strong>Creator mode</strong> and choose how you made your originals. Select up to 25 pictures from the same source. Tintype checks them one at a time, skips identical files and separates edits and uncertain results. To report a disagreement, tap <strong>Review feedback</strong> on that picture, check the details and choose <strong>Send feedback</strong>. Each report is optional. Closing Creator mode clears the results.</p>
+<h2 id="copies">Why can a repost get a different score?</h2>
+<p>Resizing, compression and screen captures can change small details the detector relies on. In version 1.4 or later, open <strong>Compare copies</strong> in Creator mode or from a full photo result. Choose a saved repost or simulate a change. The app checks each copy against the same original. A signed number shows how much the score changed, calculated before rounding. A change alone cannot tell you which result was right.</p>
+<p>When the two verdicts are opposite and both are outside the inconclusive range, you can choose <strong>Report verdict change</strong> and review the details. <strong>Send feedback</strong> sends the copy type, direction of change, model version, platform and a random retry ID. The photos and both scores stay on the phone. You can also try the simulations with Tintype’s built-in sample, which has feedback disabled.</p>
 <h2 id="feedback">What if the detector got it wrong?</h2>
-<p>In version 1.0.2 or later, tap <strong>Report a mistake</strong> below a result in the main app. Choose what the image really is and tap <strong>Send feedback</strong>. Your correction, score and detector details help us understand mistakes. You can leave the photo out every time.</p>
-<p>When the image pilot is available, eligible US adults can also contribute their own images from Photos. Only a clear result and a full-size file that fits the 10 MB limit qualify. No upload option appears for the sample, links or inconclusive results. Image contributions are optional and screened before review. See the <a href="privacy.html">privacy policy</a> for details.</p>
+<p>In version 1.0.2 or later, tap <strong>Report a mistake</strong> below a result in the main app. Choose what the image really is and tap <strong>Send feedback</strong>. Your correction, score and detector details help us understand mistakes. The app sends text details only. The Share extension in 1.0.3 and later also offers feedback without photos.</p>
+<p>These releases accept feedback without image uploads. If a future version offers the image pilot, eligible US adults will be able to contribute their own images from Photos. Only a clear result and a full-size file that fits the 10 MB limit qualify. No upload option appears for the sample, links or inconclusive results. Image contributions are optional and screened before review. See the <a href="privacy.html">privacy policy</a> for details.</p>
 <p>To withdraw an image, open <strong>About Tintype → My contributions</strong> on the same iPhone, then tap <strong>Remove</strong>. A receipt means the phone saved a key before the attempt. It does not guarantee delivery or acceptance. Leave the receipt on your phone if a removal fails and try again later.</p>
 <h2 id="errors">Why did my scan fail?</h2>
 <ul>
   <li><strong>Offline?</strong> Photos may need to download an iCloud original. Links always need a connection.</li>
   <li><strong>Large file?</strong> Local files can be up to 32 MiB and 100 megapixels. Linked images can be up to 16 MiB. For a large photo that fails in Share, try choosing it directly in Tintype. Export a smaller copy if necessary.</li>
   <li><strong>Unsupported format?</strong> Export a still image from a RAW file, animation or video first.</li>
-  <li><strong>Link won’t load?</strong> Sites may require login or block previews. Tintype doesn’t sign in to social networks. Share the image instead.</li>
+  <li><strong>Link won’t load?</strong> Sites may require login or block previews. Tintype doesn’t sign in to social networks. Try sharing the picture. In 1.0.3 and later you can also choose a screenshot, adjust the corners around the picture and tap Check selection.</li>
 </ul>
 <h2 id="shortcuts">Set up Shortcuts</h2>
 <p>Create a shortcut with <strong>Select Photos</strong>, <strong>Check Photo for AI</strong> and <strong>Show Result</strong> in that order. Choose a single still. On supported iPhones, you can assign the shortcut to the Action button in Settings.</p>
