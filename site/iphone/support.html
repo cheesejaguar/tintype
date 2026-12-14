@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tintype for iPhone support | Photos, links and results</title>
-<meta name="description" content="Get help with the iPhone app, check a photo through the Share Sheet, understand a detector score or contact Tintype.">
+<title>Tintype for iPhone support | Camera, photos and links</title>
+<meta name="description" content="Find a digital copy of a poster, check a photo through the Share Sheet, understand a detector score or contact Tintype.">
 <link rel="canonical" href="https://cheesejaguar.github.io/tintype/iphone/support.html">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/png" href="assets/icon.png">
 <link rel="apple-touch-icon" href="assets/icon.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Tintype for iPhone support | Photos, links and results">
-<meta property="og:description" content="Get help with the iPhone app, check a photo through the Share Sheet, understand a detector score or contact Tintype.">
+<meta property="og:title" content="Tintype for iPhone support | Camera, photos and links">
+<meta property="og:description" content="Find a digital copy of a poster, check a photo through the Share Sheet, understand a detector score or contact Tintype.">
 <meta property="og:url" content="https://cheesejaguar.github.io/tintype/iphone/support.html">
 <meta property="og:image" content="https://cheesejaguar.github.io/tintype/iphone/assets/landscape.png">
 <meta property="og:image:width" content="880">
@@ -32,7 +32,7 @@
 <p id="contact">For help or feedback, email <a href="mailto:support@tzel.ai">support@tzel.ai</a>. Include your iPhone model, iOS version and what happened. Leave out photos and private links.</p>
 <p>Some features are available first in TestFlight. You can find your app version in <strong>About Tintype</strong> under Detector and credits.</p>
 <nav class="topics" aria-label="Help topics">
-  <a href="#photos">Photos</a><a href="#share">Sharing</a><a href="#links">Links</a>
+  <a href="#photos">Photos</a><a href="#camera">Camera</a><a href="#share">Sharing</a><a href="#links">Links</a>
   <a href="#score">Scores</a><a href="#copies">Copies</a><a href="#feedback">Feedback</a><a href="#errors">Troubleshooting</a>
   <a href="#shortcuts">Shortcuts</a><a href="#updates">Model updates</a>
 </nav>
@@ -43,6 +43,18 @@
   <li>Tap <strong>Done</strong> to clear the result. Tintype keeps no scan history.</li>
 </ol>
 <p>To try the app without using your own photo, tap <strong>Try a sample</strong>, then <strong>Check resized copy</strong>.</p>
+<h2 id="camera">How do I check a picture on a poster or screen?</h2>
+<p>Printing and photographing a picture can hide clues about how it was made. In version 1.5 or later, <strong>Camera</strong> helps you find a digital copy. A picture of the poster itself gets no verdict in Camera.</p>
+<ol>
+  <li>Tap <strong>Camera</strong> and allow camera access. Face the picture straight on, avoid glare and keep all four corners in view. You can choose an existing photo instead. From a photo result, look for <strong>Photographed a poster or screen?</strong></li>
+  <li>Adjust the frame to leave out bystanders, addresses and other private details. Tap <strong>Use this crop</strong>.</li>
+  <li>Tap <strong>Choose copies</strong> to select up to six images from Photos. Tintype compares them on your phone. Look for differences in the artwork itself. Two posters can share a logo but show different pictures.</li>
+  <li>Tap either picture to enlarge it. If you recognize the artwork, tap <strong>Check this digital copy</strong>. Otherwise, tap <strong>Look for another copy</strong>. A similar image may be a different edition.</li>
+</ol>
+<h2>What if I don’t have a digital copy?</h2>
+<p>Tap <strong>Search by words</strong> and choose a title or campaign name. Tintype can suggest text from outside your crop. Remove personal details first. If you continue, your browser sends the words to DuckDuckGo Images without a picture.</p>
+<p>For a personal search, tap <strong>Reverse image search</strong>. Check the preview. <strong>Copy crop and open TinEye</strong> replaces your iPhone clipboard with a JPEG without the original file metadata and opens TinEye in your browser. You decide whether to paste or upload the crop there. Other apps on your iPhone may request clipboard access. The item expires in 90 seconds. If pasting fails, tap <strong>Share this crop</strong>, save it to Files and select it manually. Files may sync.</p>
+<p>Save a matching picture or copy a public HTTPS link. Back in Tintype, tap <strong>Choose copies</strong> or <strong>Use a public link</strong>. Tapping <strong>Load for comparison</strong> contacts the website and possibly its image host. If the site supplies a preview, <strong>Check this preview</strong> checks only the displayed still. See <a href="privacy.html">how search and sharing work</a>.</p>
 <h2 id="share">Share from another app</h2>
 <p>Open the picture and tap <strong>Share</strong>. Choose <strong>Tintype</strong> in the row of apps. After reviewing the scan, tap <strong>Done</strong> to return to the original app.</p>
 <p>If Tintype is missing, swipe to <strong>More</strong> in that row. Some social apps have their own sharing menus. Look for the system Share Sheet, save the picture to Photos or copy a public link.</p>
@@ -66,8 +78,10 @@
 <p>Resizing, compression and screen captures can change small details the detector relies on. In version 1.4 or later, open <strong>Compare copies</strong> in Creator mode or from a full photo result. Choose a saved repost or simulate a change. The app checks each copy against the same original. A signed number shows how much the score changed, calculated before rounding. A change alone cannot tell you which result was right.</p>
 <p>When the two verdicts are opposite and both are outside the inconclusive range, you can choose <strong>Report verdict change</strong> and review the details. <strong>Send feedback</strong> sends the copy type, direction of change, model version, platform and a random retry ID. The photos and both scores stay on the phone. You can also try the simulations with Tintype’s built-in sample, which has feedback disabled.</p>
 <h2 id="feedback">What if the detector got it wrong?</h2>
-<p>In version 1.0.2 or later, tap <strong>Report a mistake</strong> below a result in the main app. Choose what the image really is and tap <strong>Send feedback</strong>. Your correction, score and detector details help us understand mistakes. The app sends text details only. The Share extension in 1.0.3 and later also offers feedback without photos.</p>
-<p>These releases accept feedback without image uploads. If a future version offers the image pilot, eligible US adults will be able to contribute their own images from Photos. Only a clear result and a full-size file that fits the 10 MB limit qualify. No upload option appears for the sample, links or inconclusive results. Image contributions are optional and screened before review. See the <a href="privacy.html">privacy policy</a> for details.</p>
+<p>In version 1.0.2 or later, tap <strong>Report a mistake</strong> below a result in the main app. Choose what the image really is and tap <strong>Send feedback</strong> to send your correction, score and detector details without a photo. In 1.0.3 and later the Share extension also offers feedback without photos.</p>
+<h2>Can I include my photo?</h2>
+<p>In 1.5 or later, use <strong>Choose photo</strong> to scan your own original. If Tintype gives a clear verdict and you know the opposite is true, open <strong>Report a mistake</strong>. When private review is available, adults in the US who made the picture and have permission can turn on <strong>Include my image</strong>. Read the confirmation and choose <strong>Send image and feedback</strong>. This choice applies to one picture.</p>
+<p>The upload must fit within 10 MB and 50 megapixels at full resolution. The image option can be unavailable for unsupported files or when the queue is full. Samples, shared links, screenshots, crops, comparisons, batches, partial edits, uncertain results, Camera shots and copies found in Camera are ineligible. Google Cloud Vision SafeSearch is the only automated content filter before private offline review. These photos stay out of training. See the <a href="privacy.html">privacy policy</a> for retention and withdrawal details.</p>
 <p>To withdraw an image, open <strong>About Tintype → My contributions</strong> on the same iPhone, then tap <strong>Remove</strong>. A receipt means the phone saved a key before the attempt. It does not guarantee delivery or acceptance. Leave the receipt on your phone if a removal fails and try again later.</p>
 <h2 id="errors">Why did my scan fail?</h2>
 <ul>
