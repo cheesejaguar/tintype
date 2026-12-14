@@ -243,7 +243,9 @@ pressing arrow keys or activating the lens to cycle through details.
 Keep those positions relative to the image as it resizes. The art credit
 explains the effect and links to the scoring method.
 
-The masthead keeps the logo and **Support us** visible at all widths.
+Place the official black App Store badge beside **Check a photo**.
+The masthead links to the leaderboard and keeps the logo and **Support us**
+visible at all widths.
 On narrow screens the other links fold into a menu. Keep the skip link
 and menu keyboard accessible. The page and credit must stand on their
 own when the lens or menu script is unavailable.
@@ -286,8 +288,8 @@ a native disclosure. Keep the data in semantic tables with labelled rows
 and columns. Emphasise Tintype's row with teal and weight. Preserve table
 labels, numeric alignment and context on phones.
 
-Place the official black App Store badge under the iPhone introduction
-and the command-line installer alongside it. Group sample, origin,
+Place a text download link under the iPhone introduction and the
+command-line installer alongside it. Group sample, origin,
 batch and API workflows under disclosures. Use dark blocks with selectable,
 wrapping commands and a separate Copy button. Without scripting, show
 both platforms with their own labels. Legal and benchmark notes pages use

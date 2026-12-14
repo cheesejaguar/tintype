@@ -59,6 +59,9 @@
   gap: 1rem 1.9rem;
   margin-top: 1.9rem;
 }
+.opening-copy .intro-actions { gap: 1rem 1.25rem; }
+.opening-copy .action { min-height: 3.25rem; }
+.app-store img { display: block; width: auto; height: 52px; }
 .more-link {
   display: inline-flex;
   gap: .52rem;
@@ -277,8 +280,6 @@ summary::-webkit-details-marker { display: none; }
 .contribute-body { max-width: 54rem; }
 .benchmark-grid { padding-top: 1rem; }
 .benchmark-grid .section-intro p { font-size: 1rem; }
-.app-store { display: block; width: fit-content; margin-top: 1.5rem; }
-.app-store img { display: block; width: auto; height: 52px; }
 .quickstart .disclosure summary { font-size: 1rem; }
 .quickstart .disclosure:first-of-type { margin-top: 1rem; }
 
@@ -291,16 +292,23 @@ summary::-webkit-details-marker { display: none; }
   .more-link { font-size: .95rem; }
   .mission, .standings { column-gap: 4%; }
 }
-@media (max-width: 52rem) {
+@media (max-width: 60rem) {
   .home .site-header:has(.menu-toggle[hidden]) { position: relative; }
+}
+@media (max-width: 52rem) {
   .mission, .standings, .support .page-width { grid-template-columns: minmax(0, 1fr); }
   .intro-actions { gap: .5rem .9rem; }
   .more-link { gap: .35rem; }
   .section-intro p { max-width: 60ch; }
 }
 
+@media (min-width: 42.01rem) and (max-width: 56rem) and (aspect-ratio > 4/5) {
+  .opening-copy .intro-actions { gap: 1rem; }
+  .opening-copy .action { min-height: 44px; padding: .65rem .9rem; gap: .5rem; font-size: .95rem; }
+  .app-store img { height: 44px; }
+}
 @media (min-width: 42.01rem) and (max-width: 46rem) and (aspect-ratio > 4/5) {
-  .opening-copy .intro-actions { flex-direction: column; align-items: start; gap: .3rem; }
+  .opening-copy .intro-actions { flex-direction: column; align-items: start; }
 }
 @media (max-aspect-ratio: 4/5), (max-width: 42rem) {
   .opening {
@@ -322,11 +330,18 @@ summary::-webkit-details-marker { display: none; }
   .opening-copy h1 { font-size: clamp(3.4rem, min(15.6vw, 8.5svh), 6rem); }
   .opening-copy p { margin-top: 1.1rem; max-width: 23rem; font-size: 1.06rem; }
   .intro-actions { margin-top: 1.35rem; justify-content: center; }
+  .opening-copy .intro-actions { gap: 1rem; }
   .intro-actions .action { font-size: .98rem; min-height: 3rem; }
+  .app-store img { height: 48px; }
   .lens { width: min(30%, 11rem); }
   .credit { left: 1rem; bottom: 1rem; font-size: .8rem; }
 }
+@media (max-width: 25rem) {
+  .opening-copy .action { padding-inline: .85rem; gap: .45rem; }
+  .app-store img { height: 44px; }
+}
 @media (max-width: 23rem) {
+  .opening-copy .action svg { display: none; }
   .opening-copy { padding-top: 5.4rem; }
   .opening-copy h1 { font-size: 3.1rem; }
   .intro-actions .action { padding-inline: .8rem; font-size: .89rem; gap: .45rem; }

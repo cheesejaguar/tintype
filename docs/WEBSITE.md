@@ -10,7 +10,8 @@ GitHub Pages serves [site/](../site/) directly. No build step is required.
 
 ## Homepage
 
-The opening links straight to **Check a photo** and **See rankings**.
+The opening pairs **Check a photo** with the official App Store badge.
+The main navigation links directly to the [leaderboard](../site/leaderboard.html).
 **Support us** stays visible in the masthead even when the navigation folds
 into a menu. All paths below are fragments of [index.html](../site/index.html).
 

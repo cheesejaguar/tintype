@@ -2,7 +2,7 @@
 const masthead = document.querySelector('.site-header');
 const menu = masthead.querySelector('.menu-toggle');
 const navigation = document.getElementById('navigation');
-const narrow = matchMedia('(max-width: 52rem)');
+const narrow = matchMedia('(max-width: 60rem)');
 
 function setMenu(open) {
   menu.hidden = !narrow.matches;
