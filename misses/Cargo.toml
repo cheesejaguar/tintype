@@ -1,0 +1,31 @@
+[package]
+name = "tintype-misses"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Counts anonymous corrections to Tintype's verdicts"
+publish = false
+
+# Kept apart from the detector's crate: installing Tintype must not pull in
+# any of this.
+[workspace]
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+hmac = "0.13"
+serde = "1"
+# Without float_roundtrip a score next to 0.4, 0.5 or 0.6 can parse as its
+# neighbour and land on the wrong side of the cutoff.
+serde_json = { version = "1", features = ["float_roundtrip"] }
+sha2 = "0.11"
+subtle = "2.6"
+tokio = { version = "1", features = ["net", "rt", "signal"] }
+# The detector's version line, whose TLS builds without cmake.
+ureq = { version = "~3.5.1", default-features = false, features = ["rustls"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+
+[profile.release]
+lto = "thin"
+strip = true
