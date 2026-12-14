@@ -186,8 +186,11 @@ across them still counts once. This holds for the Python release too.
    done
    ```
 
-   Also save `GET /v1/misses/config`. If it says `images_enabled: true`, stop:
-   this program cannot replace a release that takes photos.
+   Also save the answer to `GET /v1/misses/config`. It must hold the seven fields
+   listed under [API](#api), `images_enabled: false` and the consent version
+   `2026-12-12`. Stop if anything differs or the service runs with
+   `IMAGES_ENABLED=true`. The running release then does more than this one, such
+   as take photos, and this one cannot replace it.
 3. **Stage** the new release beside the old one, with no traffic:
    `bash stage.sh "$PROJECT" "$TAG"`. It prints a `next` address for each service.
 4. **Check** the `next` addresses. None of these write anything:
