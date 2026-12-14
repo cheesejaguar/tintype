@@ -221,8 +221,8 @@ tintype serve --demo --demo-origin https://example.org --bind 0.0.0.0:8080 --dev
 - `--demo-origin` is required: the one origin whose pages may call the demo. Responses carry `Access-Control-Allow-Origin` for it alone, and a request that names any other `Origin` gets 403 `origin_not_allowed` before its body is read. Scripts that send no `Origin` header may call it.
 - `--client-address` says where the caller's address comes from: `peer` (the TCP connection, the default) or `last-forwarded-for` (the last `X-Forwarded-For` entry). Use `last-forwarded-for` only behind a front end that appends the real address, such as Cloud Run's. Entries before the last one are the caller's own and are ignored, so they cannot be used to forge a fresh allowance.
 - The demo refuses to start with `TINTYPE_API_TOKEN` set: run the token-protected API as a separate service.
-- `--contributions <DIR>` keeps the photos callers agree to contribute, for training ([Contributions](#contributions)). Without it the demo stores nothing.
-- It does not load the video model, has only `GET /healthz`, `GET /health`, `POST /v1/detect` and the two contribution routes, and ignores `mode`.
+- `--contributions <DIR>` optionally opens an existing legacy crop store for [deletion and expiry](#contributions) only. The demo cannot save new contributions.
+- It does not load the video model, has only `GET /healthz`, `GET /health`, `POST /v1/detect` and the legacy deletion route, and ignores `mode`.
 
 ### What the demo accepts
 
@@ -265,31 +265,22 @@ A request over a limit gets HTTP 429 with `Retry-After`, before its upload is re
 | 422 | `photo_too_many_pixels` | More than 50 megapixels or 16,384 pixels a side. Not counted |
 | 429 | `rate_limited` | A limit is spent; see `limit` and `Retry-After` |
 
-Other errors are as for the API. Photos are decoded from memory and, without `--contributions`, never written to disk. The server logs no addresses, filenames or contents: its demo log lines are an hourly count (photos scored, requests refused, contributions stored, labelled and deleted) and errors that name no caller. `GET /healthz` adds `demo.scored`, `demo.refused` and `demo.contributions`, counted since the process started.
+Other errors are as for the API. Photos are decoded from memory and discarded. The demo adds `model_version` to the response. It logs aggregate activity without filenames, contents or addresses.
 
 ### Contributions
 
-With `--contributions <DIR>`, a caller can ask the demo to keep a photo as training data. What is kept, the consent it rests on and how it is stored are in [CONTRIBUTIONS.md](CONTRIBUTIONS.md). The website asks its visitors before it sends consent; a script that sends it is making the same statement for the photo's owner.
+The optional [reporting service](CONTRIBUTIONS.md) runs separately. The checker neither saves an image nor forwards results. A person who opens **Report a mistake** can submit one correction to that service. It receives a photo only on a separate, explicitly confirmed upload when its image pilot is enabled.
 
-- **Asking.** `GET /health` returns `demo.contributions` (`true` or `false`) and, when true, `demo.consent`, the version of the consent text in force, and `demo.retention_days`.
-- **Contributing.** Add a text field `consent` with that version to the `POST /v1/detect` upload. The photo is scored as usual and counts once against the limits. The response gains a `contribution` object:
+- `GET /health` returns `demo.contributions: false`. Legacy clients may still send a short `consent` field to `POST /v1/detect`. It is ignored and the result includes `"contribution":{"stored":false,"reason":"off"}`.
+- `POST /v1/contributions/{id}/feedback` has been removed.
+- `POST /v1/contributions/{id}/delete` with JSON `{"token":"..."}` removes a legacy crop, record and label. A successful response is `{"deleted":true}`. Supply `--contributions <DIR>` only while honouring earlier receipts. The path must already exist. Existing retention cleanup still runs.
 
-```json
-{"name":"photo.jpg","kind":"image","score":0.9731,"verdict":"ai-generated","contribution":{"stored":true,"id":"20261202-0c29754e977abd4a6c32153afddc9837","token":"<32 hex digits>","expires":"2028-12-01","retention_days":730}}
-```
-
-  Kept: a centred crop of the photo at native resolution, at most 768 pixels a side, re-encoded as PNG, with the score, the day and the consent version. Not kept: the original file, its name or metadata, or anything about the caller. `token` is the only key to the contribution and is not stored (its hash is): keep it. `expires` is the last day the contribution is kept, 24 months after it was made; the server deletes it after that day.
-- **When nothing is kept.** `"contribution":{"stored":false,"reason":...}` with `off` (the server has no `--contributions`), `consent_version` (the `consent` sent is not the version in force), `not_scored` (the photo could not be scored) or `failed` (storage failed). Without a `consent` field there is no `contribution` object and nothing is kept.
-- **Labelling.** `POST /v1/contributions/{id}/feedback` with JSON `{"token": "...", "label": "ai" | "real" | "edited" | "unsure", "basis": "own" | "source" | "guess", "generator": "<key>", "generator_name": "..."}`. Only `token` and `label` are required. `generator` is one of `midjourney`, `openai`, `google`, `flux`, `stable-diffusion`, `firefly`, `grok`, `meta`, `ideogram`, `leonardo`, `seedream`, `recraft`, `other`, `unknown`, and is kept only for `ai` and `edited`. `generator_name` is kept only with `other`: at most 60 letters, digits, spaces and `. - _ +`. A second answer replaces the first. Returns `{"saved":true}`.
-- **Deleting.** `POST /v1/contributions/{id}/delete` with JSON `{"token": "..."}` deletes the crop, its record and its label at once. Returns `{"deleted":true}`.
-
-| HTTP status | Code | Meaning |
+| Status | Code | Meaning |
 | --- | --- | --- |
-| 400 | `invalid_feedback` | A value outside the lists above. `message` says which |
 | 400 | `invalid_request` | The body is not a JSON object |
 | 404 | `not_found` | No contribution with this id and token. The answer is the same for a wrong id and a wrong token |
 | 404 | `contributions_off` | The server has no `--contributions` |
-| 429 | `rate_limited` | More than 120 labelling or deletion requests in 10 minutes, or 1,000 in a day, from one network |
+| 429 | `rate_limited` | More than 120 deletion requests in 10 minutes, or 1,000 in a day, from one network |
 | 503 | `storage_unavailable` | The store could not be reached. Try again |
 
 ## Measure a local deployment

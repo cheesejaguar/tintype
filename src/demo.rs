@@ -45,8 +45,7 @@ pub struct Limits {
 /// photo (a photo that needs all six views and the second opinion), or
 /// $0.0000812, it is about 41,000 photos a day. Photos that skip the second
 /// opinion measured about 0.17 s, and those that take it 0.74 to 1.55 s
-/// (docs/HOSTING.md). Storing a contributed photo adds processing that this
-/// figure does not include.
+/// (docs/HOSTING.md). Feedback uses a separate service and budget.
 pub const LIMITS: Limits = Limits {
     short: 30,
     short_window_s: 600,

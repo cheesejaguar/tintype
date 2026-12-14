@@ -32,3 +32,18 @@ These are evaluation data, never training data:
 Downloaded and generated media go to the data share
 (`/Volumes/veracity-data`) or the GPU machine's data drives, not the Mac's
 internal disk. Record the licence of every source.
+
+## Private correction data
+
+For Tintype Misses, follow [the intake contract](docs/CONTRIBUTIONS.md)
+and the safety procedure kept with the service's source. Use aggregate counts and
+generated benign fixtures only. Never inspect or copy user submissions,
+incident material, receipts or individual reports into an agent context.
+Keep image intake closed until the partner and safety gates are met.
+Never import legacy demo crops or sync a contributions bucket directly.
+
+Approved experiments must use the private Darkroom procedure in its
+`docs/MISSES.md`. Keep the encrypted working volume outside normal data
+shares and backups. Pin the overlap index and manifest and require a
+fresh signed eligibility check on every launch. The regression split
+is permanently held out. Schedule no experiments implicitly on receipt.

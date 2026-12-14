@@ -53,21 +53,17 @@ implementation is checked and recorded here and in
 [NOTICE.md](../NOTICE.md) first. See
 [the processing-chains runbook](runbooks/processing-chains.md).
 
-### Contributed photos
+### Reported mistakes
 
-Photos that visitors of the website's checker agreed to contribute, with what
-they say those photos are. This is the one source that is not public and not
-fetched by a plan: it lives in the checker's private bucket and reaches the
-data share by a sync that deletes what the bucket no longer holds. A crop its
-contributor removed, or one older than 24 months, must not be trained on, so
-sync again before every use and keep no second copy.
-`scripts/contributions-manifest.py` writes the store's `manifest.tsv`
-(generator `contributed:<tool>` or `real:contributed`, dataset
-`contributed`) from the answers of contributors who could know. Licence: the
-checker's terms of use, a permission to store, train and test that ends when
-the crop is deleted; not redistributable. Training data only, and only after
-its crops have been compared against the frozen evaluation sets. See
-[CONTRIBUTIONS.md](CONTRIBUTIONS.md).
+Image-free corrections are unverified aggregate counts. They can motivate
+experiments but contain no training rows. Private, screened contributions
+require a reproducible error, corroborating provenance, human approval,
+fresh permission and overlap checks. Use only the authenticated Darkroom
+export described in [CONTRIBUTIONS.md](CONTRIBUTIONS.md). The permanent
+regression split is excluded from fitting, distillation, calibration and
+threshold selection. The sample is selected for failures, so it cannot
+measure accuracy in the general population. Never redistribute the photos.
+Legacy website crops and partial-edit claims are excluded from both splits.
 
 ### Partial-edit stores
 
