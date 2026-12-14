@@ -36,7 +36,7 @@ internal disk. Record the licence of every source.
 ## Private correction data
 
 For Tintype Misses, follow [the intake contract](docs/CONTRIBUTIONS.md)
-and [safety procedure](misses/SAFETY.md). Use aggregate counts and
+and the safety procedure kept with the service's source. Use aggregate counts and
 generated benign fixtures only. Never inspect or copy user submissions,
 incident material, receipts or individual reports into an agent context.
 Keep image intake closed until the partner and safety gates are met.

@@ -16,8 +16,9 @@ form. Opening it checks availability. Sending a correction is a separate choice.
 
 - [Website privacy](../site/privacy.html) and [terms](../site/terms.html)
 - [iPhone privacy](../site/iphone/privacy.html)
-- [Deployment, API and testing](../misses/README.md)
-- [Incident procedure and activation checklist](../misses/SAFETY.md)
+
+The reporting service's source is not in this repository yet. It is being rewritten in
+Rust. Its deployment guide, incident procedure and activation checklist will come with it.
 
 ## What reaches storage
 
@@ -86,7 +87,7 @@ will vary for small samples. The media stays private and cannot be redistributed
 
 Generate an authorized overlap index separately from protected evaluation sources.
 Never open a blind source to build one without an approved protocol. For permitted inputs,
-`misses/images.py` exposes `sanitize(bytes)`, which returns the same canonical bytes and
+the reporting service's `sanitize(bytes)` returns the same canonical bytes and
 fingerprints as ingestion. The difference hash compares left > right at each position in
 a 9 × 8 grayscale Lanczos resize, most significant bit first. Reject overlap as a group.
 Without an approved exclusion index keep the media sync disabled.

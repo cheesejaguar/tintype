@@ -179,8 +179,7 @@ and expiry only. Never mount a Misses bucket into the checker.
 
 The separate [reporting service](CONTRIBUTIONS.md) accepts corrections.
 Its feedback-only deployment rejects image bodies before multipart parsing.
-The [deployment guide](../misses/README.md) covers the isolated database,
-logging exclusions, rollback, review access and pilot gates.
+Its source and deployment guide are not in this repository yet.
 
 ## 5. Keep request logs out of storage
 
