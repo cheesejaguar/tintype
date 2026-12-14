@@ -7,8 +7,8 @@ for privacy questions. Never include a photo, receipt key or source link in an i
 
 Phase 1 accepts **feedback without photos**. No images from these reports enter a dataset.
 An interest form for Google's Child Safety Toolkit has been submitted. Access, integration
-and incident response still need verification. The production factory refuses to start if
-image collection is requested. A client-side setting cannot open intake.
+and incident response still need verification. The service has no code to accept a photo and
+refuses to start if image collection is requested. A client-side setting cannot open intake.
 
 The checker still processes the selected file for its ordinary web check. On iPhone,
 scoring remains local. Neither client contacts Misses until the person opens the reporting
@@ -16,9 +16,8 @@ form. Opening it checks availability. Sending a correction is a separate choice.
 
 - [Website privacy](../site/privacy.html) and [terms](../site/terms.html)
 - [iPhone privacy](../site/iphone/privacy.html)
-
-The reporting service's source is not in this repository yet. It is being rewritten in
-Rust. Its deployment guide, incident procedure and activation checklist will come with it.
+- [Source, deployment, API and testing](../misses/README.md)
+- [Incident procedure and activation checklist](../misses/SAFETY.md)
 
 ## What reaches storage
 
@@ -27,6 +26,11 @@ optional generator and processing details. A JPEG quality estimate is useful bec
 detector uses the JPEG quantization table. Corrections without photos add to daily totals by
 error type, model and generator. The service discards the original report after counting it.
 These counts describe claims about errors, with no independent confirmation or denominator.
+
+An iPhone correction can also say that the person named the source before seeing the result.
+A separate iPhone report says that two copies of one picture got opposite answers. It holds
+the platform, detector version, kind of copy, direction of the change and a random ID, with
+no score, label or picture. Both add to counts of their own, under the same limits.
 
 The service stores a keyed digest of each random request ID for retry handling. A different
 keyed digest for the network prefix changes every UTC day. These temporary records have a
@@ -87,9 +91,10 @@ will vary for small samples. The media stays private and cannot be redistributed
 
 Generate an authorized overlap index separately from protected evaluation sources.
 Never open a blind source to build one without an approved protocol. For permitted inputs,
-the reporting service's `sanitize(bytes)` returns the same canonical bytes and
-fingerprints as ingestion. The difference hash compares left > right at each position in
-a 9 × 8 grayscale Lanczos resize, most significant bit first. Reject overlap as a group.
+use the same sanitizing step as ingestion, so that canonical bytes and fingerprints match.
+That step is not in the current service, which takes no photos. The difference hash
+compares left > right at each position in a 9 × 8 grayscale Lanczos resize, most
+significant bit first. Reject overlap as a group.
 Without an approved exclusion index keep the media sync disabled.
 
 Use the controller’s `dr misses stats` for counts. Follow the local Darkroom

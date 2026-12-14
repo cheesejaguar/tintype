@@ -110,6 +110,30 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal
       - run: cargo +stable test --release --locked --features provenance --test provenance
+  misses:
+    name: Reporting service
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: misses
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo +stable test --release --locked
+      - run: docker build --tag misses:ci .
+      - name: Smoke test the container
+        run: |
+          # It answers config without Google, and stops cleanly when asked.
+          docker run --detach --name misses-ci --env ROLE=public --env GOOGLE_CLOUD_PROJECT=ci \
+            --env SITE_ORIGIN=http://localhost --env FEEDBACK_ENABLED=true \
+            --env NETWORK_SECRET="$(openssl rand -hex 32)" -p 127.0.0.1:8081:8080 misses:ci
+          curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 1 \
+            --max-time 2 http://127.0.0.1:8081/v1/misses/config | jq -e '.feedback_enabled and (.images_enabled | not)'
+          docker stop misses-ci
+          test "$(docker inspect --format '{{.State.ExitCode}}' misses-ci)" = 0
+          ! docker run --rm --env ROLE=public --env IMAGES_ENABLED=true misses:ci
   container:
     runs-on: ubuntu-24.04
     steps:
