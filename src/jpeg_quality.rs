@@ -63,9 +63,15 @@ fn scaled_sum(q: u32) -> u64 {
 /// The IJG quality whose scaled standard table sum is closest to `sum`,
 /// the higher quality on a tie.
 pub fn quality_of_sum(sum: u64) -> u8 {
-    (1..=100u32)
-        .min_by_key(|&q| ((scaled_sum(q) as i64 - sum as i64).unsigned_abs(), std::cmp::Reverse(q)))
-        .expect("qualities 1 to 100") as u8
+    static SUMS: std::sync::LazyLock<[u64; 100]> =
+        std::sync::LazyLock::new(|| std::array::from_fn(|i| scaled_sum(i as u32 + 1)));
+    // Sums decrease as quality increases. Only the neighbors can be closest.
+    let i = SUMS.partition_point(|&s| s > sum);
+    if i == 100 || (i > 0 && SUMS[i - 1].abs_diff(sum) < SUMS[i].abs_diff(sum)) {
+        i as u8
+    } else {
+        i as u8 + 1
+    }
 }
 
 /// The estimated quality of the JPEG file at `path`, reading its header only.
@@ -378,6 +384,16 @@ mod tests {
         assert_eq!(quality_of_bytes(&png), None);
         assert_eq!(quality_of_bytes(b""), None);
         assert_eq!(quality_of_bytes(b"\xFF\xD8\xFF"), None, "no frame");
+    }
+
+    #[test]
+    fn cached_search_matches_the_nearest_sum_for_every_eight_bit_table_sum() {
+        let sums: Vec<_> = (1..=100).map(scaled_sum).collect();
+        assert!(sums.windows(2).all(|w| w[0] > w[1]));
+        for sum in (0..=64 * 255).chain([64 * 255 + 1, 64 * 65535]) {
+            let reference = (0..100).rev().min_by_key(|&i| sums[i].abs_diff(sum)).unwrap();
+            assert_eq!(quality_of_sum(sum), reference as u8 + 1);
+        }
     }
 
     #[test]
