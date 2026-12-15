@@ -77,3 +77,37 @@ for name in upright rotated mirrored display-p3 transparent; do
   sips -s format heic -s formatOptions 80 $name.png --out heic/$name.heic
 done
 ```
+
+The JPEG files in `jpeg/` are a generated, asymmetric 97 by 65 picture.
+All nine files share exactly the same JPEG-encoded image (quality 90,
+4:4:4); the eight tagged files differ from the untagged file *only* by one
+EXIF APP1 segment immediately after SOI. Odd orientations use little-endian
+TIFF, even ones big-endian. This isolates the pixel permutation from JPEG
+re-encoding and exercises both TIFF byte orders.
+
+Regenerate with Python and Pillow (13.0.0):
+
+```python
+from pathlib import Path
+from io import BytesIO
+from struct import pack
+from PIL import Image
+
+out = Path("jpeg")
+out.mkdir(exist_ok=True)
+picture = Image.new("RGB", (97, 65))
+picture.putdata([((3*x + y) % 256, (x + 5*y) % 256, (7*x + 11*y) % 256)
+                 for y in range(65) for x in range(97)])
+buf = BytesIO()
+picture.save(buf, format="JPEG", quality=90, subsampling=0)
+raw = buf.getvalue()
+(out / "untagged.jpg").write_bytes(raw)
+for n in range(1, 9):
+    order, signature = ("<", b"II") if n % 2 else (">", b"MM")
+    tiff = (signature + pack(order + "HIH", 42, 8, 1)
+            + pack(order + "HHI", 0x0112, 3, 1)
+            + pack(order + "H", n) + b"\0\0" + pack(order + "I", 0))
+    app1 = b"Exif\0\0" + tiff
+    segment = b"\xff\xe1" + pack(">H", len(app1) + 2) + app1
+    (out / f"orientation-{n}.jpg").write_bytes(raw[:2] + segment + raw[2:])
+```

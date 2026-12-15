@@ -1,6 +1,7 @@
 //! Image decoding and the geometric preprocessing used by every model here.
 use anyhow::{ensure, Context, Result};
 use fast_image_resize as fir;
+use image::{metadata::Orientation, ImageDecoder};
 use crate::heif;
 use crate::rng::Rng;
 use fir::images::Image as FirImage;
@@ -66,11 +67,31 @@ fn decode_within(bytes: &[u8], max_bytes: u64) -> Result<Rgb> {
         };
         return heif::decode(bytes, fits).context("decoding image");
     }
-    let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format().context("decoding image")?;
     let mut limits = image::Limits::default();
     limits.max_alloc = Some(max_bytes);
-    reader.limits(limits);
-    let img = reader.decode().context("decoding image")?.into_rgb8();
+    decode_raster(bytes, limits).context("decoding image")
+}
+
+/// Decode a non-HEIF raster within the caller's limits. Only JPEG changes:
+/// its EXIF orientation is applied before any views are selected. Missing or
+/// unreadable orientation metadata leaves the decoded pixels as stored.
+pub(crate) fn decode_raster(bytes: &[u8], mut limits: image::Limits) -> Result<Rgb> {
+    let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format()?;
+    reader.limits(limits.clone());
+    let img = if reader.format() == Some(image::ImageFormat::Jpeg) {
+        let mut decoder = reader.into_decoder()?;
+        // ImageReader::decode reserves this buffer before decoding. Keep that
+        // check when using the decoder directly to obtain its orientation.
+        limits.reserve(decoder.total_bytes())?;
+        decoder.set_limits(limits)?;
+        let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
+        let mut img = image::DynamicImage::from_decoder(decoder)?;
+        img.apply_orientation(orientation);
+        img
+    } else {
+        reader.decode()?
+    }
+    .into_rgb8();
     Ok(Rgb { w: img.width(), h: img.height(), data: img.into_raw() })
 }
 
@@ -955,9 +976,93 @@ pub fn first_uses(plan: &[Pixels]) -> Vec<usize> {
     (0..plan.len()).map(|i| (0..i).find(|&j| plan[j] == plan[i]).unwrap_or(i)).collect()
 }
 
+// Each fixture has the same stored JPEG samples; only the EXIF APP1 differs.
+#[cfg(test)]
+pub(crate) mod jpeg_fixtures {
+    pub const UNTAGGED: &[u8] = include_bytes!("../tests/fixtures/jpeg/untagged.jpg");
+    pub const ORIENTATIONS: [&[u8]; 8] = [
+        include_bytes!("../tests/fixtures/jpeg/orientation-1.jpg"),
+        include_bytes!("../tests/fixtures/jpeg/orientation-2.jpg"),
+        include_bytes!("../tests/fixtures/jpeg/orientation-3.jpg"),
+        include_bytes!("../tests/fixtures/jpeg/orientation-4.jpg"),
+        include_bytes!("../tests/fixtures/jpeg/orientation-5.jpg"),
+        include_bytes!("../tests/fixtures/jpeg/orientation-6.jpg"),
+        include_bytes!("../tests/fixtures/jpeg/orientation-7.jpg"),
+        include_bytes!("../tests/fixtures/jpeg/orientation-8.jpg"),
+    ];
+    // The fixtures have a 36-byte EXIF APP1 immediately after SOI.
+    pub fn tagged(jpeg: &[u8], orientation: usize) -> Vec<u8> {
+        [&jpeg[..2], &ORIENTATIONS[orientation - 1][2..38], &jpeg[2..]].concat()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn jpeg_all_exif_orientations_are_applied_to_the_decoded_pixels() {
+        let stored = image::load_from_memory(jpeg_fixtures::UNTAGGED).unwrap().into_rgb8();
+        let (w, h) = stored.dimensions();
+        assert_eq!((w, h), (97, 65));
+        let raw = decode(jpeg_fixtures::UNTAGGED).unwrap();
+        assert_eq!((raw.w, raw.h), (w, h));
+        assert_eq!(raw.data.as_slice(), stored.as_raw().as_slice());
+        let quality = crate::jpeg_quality::quality_of_bytes(jpeg_fixtures::UNTAGGED);
+        assert!(quality.is_some());
+        for (i, jpeg) in jpeg_fixtures::ORIENTATIONS.iter().enumerate() {
+            let n = i + 1;
+            // Independently check the full pixel permutation, not just the
+            // dimensions or a symmetric image's corners. No re-encoding.
+            let got = decode(jpeg).unwrap();
+            let size = if n >= 5 { (h, w) } else { (w, h) };
+            assert_eq!((got.w, got.h), size, "orientation {n}");
+            for y in 0..got.h {
+                for x in 0..got.w {
+                    let (sx, sy) = match n {
+                        1 => (x, y),
+                        2 => (w - 1 - x, y),
+                        3 => (w - 1 - x, h - 1 - y),
+                        4 => (x, h - 1 - y),
+                        5 => (y, x),
+                        6 => (y, h - 1 - x),
+                        7 => (w - 1 - y, h - 1 - x),
+                        8 => (w - 1 - y, x),
+                        _ => unreachable!(),
+                    };
+                    let at = ((y * got.w + x) * 3) as usize;
+                    assert_eq!(&got.data[at..at + 3], &stored.get_pixel(sx, sy).0, "orientation {n} at ({x}, {y})");
+                }
+            }
+            assert_eq!(crate::jpeg_quality::quality_of_bytes(jpeg), quality);
+        }
+    }
+
+    #[test]
+    fn jpeg_missing_invalid_or_malformed_orientation_is_a_no_op() {
+        let raw = decode(jpeg_fixtures::UNTAGGED).unwrap();
+        // Orientation 1 fixture uses little-endian TIFF. Set value 9, then
+        // corrupt the IFD offset; the JPEG image data remains identical.
+        let mut invalid = jpeg_fixtures::ORIENTATIONS[0].to_vec();
+        invalid[30] = 9;
+        let mut malformed = jpeg_fixtures::ORIENTATIONS[0].to_vec();
+        malformed[16..20].copy_from_slice(&u32::MAX.to_le_bytes());
+        for jpeg in [&invalid[..], &malformed[..], jpeg_fixtures::UNTAGGED] {
+            let got = decode(jpeg).unwrap();
+            assert_eq!((got.w, got.h), (raw.w, raw.h));
+            assert_eq!(got.data, raw.data);
+        }
+    }
+
+    #[test]
+    fn rotated_jpeg_still_obeys_the_decode_allocation_limit() {
+        let jpeg = jpeg_fixtures::ORIENTATIONS[5];
+        let bytes = 97 * 65 * 3;
+        let got = decode_within(jpeg, bytes).unwrap();
+        assert_eq!((got.w, got.h, got.data.len()), (65, 97, bytes as usize));
+        let error = format!("{:#}", decode_within(jpeg, bytes - 1).err().expect("refused"));
+        assert!(error.contains("Memory limit exceeded"), "{error}");
+    }
 
     /// A JPEG of one grey, `w x h`.
     fn grey_jpeg(w: u32, h: u32) -> Vec<u8> {
@@ -984,6 +1089,15 @@ mod tests {
     fn a_200_megapixel_photo_decodes() {
         let img = decode(&grey_jpeg(16_320, 12_240)).unwrap();
         assert_eq!((img.w, img.h), (16_320, 12_240));
+    }
+
+    #[test]
+    #[ignore = "rotates a 600 MB image; needs memory for two RGB buffers"]
+    #[cfg(target_pointer_width = "64")]
+    fn a_200_megapixel_rotated_jpeg_decodes() {
+        let bytes = jpeg_fixtures::tagged(&grey_jpeg(16_320, 12_240), 6);
+        let img = decode(&bytes).unwrap();
+        assert_eq!((img.w, img.h, img.data.len()), (12_240, 16_320, 16_320 * 12_240 * 3));
     }
 
     /// The integral image as first written, one sample at a time.
