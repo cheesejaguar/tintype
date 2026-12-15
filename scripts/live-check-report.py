@@ -263,8 +263,8 @@ def first_cross(s, cut):
 
 # ---------------------------------------------------------------- report
 
-def signal_names(windows):
-    return [("prefix", None)] + [(f"trailing {w} ({w * 0.5:g} s)", w) for w in windows]
+def signal_names(windows, every):
+    return [("prefix", None)] + [(f"trailing {w} ({w * every:g} s)", w) for w in windows]
 
 
 def calibrate(auth_by_group, target):
@@ -300,7 +300,7 @@ def main():
     summary = {"exploratory": True, "data": "development clips only"}
 
     run = Run(a.run)
-    sigs = signal_names(run.windows)
+    sigs = signal_names(run.windows, run.meta["schedule"]["every"])
     say("# Live-check replay: exploratory, development clips only\n")
     say(f"Run `{a.run}`: {run.meta['clips']} clips, {run.meta['checks']} checks, {run.meta['looks']} looks; "
         f"model `{run.meta['weights']}` (SHA-256 {run.meta['weights_sha256'][:12]}…), device {run.meta['device']}, "
@@ -385,7 +385,7 @@ def main():
     groups_c = {run.group(k) for k in auth_c}
     say("## Data\n")
     say(f"- Authentic checks (the calibration pool, one check from each clip's start): {len(auth)} in "
-        f"{len({run.group(k) for k in auth})} groups; complete (all 16 looks): {len(auth_c)} in **{len(groups_c)} independent groups**.")
+        f"{len({run.group(k) for k in auth})} groups; complete (all {run.looks_per_check} looks): {len(auth_c)} in **{len(groups_c)} independent groups**.")
     say(f"- Generated checks: {len(gen)}; complete: {len(gen_c)}. Clips too short for the whole check and decode "
         f"failures count as misses in 'recall, all'.")
     resolvable = len(groups_c) >= 2995
@@ -480,7 +480,7 @@ def main():
                 else:
                     htxt = ("not resolvable", "–", "–")
                 tcell = pct(target, 1) + ("" if target >= 0.01 or resolvable else " (not resolvable)")
-                say(f"| {name} | {tcell} | {num(c)} | {k}/{cal['n']} ({pct(k / cal['n'], 2)}) | {pct(ub, 2)} | "
+                say(f"| {name} | {tcell} | {num(c)} | {k}/{cal['n']} ({pct(k / max(1, cal['n']), 2)}) | {pct(ub, 2)} | "
                     f"{pct(rc)} | {pct(ra)} | {num(statistics.median(found) if found else None)} | {num(quantile(found, 0.9))} | {htxt[0]} | {htxt[1]} | {htxt[2]} |")
                 results[(budget, name, target)] = {"cutoff": c, "false_alerts": k, "groups": cal["n"], "upper95": ub,
                                                    "recall_complete": rc, "recall_all": ra,
