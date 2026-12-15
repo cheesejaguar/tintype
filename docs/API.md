@@ -161,6 +161,171 @@ A band is a policy fitted on calibration data once the rest of the system is fix
 
 `verdict`, `score`, `logit` and `threshold_logit` keep their meaning: the clip's score is the mean over all scored frames through the video calibration. `frames` and `frames_expected` count the planned frames, `analysed_until_s` is the latest planned time that was scored, and `complete` is true only when every planned frame was scored, so a clip that ends early is `inconclusive` as before. Window scores use the clip calibration on a few frames each; they are for evaluation ([runbook](runbooks/partial-edits.md)) and are not calibrated as decisions. `segments` and `shots` span the whole clip whatever `--max-seconds` says, `shots` reads the clip twice, and `--coverage` cannot be combined with `--second-opinion`.
 
+### Assessment record (CLI)
+
+`tintype detect --json` adds an `assessed` object to every row. It says what the score rests on: the input as decoded, the views or frames that were looked at, how much of the file they cover, what was planned and not looked at, and what the check leaves out. It is built from what scoring already computed: no extra inference and no extra decoding. The only extra read is the first 64 bytes of a clip, to name its container. Every other field of the row is the same with and without it. `batch` and `serve` do not add it.
+
+`tintype detect --explain` prints the same record as indented lines under each verdict line. The verdict line does not change.
+
+```text
+likely real    0.000  share.jpg
+    input: jpeg, 1200 x 630 px, JPEG quality 95
+    looked at: 2 of 6 views (logits: textured-1 -2.27, whole -4.85); early exit after 2 views
+    coverage: whole-picture view 40% of the area, resampled; native-resolution windows at most 6.6% of the pixels
+    not looked at: centre, textured-2, textured-3, textured-4 (early exit)
+    limits: orientation metadata ignored (pixels scored as stored); content credentials (C2PA) not checked by this command; second opinion used
+```
+
+**Every record** has `kind` and `scored`. A file that got no score has only those and `reason`, the same text as `error`:
+
+```json
+{"path": "broken.png", "kind": "image", "error": "decoding broken.png: …", "assessed": {"kind": "image", "scored": false, "reason": "decoding broken.png: …"}}
+```
+
+**Photos.**
+
+| Field | Meaning |
+|---|---|
+| `input` | `format` (from the file's first bytes, as decoding reads it), `width` and `height` in pixels as decoded, and `jpeg_quality` (`null` when not a JPEG) |
+| `views` | Every view the profile plans, in the order early exit looks at them: `name`, `how` (what the view takes and how it is resized for the 224 px network input), `resampled`, `scored`, and `logit` when scored or `reason` when not |
+| `early_exit` | `ran` (false under `--fast` and `--all-views`), `stopped`; when it ran, `after` (views looked at); when it stopped, `margin` (mean logit minus the threshold), `needed` (the margin that stage needs) and `rule` in words |
+| `coverage` | `views` scored of `views_planned`; `whole_view_area`, the share of the picture inside the scored whole-picture view (a centre square, so the ends of a long picture are cut off); `native_area_at_most`, an upper bound on the share of pixels the scored native-resolution windows saw |
+| `missed` | The planned views not in the score, each with its `reason` |
+| `second_opinion` | `used`, `not-asked` (available, first score outside its band), `no-result` (asked, no answer) or `off` |
+| `jpeg_rule` | `applied` or `not-applied`; absent when the profile has no JPEG-quality rule |
+| `limits` | Short fixed strings: orientation metadata is ignored; only the first frame of an animated GIF or WebP or a multi-page TIFF; content credentials are not checked (`tintype provenance` does that, separately); the second opinion |
+
+**Clips.**
+
+| Field | Meaning |
+|---|---|
+| `input` | `container` (`mp4`, `mov`, `webm`, `matroska` or `null`), `width`, `height`, `duration_s` and `fps` as the decoder reports them |
+| `sampling` | `mode` (`spread`, or the `--coverage` mode), `frames` planned, `max_seconds` (`null` for the whole clip) and `views_per_frame` |
+| `frames` | Every planned frame: `index`, `target_s` (where sampling aimed), `decoded`, `time_s` (the frame the decoder gave for that target, seconds from the first frame), `scored`, and `views` and `logit` (the mean of its view logits) when scored or `reason` when not. In a short clip two targets can get the same frame |
+| `early_exit` | As for photos, counted in frames. `ran` is false under `--all-views`, `--frames` other than the profile's, `--second-opinion` and `--coverage`, and for a short clip that went back to scoring every frame |
+| `coverage` | `frames_planned`, `frames_decoded`, `frames_scored`, `distinct_frames`; `span_s`, the first and last scored frame; `duration_s`; `share`, the span over the duration; `complete`, as in the row |
+| `missed` | The planned frames not in the score: `frame`, `target_s` and `reason` |
+| `second_opinion` | As for photos |
+| `limits` | Only the first `max_seconds` when the clip is longer; frames are single instants; frames scored independently (no motion model); audio not checked; rotation metadata ignored; content credentials not checked; the second opinion |
+
+`reason` is `early-exit` (early exit had decided), `past-end` (the clip ends before the target; the verdict is complete without it) or `decoding-stopped` (the clip is stated to run on but no frame was decoded there; the verdict is `inconclusive`). A frame decoded and then not looked at has a `time_s` and `scored: false`.
+
+`share` is how far apart the scored frames lie, not how much of the clip was seen: 4 frames spread over 0.4 s of a 1 s clip give 0.42.
+
+A photo (`site/assets/share.jpg`, CPU engine):
+
+```json
+{
+  "jpeg_quality": 95,
+  "kind": "image",
+  "logit": -3.5591516494750977,
+  "path": "share.jpg",
+  "profile": "default",
+  "score": 1.1379061106708832e-05,
+  "second_opinion": true,
+  "threshold_logit": 1.0940766334533691,
+  "verdict": "likely-real",
+  "views": 2,
+  "assessed": {
+    "coverage": {"native_area_at_most": 0.0664, "views": 2, "views_planned": 6, "whole_view_area": 0.402},
+    "early_exit": {"after": 2, "margin": -4.653228282928467, "needed": 3.0, "ran": true, "rule": "stopped after 2 of 6 views: the mean logit was 4.65 below the threshold, and this check stops at 3", "stopped": true},
+    "input": {"format": "jpeg", "height": 630, "jpeg_quality": 95, "width": 1200},
+    "jpeg_rule": "applied",
+    "kind": "image",
+    "limits": [
+      "orientation metadata ignored (pixels scored as stored)",
+      "content credentials (C2PA) not checked by this command",
+      "second opinion used"
+    ],
+    "missed": [
+      {"reason": "early-exit", "view": "centre"},
+      {"reason": "early-exit", "view": "textured-2"},
+      {"reason": "early-exit", "view": "textured-3"},
+      {"reason": "early-exit", "view": "textured-4"}
+    ],
+    "scored": true,
+    "second_opinion": "used",
+    "views": [
+      {"how": "224 px square at native resolution, the most textured", "logit": -2.266585111618042, "name": "textured-1", "resampled": false, "scored": true},
+      {"how": "whole picture: shorter side resized to 256 px, then the centre 224 px square", "logit": -4.851717948913574, "name": "whole", "resampled": true, "scored": true},
+      {"how": "centre 224 px square at native resolution", "name": "centre", "reason": "early-exit", "resampled": false, "scored": false},
+      {"how": "224 px square at native resolution, the second most textured", "name": "textured-2", "reason": "early-exit", "resampled": false, "scored": false},
+      {"how": "224 px square at native resolution, the third most textured", "name": "textured-3", "reason": "early-exit", "resampled": false, "scored": false},
+      {"how": "224 px square at native resolution, the fourth most textured", "name": "textured-4", "reason": "early-exit", "resampled": false, "scored": false}
+    ]
+  }
+}
+```
+
+A clip decided after four frames (`tests/fixtures/vp9.mp4`, CPU engine). Frames 1, 2, 4 and 6 were decoded with the first half of the clip and not looked at; the second half was never decoded:
+
+```json
+{
+  "analysed_until_s": 0.4375,
+  "complete": true,
+  "duration_s": 1.0,
+  "frames": 4,
+  "frames_expected": 16,
+  "kind": "video",
+  "logit": -1.4170310497283936,
+  "path": "clip.mp4",
+  "profile": "video",
+  "score": 0.04658523201942444,
+  "second_opinion": false,
+  "threshold_logit": 1.6207622289657593,
+  "verdict": "likely-real",
+  "assessed": {
+    "coverage": {"complete": true, "distinct_frames": 4, "duration_s": 1.0, "frames_decoded": 8, "frames_planned": 16, "frames_scored": 4, "share": 0.4167, "span_s": [0.0, 0.416667]},
+    "early_exit": {"after": 4, "margin": -3.0377931594848633, "needed": 3.0, "ran": true, "rule": "stopped after 4 of 16 frames: the mean logit was 3.04 below the threshold, and this check stops at 3", "stopped": true},
+    "frames": [
+      {"decoded": true, "index": 0, "logit": -1.4785637855529785, "scored": true, "target_s": 0.0, "time_s": 0.0, "views": 6},
+      {"decoded": true, "index": 1, "reason": "early-exit", "scored": false, "target_s": 0.0625, "time_s": 0.083333},
+      {"decoded": true, "index": 2, "reason": "early-exit", "scored": false, "target_s": 0.125, "time_s": 0.166667},
+      {"decoded": true, "index": 3, "logit": -1.651869297027588, "scored": true, "target_s": 0.1875, "time_s": 0.166667, "views": 6},
+      {"decoded": true, "index": 4, "reason": "early-exit", "scored": false, "target_s": 0.25, "time_s": 0.25},
+      {"decoded": true, "index": 5, "logit": -1.3571382761001587, "scored": true, "target_s": 0.3125, "time_s": 0.333333, "views": 6},
+      {"decoded": true, "index": 6, "reason": "early-exit", "scored": false, "target_s": 0.375, "time_s": 0.416667},
+      {"decoded": true, "index": 7, "logit": -1.1805528402328491, "scored": true, "target_s": 0.4375, "time_s": 0.416667, "views": 6},
+      {"decoded": false, "index": 8, "reason": "early-exit", "scored": false, "target_s": 0.5, "time_s": null},
+      {"decoded": false, "index": 9, "reason": "early-exit", "scored": false, "target_s": 0.5625, "time_s": null},
+      {"decoded": false, "index": 10, "reason": "early-exit", "scored": false, "target_s": 0.625, "time_s": null},
+      {"decoded": false, "index": 11, "reason": "early-exit", "scored": false, "target_s": 0.6875, "time_s": null},
+      {"decoded": false, "index": 12, "reason": "early-exit", "scored": false, "target_s": 0.75, "time_s": null},
+      {"decoded": false, "index": 13, "reason": "early-exit", "scored": false, "target_s": 0.8125, "time_s": null},
+      {"decoded": false, "index": 14, "reason": "early-exit", "scored": false, "target_s": 0.875, "time_s": null},
+      {"decoded": false, "index": 15, "reason": "early-exit", "scored": false, "target_s": 0.9375, "time_s": null}
+    ],
+    "input": {"container": "mp4", "duration_s": 1.0, "fps": 12.0, "height": 64, "width": 96},
+    "kind": "video",
+    "limits": [
+      "frames are single instants: what lies between them was not looked at",
+      "frames scored independently (no motion model)",
+      "audio not checked",
+      "rotation metadata ignored (frames scored as stored)",
+      "content credentials (C2PA) not checked by this command",
+      "no second opinion"
+    ],
+    "missed": [
+      {"frame": 1, "reason": "early-exit", "target_s": 0.0625},
+      {"frame": 2, "reason": "early-exit", "target_s": 0.125},
+      {"frame": 4, "reason": "early-exit", "target_s": 0.25},
+      {"frame": 6, "reason": "early-exit", "target_s": 0.375},
+      {"frame": 8, "reason": "early-exit", "target_s": 0.5},
+      {"frame": 9, "reason": "early-exit", "target_s": 0.5625},
+      {"frame": 10, "reason": "early-exit", "target_s": 0.625},
+      {"frame": 11, "reason": "early-exit", "target_s": 0.6875},
+      {"frame": 12, "reason": "early-exit", "target_s": 0.75},
+      {"frame": 13, "reason": "early-exit", "target_s": 0.8125},
+      {"frame": 14, "reason": "early-exit", "target_s": 0.875},
+      {"frame": 15, "reason": "early-exit", "target_s": 0.9375}
+    ],
+    "sampling": {"frames": 16, "max_seconds": 30.0, "mode": "spread", "views_per_frame": 6},
+    "scored": true,
+    "second_opinion": "off"
+  }
+}
+```
+
 ## Detect a batch
 
 Repeat the field `file` up to 16 times. The `results` array follows upload order, including duplicate filenames and per-file errors. A structurally valid batch returns HTTP 200 even if individual files fail. Use the array index to associate results with inputs, and inspect each row before using a score. For large batches, use HTTP `Expect: 100-continue` so the server can reject unauthorized, oversized, or overloaded requests before the client sends the body.
