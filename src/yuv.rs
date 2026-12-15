@@ -199,9 +199,15 @@ pub fn uniform_range(r: &mut impl Source, n: usize, max_seconds: f64, from: usiz
 /// is picked: its RGB picture, or the frame as decoded, to be converted only
 /// if it is looked at.
 pub fn uniform_range_with<T>(r: &mut impl Source, n: usize, max_seconds: f64, from: usize, to: usize, path: &Path, keep: impl Fn(&Yuv) -> T) -> Result<Vec<T>> {
+    Ok(uniform_range_timed(r, n, max_seconds, from, to, path, keep)?.into_iter().map(|(_, f)| f).collect())
+}
+
+/// As [`uniform_range_with`], each frame with its presentation time in
+/// seconds after the clip's first frame: the same frames, read the same way.
+pub fn uniform_range_timed<T>(r: &mut impl Source, n: usize, max_seconds: f64, from: usize, to: usize, path: &Path, keep: impl Fn(&Yuv) -> T) -> Result<Vec<(f64, T)>> {
     let to = to.min(n);
     let span = crate::video::span(r.duration(), max_seconds);
-    let mut out: Vec<T> = Vec::with_capacity(to.saturating_sub(from));
+    let mut out: Vec<(f64, T)> = Vec::with_capacity(to.saturating_sub(from));
     // Index of the next of the `n` targets.
     let mut k = 0;
     let mut prev: Option<(f64, Yuv)> = None;
@@ -221,16 +227,21 @@ pub fn uniform_range_with<T>(r: &mut impl Source, n: usize, max_seconds: f64, fr
             if k >= from {
                 // The target lies between the previous frame and this one.
                 let use_prev = prev.as_ref().is_some_and(|(pp, _)| target - pp < pts - target);
-                out.push(keep(if use_prev { &prev.as_ref().unwrap().1 } else { &f }));
+                out.push(if use_prev {
+                    let (pp, pf) = prev.as_ref().unwrap();
+                    (pp - start, keep(pf))
+                } else {
+                    (pts - start, keep(&f))
+                });
             }
             k += 1;
         }
         prev = Some((pts, f));
     }
     // A clip too short to reach any target still yields its last frame.
-    if let Some((_, last)) = &prev {
+    if let Some((pts, last)) = &prev {
         if k == 0 && from == 0 {
-            out.push(keep(last));
+            out.push((pts - t0.unwrap_or(*pts), keep(last)));
         }
     }
     if out.is_empty() && from == 0 {

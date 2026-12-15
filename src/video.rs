@@ -155,12 +155,13 @@ pub fn sample_frames_timed(path: &Path, s: Sampling, follow: usize, blur: usize)
 }
 
 /// Frames `from..to` of the ones [`sample_frames`] returns for `s` (spread
-/// sampling only), without decoding past the last one wanted.
-pub fn sample_frames_range(path: &Path, s: Sampling, from: usize, to: usize) -> Result<Vec<Rgb>> {
-    let software = || crate::swdec::frames_uniform_range(path, s.frames, s.max_seconds, from, to);
+/// sampling only), without decoding past the last one wanted, each with its
+/// presentation time in seconds after the clip's first frame.
+pub fn sample_frames_range(path: &Path, s: Sampling, from: usize, to: usize) -> Result<Vec<(f64, Rgb)>> {
+    let software = || crate::swdec::frames_uniform_range_timed(path, s.frames, s.max_seconds, from, to);
     #[cfg(target_os = "macos")]
     if !pure_rust() {
-        return decode_with_fallback(|| crate::avf::frames_uniform_range(path, s.frames, s.max_seconds, from, to), software);
+        return decode_with_fallback(|| crate::avf::frames_uniform_range_timed(path, s.frames, s.max_seconds, from, to), software);
     }
     software()
 }
@@ -314,8 +315,8 @@ impl From<Rgb> for Frame {
 }
 
 /// As [`sample_frames_range`], with the frames left unconverted (see [`Frame`]).
-pub fn sample_frames_range_unconverted(path: &Path, s: Sampling, from: usize, to: usize) -> Result<Vec<Frame>> {
-    let wrap = |frames: Vec<crate::yuv::Yuv>| frames.into_iter().map(Frame::Yuv).collect();
+pub fn sample_frames_range_unconverted(path: &Path, s: Sampling, from: usize, to: usize) -> Result<Vec<(f64, Frame)>> {
+    let wrap = |frames: Vec<(f64, crate::yuv::Yuv)>| frames.into_iter().map(|(t, f)| (t, Frame::Yuv(f))).collect();
     let software = || crate::swdec::frames_uniform_range_unconverted(path, s.frames, s.max_seconds, from, to).map(wrap);
     #[cfg(target_os = "macos")]
     if !pure_rust() {
