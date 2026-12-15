@@ -40,7 +40,7 @@ pub fn compute(scores: &[f32], labels: &[u8], threshold: f32) -> Metrics {
         threshold,
         precision,
         recall,
-        f1: div(2.0 * precision * recall, precision + recall),
+        f1: div(2.0 * tp, 2.0 * tp + fp + fn_),
         accuracy: div(tp + tn, tp + tn + fp + fn_),
         balanced_accuracy: (recall + tnr) / 2.0,
         fpr: div(fp, fp + tn),
@@ -383,6 +383,14 @@ mod tests {
         let m = compute(&[0.9, 0.8, 0.2, 0.1], &[1, 1, 0, 0], 0.5);
         assert_eq!((m.precision, m.recall, m.auroc, m.average_precision), (1.0, 1.0, 1.0, 1.0));
         assert_eq!(auroc(&[0.5, 0.5, 0.5, 0.5], &[1, 0, 1, 0]), 0.5);
+    }
+
+    #[test]
+    fn f1_is_zero_when_positive_sets_have_no_overlap() {
+        assert_eq!(compute(&[0.0, 1.0], &[1, 0], 0.5).f1, 0.0);
+        assert_eq!(compute(&[0.0], &[1], 0.5).f1, 0.0);
+        assert_eq!(compute(&[1.0], &[0], 0.5).f1, 0.0);
+        assert!(compute(&[0.0], &[0], 0.5).f1.is_nan());
     }
 
     #[test]
