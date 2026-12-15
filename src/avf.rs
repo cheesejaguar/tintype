@@ -289,6 +289,12 @@ pub fn frames_at(path: &Path, targets: &[f64]) -> Result<Vec<Option<(f64, Rgb)>>
     with_deadline(path, move |p| yuv::at_times(&mut open(p, None)?, &targets, p))
 }
 
+/// For a causal look: the latest frame at or before each position (see [`yuv::at_or_before`]).
+pub fn frames_at_or_before(path: &Path, positions: &[f64]) -> Result<yuv::Causal> {
+    let positions = positions.to_vec();
+    with_deadline(path, move |p| yuv::at_or_before(&mut open(p, None)?, &positions, p))
+}
+
 /// Times of the clip's hard cuts, from a pass over every frame ([`yuv::cuts`]).
 pub fn cut_times(path: &Path) -> Result<Vec<f64>> {
     with_deadline(path, |p| Ok(yuv::cuts(&mut open(p, None)?)))

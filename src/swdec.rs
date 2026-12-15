@@ -1064,6 +1064,12 @@ pub fn frames_at(path: &Path, targets: &[f64]) -> Result<Vec<Option<(f64, Rgb)>>
     yuv::at_times(&mut r, targets, path).map_err(|_| r.why_empty(path))
 }
 
+/// For a causal look: the latest frame at or before each position (see [`yuv::at_or_before`]).
+pub fn frames_at_or_before(path: &Path, positions: &[f64]) -> Result<yuv::Causal> {
+    let mut r = open(path, None)?;
+    yuv::at_or_before(&mut r, positions, path).map_err(|_| r.why_empty(path))
+}
+
 /// Times of the clip's hard cuts, from a pass over every frame ([`yuv::cuts`]).
 pub fn cut_times(path: &Path) -> Result<Vec<f64>> {
     Ok(yuv::cuts(&mut open(path, None)?))

@@ -388,6 +388,68 @@ pub fn at_times(r: &mut impl Source, targets: &[f64], path: &Path) -> Result<Vec
     Ok(out)
 }
 
+/// What [`at_or_before`] found for a causal look at a clip.
+pub struct Causal {
+    /// Per position: the time of the frame showing then and the frame, or
+    /// `None` when none was (the clip had ended, or reading stopped first).
+    pub frames: Vec<Option<(f64, Rgb)>>,
+    /// The clip's stated duration in seconds, 0 when unknown.
+    pub duration: f64,
+    /// Time between the last two frames read: how long the last frame shows.
+    pub step: f64,
+    /// Frames read, and the time of the last one read.
+    pub read: usize,
+    pub last_read: Option<f64>,
+    /// Distinct frames converted to RGB.
+    pub converted: usize,
+}
+
+/// For each position (seconds after the first frame, ascending), the latest
+/// frame whose time is at or before it: what a player shows at that moment,
+/// never a frame from after it. A frame shows until the next one; the last
+/// frame shows for one frame interval more, and a position after that finds
+/// none. Reading stops at the first frame after the last position, and each
+/// frame used is converted once.
+pub fn at_or_before(r: &mut impl Source, positions: &[f64], path: &Path) -> Result<Causal> {
+    let duration = r.duration();
+    let mut frames: Vec<Option<(f64, Rgb)>> = vec![None; positions.len()];
+    let mut k = 0;
+    // The latest frame read, with its picture once converted.
+    let mut prev: Option<(f64, Yuv, Option<Rgb>)> = None;
+    let (mut t0, mut read, mut converted, mut step) = (None, 0usize, 0usize, f64::INFINITY);
+    let show = |prev: &mut Option<(f64, Yuv, Option<Rgb>)>, converted: &mut usize| {
+        prev.as_mut().map(|(t, f, rgb)| {
+            if rgb.is_none() {
+                *rgb = Some(f.to_rgb());
+                *converted += 1;
+            }
+            (*t, rgb.clone().unwrap())
+        })
+    };
+    while k < positions.len() {
+        let Some((pts, f)) = r.next() else { break };
+        read += 1;
+        let at = pts - *t0.get_or_insert(pts);
+        // Positions before this frame still see the one before it.
+        while k < positions.len() && positions[k] < at {
+            frames[k] = show(&mut prev, &mut converted);
+            k += 1;
+        }
+        if let Some((before, _, _)) = &prev {
+            step = at - before;
+        }
+        prev = Some((at, f, None));
+    }
+    let Some(last) = prev.as_ref().map(|p| p.0) else { bail!("no frames decoded from {}", path.display()) };
+    // Reading stopped before the last position: the last frame read shows for one more interval.
+    let shows = if step.is_finite() { step } else { 0.0 };
+    while k < positions.len() && positions[k] < last + shows {
+        frames[k] = show(&mut prev, &mut converted);
+        k += 1;
+    }
+    Ok(Causal { frames, duration, step: shows, read, last_read: Some(last), converted })
+}
+
 /// Smallest mean thumbnail difference (of 255) that can be a cut.
 const CUT_FLOOR: f32 = 12.0;
 /// A cut stands this many times above the frame-to-frame change just before it.
@@ -710,5 +772,44 @@ mod tests {
         }
         // Full range: luma plus a whole-step chroma shift.
         assert_eq!(&flat(90, 128, 128, true, false).to_rgb_opencv().data[..3], &[90, 90, 90]);
+    }
+    #[test]
+    fn a_causal_look_takes_the_latest_frame_at_or_before_it() {
+        let p = Path::new("fake.mp4");
+        // Eight frames every 0.125 s, from 2 s in the stream (times count from the first frame).
+        let mut clip = Fake::steady(8, 8.0);
+        clip.times.iter_mut().for_each(|t| *t += 2.0);
+        let c = at_or_before(&mut clip, &[0.1, 0.125, 0.3, 0.3, 0.9, 0.99, 1.25], p).unwrap();
+        let times: Vec<Option<f64>> = c.frames.iter().map(|f| f.as_ref().map(|f| f.0)).collect();
+        // A frame exactly at the position is used; otherwise the one before; the last frame (0.875 s)
+        // shows until 1.0 s; after that the clip has ended.
+        assert_eq!(times, vec![Some(0.0), Some(0.125), Some(0.25), Some(0.25), Some(0.875), Some(0.875), None]);
+        // The pixels are those of the frame named: level 10 + 5 i for frame i.
+        assert_eq!(c.frames[2].as_ref().unwrap().1.data[0], 20);
+        // Every frame was read, and only the four used were converted.
+        assert_eq!((c.read, c.converted, c.last_read, c.step), (8, 4, Some(0.875), 0.125));
+    }
+
+    #[test]
+    fn a_causal_look_stops_reading_at_the_first_frame_after_the_last_position() {
+        let p = Path::new("fake.mp4");
+        let c = at_or_before(&mut Fake::steady(100, 10.0), &[0.25, 0.75], p).unwrap();
+        // 0.25 s sees frame 2 (0.2 s) and 0.75 s frame 7 (0.7 s); frame 8 (0.8 s) is the first after it.
+        assert_eq!(c.frames.iter().map(|f| f.as_ref().unwrap().0).collect::<Vec<_>>(), vec![0.2, 0.7]);
+        assert_eq!((c.read, c.last_read), (9, Some(0.8)));
+        // Random positions: never a frame from after the position, never more than one interval old.
+        let mut s = 7u64;
+        for _ in 0..50 {
+            s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            let mut pos: Vec<f64> = (0..6).map(|i| ((s >> (8 * i)) & 0xff) as f64 / 26.0).collect();
+            pos.sort_by(f64::total_cmp);
+            let c = at_or_before(&mut Fake::steady(100, 10.0), &pos, p).unwrap();
+            for (x, f) in pos.iter().zip(&c.frames) {
+                let t = f.as_ref().unwrap().0;
+                assert!(t <= *x + 1e-12 && *x - t < 0.1 + 1e-9, "position {x}, frame {t}");
+            }
+        }
+        // Nothing decoded: an error, as for the other readers.
+        assert!(at_or_before(&mut Fake::steady(0, 10.0), &[0.25], p).is_err());
     }
 }
