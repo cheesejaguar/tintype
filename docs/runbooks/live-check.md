@@ -9,8 +9,8 @@ chosen for release.**
 **Status.** Tooling built and tested: `tintype live-replay` (`src/live.rs`),
 `scripts/live-check-manifests.py`, `scripts/live-check-report.py`, and the
 Darkroom pipeline in [docs/results/live-check/](../results/live-check/).
-The gate below was committed before any clip was scored. Results:
-[Results](#results-exploratory-development-clips-only).
+The gate below was committed before any clip was scored. The run is queued
+in Darkroom: [Results](#results-exploratory-development-clips-only).
 
 ## The proposal under test
 
@@ -201,4 +201,31 @@ The pipeline's report stage writes [report.md](../results/live-check/report.md)
 and `summary.json` beside it and commits them on this branch, with the
 binary and model hashes and both runs' `meta.json`.
 
-Not run yet.
+**Queued, not run yet** (2026-12-14): Darkroom pipeline `live-replay`,
+jobs #1777 (replay, Mac GPU), #1778 (transfer, Mac GPU), #1779 (report,
+read once), priority −10. Binary `runs/live-replay/bin/tintype`, SHA-256
+`7e30755d…790c`, built at `d82f75d1`.
+
+### Before the run: what the clips allow
+
+From VP1's durations of the same files (no scoring): 6,435 authentic pool
+clips in 6,248 groups are long enough for a complete check, so 0.1% per
+check is resolvable, barely: at that size the bound-held cutoff allows at
+most one false alert. Only 302 generated clips are (ComGenVid: 148 Veo 3,
+20 Sora; GenVideo-Val: 56 Sora, 78 WildScrape); the other 8,298 generated
+clips are too short and count as misses in "recall, all". Recall on
+complete checks rests on those 302 (a 95% interval of about ±5 points).
+
+### Pipeline checks (not results)
+
+- `cargo +stable test --release --locked`: every test passes (lib 281, the
+  new `tests/live_replay.rs` on the fixture clips), as on `origin/main`.
+- The fixture clips through the binary and the report with a short
+  schedule: all four harness checks pass.
+- Darkroom pipeline `live-replay-pilot` (#1774–#1776), every 400th clip of
+  each manifest plus three pairs, on the CPU engine: 61 clips, 262 checks,
+  4,192 looks; all four harness checks pass (no look used a later frame;
+  10,926 frames read, 708 converted; the report's recomputation agrees
+  within 0.00007). The CPU engine took a median 305 ms per look of six
+  views (p90 593 ms) on a Mac with load averages of 55 to 99. Its numbers
+  are not results.
