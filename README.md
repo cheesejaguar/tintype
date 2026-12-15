@@ -557,6 +557,7 @@ from the checkout to verify their hashes.
 | | macOS on Apple Silicon | Linux and Windows |
 |---|---|---|
 | `detect`, photos and video | ✅ GPU and CPU | ✅ CPU |
+| HEIC and HEIF photos (the iPhone's own format) | ✅ | ❌ convert them to JPEG or PNG first |
 | Second opinions | ✅ | ✅ photos · ❌ video |
 | Training and evaluation commands | ✅ | ❌ |
 
@@ -782,6 +783,13 @@ tintype evaluate confirm4 --baselines
   ([result](docs/benchmark/v2/read-a/RESULT.md)).
 - The GPU engine, training, the evaluation commands and the video second
   opinion are Apple-only.
+- Photo formats: JPEG, PNG, WebP, GIF, BMP and TIFF everywhere, and HEIC and
+  HEIF on macOS, where the system's own decoder reads them. Tintype scores the
+  file's main picture at full size, turned the way the file says and converted
+  to sRGB. It does not look at the short clip of a Live Photo, at depth maps or
+  at HDR data. On Linux and Windows, `detect` reports a HEIC photo as
+  unreadable and says to convert it, and `batch` skips HEIC files in a folder
+  and says how many it skipped. AVIF does not work anywhere.
 - Video containers and codecs: on macOS the system decoder reads MP4 and MOV
   with H.264, HEVC or MPEG-4 Part 2, and the pure-Rust reader takes over for
   what it cannot read. That reader, the only one on Linux and Windows, takes

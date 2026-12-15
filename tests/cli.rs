@@ -177,6 +177,40 @@ fn batch_keeps_root_and_file_order_and_continues_after_errors() {
     std::fs::remove_dir_all(dir).unwrap();
 }
 
+/// HEIC photos: found by `batch` and scored like any other photo on macOS,
+/// and refused with advice where there is no decoder for them.
+#[test]
+fn heic_photos_are_scored_on_macos_and_explained_elsewhere() {
+    let dir = common::scratch("cli-heic");
+    let heic = dir.join("IMG_0001.HEIC");
+    let png = dir.join("b.png");
+    std::fs::copy(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/heic/rotated.heic"), &heic).unwrap();
+    common::write_fixture(&png);
+    let folder = tintype(&["batch", "--device", "cpu", "--json", dir.to_str().unwrap()]);
+    let rows = json_lines(&folder);
+    let asked = detect(&[&heic], &["--json"]);
+    let row = &json_lines(&asked)[0];
+    if cfg!(target_os = "macos") {
+        assert_eq!(folder.status.code(), Some(0));
+        assert_eq!(rows.iter().map(|r| r["path"].as_str().unwrap()).collect::<Vec<_>>(), [heic.to_str().unwrap(), png.to_str().unwrap()]);
+        // The same fields as any photo, with no JPEG quality.
+        let fields = |r: &serde_json::Value| r.as_object().unwrap().keys().cloned().collect::<Vec<_>>();
+        assert_eq!(fields(&rows[0]), fields(&rows[1]));
+        assert!(rows[0].get("jpeg_quality").is_some_and(|q| q.is_null()), "{}", rows[0]);
+        assert_eq!(rows[0]["kind"], "image");
+        assert!(score_of(row).is_some(), "{row}");
+    } else {
+        // A folder's other photos are scored; the note says why this one was not.
+        assert_eq!(folder.status.code(), Some(0));
+        assert_eq!(rows.len(), 1);
+        let note = String::from_utf8_lossy(&folder.stderr).into_owned();
+        assert!(note.contains("1 HEIC or HEIF") && note.contains("JPEG or PNG"), "{note}");
+        assert_eq!(asked.status.code(), Some(2));
+        assert!(row["error"].as_str().unwrap().contains("Convert them to JPEG or PNG"), "{row}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn detect_rejects_invalid_sampling_parameters_before_inference() {
     for flags in [["--frames", "0"], ["--frames", "257"], ["--max-seconds", "NaN"]] {

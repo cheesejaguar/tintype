@@ -1,6 +1,7 @@
 //! Image decoding and the geometric preprocessing used by every model here.
-use anyhow::{Context, Result};
+use anyhow::{ensure, Context, Result};
 use fast_image_resize as fir;
+use crate::heif;
 use crate::rng::Rng;
 use fir::images::Image as FirImage;
 use std::path::Path;
@@ -57,6 +58,14 @@ pub fn decode(bytes: &[u8]) -> Result<Rgb> {
 }
 
 fn decode_within(bytes: &[u8], max_bytes: u64) -> Result<Rgb> {
+    if heif::is_heif(bytes) {
+        // Decoded onto a canvas of four bytes a pixel.
+        let fits = |w: u32, h: u32| {
+            ensure!(u64::from(w) * u64::from(h) * 4 <= max_bytes, "Memory limit exceeded: {w} by {h} pixels");
+            Ok(())
+        };
+        return heif::decode(bytes, fits).context("decoding image");
+    }
     let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format().context("decoding image")?;
     let mut limits = image::Limits::default();
     limits.max_alloc = Some(max_bytes);
