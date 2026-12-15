@@ -147,7 +147,7 @@ holds `run.sh`, `pilot.toml` and `pipeline.toml`.
 cargo +stable build --release --locked -j 4 --bin tintype
 mkdir -p runs/live-replay/bin && cp target/release/tintype runs/live-replay/bin/tintype
 # the pipeline: manifests, the replay, the transfer replay, the report
-~/Code/veracity-scratch/darkroom/bin/dr submit docs/results/live-check/pipeline.toml
+dr submit docs/results/live-check/pipeline.toml
 ```
 
 The replay itself:
@@ -202,8 +202,8 @@ and `summary.json` beside it and commits them on this branch, with the
 binary and model hashes and both runs' `meta.json`.
 
 **Queued, not run yet** (2026-12-14): Darkroom pipeline `live-replay`,
-jobs #1777 (replay, Mac GPU), #1778 (transfer, Mac GPU), #1779 (report,
-read once), priority −10. Binary `runs/live-replay/bin/tintype`, SHA-256
+jobs replay (Mac GPU), transfer (Mac GPU) and report (read
+once), priority −10. Binary `runs/live-replay/bin/tintype`, SHA-256
 `7e30755d…790c`, built at `d82f75d1`.
 
 ### Before the run: what the clips allow
@@ -222,7 +222,7 @@ complete checks rests on those 302 (a 95% interval of about ±5 points).
   new `tests/live_replay.rs` on the fixture clips), as on `origin/main`.
 - The fixture clips through the binary and the report with a short
   schedule: all four harness checks pass.
-- Darkroom pipeline `live-replay-pilot` (#1774–#1776), every 400th clip of
+- Darkroom pipeline `live-replay-pilot`, every 400th clip of
   each manifest plus three pairs, on the CPU engine: 61 clips, 262 checks,
   4,192 looks; all four harness checks pass (no look used a later frame;
   10,926 frames read, 708 converted; the report's recomputation agrees
