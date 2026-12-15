@@ -1,0 +1,650 @@
+{
+ "as shipped|real flagged|orig": [
+  6,
+  2439,
+  0.11279239511509295,
+  0.5356925412978754
+ ],
+ "as shipped|real flagged|h80": [
+  3,
+  2439,
+  0.04184013867049572,
+  0.3610291857187717
+ ],
+ "as shipped|real flagged|h60": [
+  2,
+  2439,
+  0.022490463365954512,
+  0.2985069903487459
+ ],
+ "as shipped|real flagged|h90": [
+  5,
+  2439,
+  0.08759542371052585,
+  0.47901764202787545
+ ],
+ "as shipped|real flagged|j90": [
+  6,
+  2439,
+  0.11279239511509295,
+  0.5356925412978754
+ ],
+ "as shipped|real flagged|h80-orig": [
+  -0.12300123001230012,
+  -0.2870028700287003,
+  0.0,
+  0,
+  3
+ ],
+ "as shipped|real flagged|h80-j90": [
+  -0.12300123001230012,
+  -0.2870028700287003,
+  0.0,
+  0,
+  3
+ ],
+ "as shipped|real flagged|h60-orig": [
+  -0.16400164001640016,
+  -0.3280032800328003,
+  -0.04100041000410004,
+  0,
+  4
+ ],
+ "as shipped|real flagged|h60-j90": [
+  -0.16400164001640016,
+  -0.3280032800328003,
+  -0.04100041000410004,
+  0,
+  4
+ ],
+ "as shipped|real flagged|h90-orig": [
+  -0.04100041000410004,
+  -0.2050020500205002,
+  0.08200082000820008,
+  1,
+  2
+ ],
+ "as shipped|real flagged|h90-j90": [
+  -0.04100041000410004,
+  -0.2050020500205002,
+  0.08200082000820008,
+  1,
+  2
+ ],
+ "as shipped|AI found|orig": [
+  2266,
+  2649,
+  84.15100030712776,
+  86.8294947275835
+ ],
+ "as shipped|AI found|h80": [
+  2022,
+  2649,
+  74.67464843373047,
+  77.91047667164509
+ ],
+ "as shipped|AI found|h60": [
+  1935,
+  2649,
+  71.32423419635413,
+  74.70188605716814
+ ],
+ "as shipped|AI found|h90": [
+  2150,
+  2649,
+  79.62897209662438,
+  82.60618313561581
+ ],
+ "as shipped|AI found|j90": [
+  2232,
+  2649,
+  82.82183537056451,
+  85.59537041169831
+ ],
+ "as shipped|AI found|h80-orig": [
+  -9.21102302755757,
+  -10.381275953189883,
+  -8.078520196300492,
+  7,
+  251
+ ],
+ "as shipped|AI found|h80-j90": [
+  -7.9275198187995475,
+  -9.02227255568139,
+  -6.870517176292941,
+  9,
+  219
+ ],
+ "as shipped|AI found|h60-orig": [
+  -12.495281238203097,
+  -13.85428463571159,
+  -11.211778029445075,
+  13,
+  344
+ ],
+ "as shipped|AI found|h60-j90": [
+  -11.211778029445075,
+  -12.495281238203097,
+  -9.966024915062288,
+  11,
+  308
+ ],
+ "as shipped|AI found|h90-orig": [
+  -4.379010947527369,
+  -5.285013212533031,
+  -3.5107587768969424,
+  16,
+  132
+ ],
+ "as shipped|AI found|h90-j90": [
+  -3.095507738769347,
+  -3.9260098150245377,
+  -2.2650056625141564,
+  25,
+  107
+ ],
+ "without the JPEG-quality rule|real flagged|orig": [
+  4,
+  2439,
+  0.06379494290817127,
+  0.420946252155663
+ ],
+ "without the JPEG-quality rule|real flagged|h80": [
+  3,
+  2439,
+  0.04184013867049572,
+  0.3610291857187717
+ ],
+ "without the JPEG-quality rule|real flagged|h60": [
+  2,
+  2439,
+  0.022490463365954512,
+  0.2985069903487459
+ ],
+ "without the JPEG-quality rule|real flagged|h90": [
+  5,
+  2439,
+  0.08759542371052585,
+  0.47901764202787545
+ ],
+ "without the JPEG-quality rule|real flagged|j90": [
+  6,
+  2439,
+  0.11279239511509295,
+  0.5356925412978754
+ ],
+ "without the JPEG-quality rule|real flagged|h80-orig": [
+  -0.04100041000410004,
+  -0.12300123001230012,
+  0.0,
+  0,
+  1
+ ],
+ "without the JPEG-quality rule|real flagged|h80-j90": [
+  -0.12300123001230012,
+  -0.2870028700287003,
+  0.0,
+  0,
+  3
+ ],
+ "without the JPEG-quality rule|real flagged|h60-orig": [
+  -0.08200082000820008,
+  -0.2050020500205002,
+  0.0,
+  0,
+  2
+ ],
+ "without the JPEG-quality rule|real flagged|h60-j90": [
+  -0.16400164001640016,
+  -0.3280032800328003,
+  -0.04100041000410004,
+  0,
+  4
+ ],
+ "without the JPEG-quality rule|real flagged|h90-orig": [
+  0.04100041000410004,
+  0.0,
+  0.12300123001230012,
+  1,
+  0
+ ],
+ "without the JPEG-quality rule|real flagged|h90-j90": [
+  -0.04100041000410004,
+  -0.2050020500205002,
+  0.08200082000820008,
+  1,
+  2
+ ],
+ "without the JPEG-quality rule|AI found|orig": [
+  2243,
+  2649,
+  83.25148910834064,
+  85.99501613794962
+ ],
+ "without the JPEG-quality rule|AI found|h80": [
+  2022,
+  2649,
+  74.67464843373047,
+  77.91047667164509
+ ],
+ "without the JPEG-quality rule|AI found|h60": [
+  1935,
+  2649,
+  71.32423419635413,
+  74.70188605716814
+ ],
+ "without the JPEG-quality rule|AI found|h90": [
+  2150,
+  2649,
+  79.62897209662438,
+  82.60618313561581
+ ],
+ "without the JPEG-quality rule|AI found|j90": [
+  2209,
+  2649,
+  81.92454997291121,
+  84.75866602093065
+ ],
+ "without the JPEG-quality rule|AI found|h80-orig": [
+  -8.342770856927142,
+  -9.437523593808985,
+  -7.248018120045301,
+  11,
+  232
+ ],
+ "without the JPEG-quality rule|AI found|h80-j90": [
+  -7.05926764816912,
+  -8.116270290675727,
+  -6.0022650056625135,
+  14,
+  201
+ ],
+ "without the JPEG-quality rule|AI found|h60-orig": [
+  -11.62702906757267,
+  -12.910532276330692,
+  -10.343525858814646,
+  17,
+  325
+ ],
+ "without the JPEG-quality rule|AI found|h60-j90": [
+  -10.343525858814646,
+  -11.551528878822197,
+  -9.135522838807098,
+  15,
+  289
+ ],
+ "without the JPEG-quality rule|AI found|h90-orig": [
+  -3.5107587768969424,
+  -4.379010947527369,
+  -2.6802567006417517,
+  22,
+  115
+ ],
+ "without the JPEG-quality rule|AI found|h90-j90": [
+  -2.2272555681389203,
+  -3.020007550018875,
+  -1.4345035862589657,
+  30,
+  89
+ ],
+ "shorter side 2000 or more|real flagged|orig": [
+  1,
+  883,
+  0.019994253696443715,
+  0.6386870497988502
+ ],
+ "shorter side 2000 or more|real flagged|h80": [
+  0,
+  883,
+  4.336808689942018e-17,
+  0.43316185128983475
+ ],
+ "shorter side 2000 or more|real flagged|h60": [
+  0,
+  883,
+  4.336808689942018e-17,
+  0.43316185128983475
+ ],
+ "shorter side 2000 or more|real flagged|h90": [
+  0,
+  883,
+  4.336808689942018e-17,
+  0.43316185128983475
+ ],
+ "shorter side 2000 or more|real flagged|j90": [
+  1,
+  883,
+  0.019994253696443715,
+  0.6386870497988502
+ ],
+ "shorter side 2000 or more|real flagged|h80-orig": [
+  -0.11325028312570783,
+  -0.33975084937712347,
+  0.0,
+  0,
+  1
+ ],
+ "shorter side 2000 or more|real flagged|h80-j90": [
+  -0.11325028312570783,
+  -0.33975084937712347,
+  0.0,
+  0,
+  1
+ ],
+ "shorter side 2000 or more|real flagged|h60-orig": [
+  -0.11325028312570783,
+  -0.33975084937712347,
+  0.0,
+  0,
+  1
+ ],
+ "shorter side 2000 or more|real flagged|h60-j90": [
+  -0.11325028312570783,
+  -0.33975084937712347,
+  0.0,
+  0,
+  1
+ ],
+ "shorter side 2000 or more|real flagged|h90-orig": [
+  -0.11325028312570783,
+  -0.33975084937712347,
+  0.0,
+  0,
+  1
+ ],
+ "shorter side 2000 or more|real flagged|h90-j90": [
+  -0.11325028312570783,
+  -0.33975084937712347,
+  0.0,
+  0,
+  1
+ ],
+ "originals stored as PNG|real flagged|orig": [
+  1,
+  711,
+  0.02483196051027612,
+  0.7923364911402053
+ ],
+ "originals stored as PNG|real flagged|h80": [
+  1,
+  711,
+  0.02483196051027612,
+  0.7923364911402053
+ ],
+ "originals stored as PNG|real flagged|h60": [
+  0,
+  711,
+  0.0,
+  0.5373861341657156
+ ],
+ "originals stored as PNG|real flagged|h90": [
+  1,
+  711,
+  0.02483196051027612,
+  0.7923364911402053
+ ],
+ "originals stored as PNG|real flagged|j90": [
+  1,
+  711,
+  0.02483196051027612,
+  0.7923364911402053
+ ],
+ "originals stored as PNG|real flagged|h80-orig": [
+  0.0,
+  0.0,
+  0.0,
+  0,
+  0
+ ],
+ "originals stored as PNG|real flagged|h80-j90": [
+  0.0,
+  0.0,
+  0.0,
+  0,
+  0
+ ],
+ "originals stored as PNG|real flagged|h60-orig": [
+  -0.14064697609001406,
+  -0.42194092827004215,
+  0.0,
+  0,
+  1
+ ],
+ "originals stored as PNG|real flagged|h60-j90": [
+  -0.14064697609001406,
+  -0.42194092827004215,
+  0.0,
+  0,
+  1
+ ],
+ "originals stored as PNG|real flagged|h90-orig": [
+  0.0,
+  0.0,
+  0.0,
+  0,
+  0
+ ],
+ "originals stored as PNG|real flagged|h90-j90": [
+  0.0,
+  0.0,
+  0.0,
+  0,
+  0
+ ],
+ "originals stored as PNG|AI found|orig": [
+  1332,
+  1391,
+  94.56730775010824,
+  96.6975447458151
+ ],
+ "originals stored as PNG|AI found|h80": [
+  1170,
+  1391,
+  82.09746686075677,
+  85.93893928113737
+ ],
+ "originals stored as PNG|AI found|h60": [
+  1121,
+  1391,
+  78.42795211809516,
+  82.58256592906174
+ ],
+ "originals stored as PNG|AI found|h90": [
+  1250,
+  1391,
+  88.16593860304127,
+  91.3413052445463
+ ],
+ "originals stored as PNG|AI found|j90": [
+  1277,
+  1391,
+  90.24524637055305,
+  93.13340520270606
+ ],
+ "originals stored as PNG|AI found|h80-orig": [
+  -11.646297627606039,
+  -13.371675053918045,
+  -9.920920201294033,
+  2,
+  164
+ ],
+ "originals stored as PNG|AI found|h80-j90": [
+  -7.6923076923076925,
+  -9.130122214234364,
+  -6.2544931703810205,
+  5,
+  112
+ ],
+ "originals stored as PNG|AI found|h60-orig": [
+  -15.168943206326386,
+  -17.038102084831056,
+  -13.29798705966933,
+  3,
+  214
+ ],
+ "originals stored as PNG|AI found|h60-j90": [
+  -11.214953271028037,
+  -12.940330697340045,
+  -9.561466570812366,
+  5,
+  161
+ ],
+ "originals stored as PNG|AI found|h90-orig": [
+  -5.8950395398993525,
+  -7.2609633357296905,
+  -4.529115744069015,
+  6,
+  88
+ ],
+ "originals stored as PNG|AI found|h90-j90": [
+  -1.9410496046010064,
+  -3.0913012221423437,
+  -0.8626887131560028,
+  18,
+  45
+ ],
+ "originals stored as PNG, without the rule|real flagged|orig": [
+  1,
+  711,
+  0.02483196051027612,
+  0.7923364911402053
+ ],
+ "originals stored as PNG, without the rule|real flagged|h80": [
+  1,
+  711,
+  0.02483196051027612,
+  0.7923364911402053
+ ],
+ "originals stored as PNG, without the rule|real flagged|h60": [
+  0,
+  711,
+  0.0,
+  0.5373861341657156
+ ],
+ "originals stored as PNG, without the rule|real flagged|h90": [
+  1,
+  711,
+  0.02483196051027612,
+  0.7923364911402053
+ ],
+ "originals stored as PNG, without the rule|real flagged|j90": [
+  1,
+  711,
+  0.02483196051027612,
+  0.7923364911402053
+ ],
+ "originals stored as PNG, without the rule|real flagged|h80-orig": [
+  0.0,
+  0.0,
+  0.0,
+  0,
+  0
+ ],
+ "originals stored as PNG, without the rule|real flagged|h80-j90": [
+  0.0,
+  0.0,
+  0.0,
+  0,
+  0
+ ],
+ "originals stored as PNG, without the rule|real flagged|h60-orig": [
+  -0.14064697609001406,
+  -0.42194092827004215,
+  0.0,
+  0,
+  1
+ ],
+ "originals stored as PNG, without the rule|real flagged|h60-j90": [
+  -0.14064697609001406,
+  -0.42194092827004215,
+  0.0,
+  0,
+  1
+ ],
+ "originals stored as PNG, without the rule|real flagged|h90-orig": [
+  0.0,
+  0.0,
+  0.0,
+  0,
+  0
+ ],
+ "originals stored as PNG, without the rule|real flagged|h90-j90": [
+  0.0,
+  0.0,
+  0.0,
+  0,
+  0
+ ],
+ "originals stored as PNG, without the rule|AI found|orig": [
+  1332,
+  1391,
+  94.56730775010824,
+  96.6975447458151
+ ],
+ "originals stored as PNG, without the rule|AI found|h80": [
+  1170,
+  1391,
+  82.09746686075677,
+  85.93893928113737
+ ],
+ "originals stored as PNG, without the rule|AI found|h60": [
+  1121,
+  1391,
+  78.42795211809516,
+  82.58256592906174
+ ],
+ "originals stored as PNG, without the rule|AI found|h90": [
+  1250,
+  1391,
+  88.16593860304127,
+  91.3413052445463
+ ],
+ "originals stored as PNG, without the rule|AI found|j90": [
+  1277,
+  1391,
+  90.24524637055305,
+  93.13340520270606
+ ],
+ "originals stored as PNG, without the rule|AI found|h80-orig": [
+  -11.646297627606039,
+  -13.371675053918045,
+  -9.920920201294033,
+  2,
+  164
+ ],
+ "originals stored as PNG, without the rule|AI found|h80-j90": [
+  -7.6923076923076925,
+  -9.130122214234364,
+  -6.2544931703810205,
+  5,
+  112
+ ],
+ "originals stored as PNG, without the rule|AI found|h60-orig": [
+  -15.168943206326386,
+  -17.10999281092739,
+  -13.299784327821712,
+  3,
+  214
+ ],
+ "originals stored as PNG, without the rule|AI found|h60-j90": [
+  -11.214953271028037,
+  -12.940330697340045,
+  -9.489575844716033,
+  5,
+  161
+ ],
+ "originals stored as PNG, without the rule|AI found|h90-orig": [
+  -5.8950395398993525,
+  -7.2609633357296905,
+  -4.601006470165349,
+  6,
+  88
+ ],
+ "originals stored as PNG, without the rule|AI found|h90-j90": [
+  -1.9410496046010064,
+  -3.0913012221423437,
+  -0.7907979870596693,
+  18,
+  45
+ ]
+}

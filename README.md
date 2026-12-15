@@ -774,6 +774,12 @@ tintype evaluate confirm4 --baselines
   WhatsApp and Instagram, the default profile finds 31–36% of the AI images
   (flagging 0.21% of real ones); `--sensitive` finds 61–62% while flagging
   2.3–3.7%. Copies saved from the apps themselves haven't been tested.
+- AI images saved as HEIC are found less often. Of 2,649 AI images from the
+  training sets' validation parts, 85.5% were found as delivered, 84.3% as
+  high-quality JPEG copies, and 76.3% as HEIC copies at a setting close to an
+  iPhone's. The network may have seen some of them, so the drop matters more
+  than the levels. Real photos were not flagged more often
+  ([result](docs/research/heic/RESULT.md)).
 - Older generators are a relative weak spot of the default profile: on
   several GAN sets it finds 84–89% where a detector trained on thousands of
   such generators finds nearly all. Those figures are the network's alone; the
