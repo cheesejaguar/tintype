@@ -27,7 +27,7 @@ both failed.
 | **D** (`default` − GPTTrace) | **fail** | Behind on both precision and recall |
 | **CP** (`c-precise` − GPTTrace) | **fail** | Precision is ahead, but recall is 21 points behind |
 | **CD** (`c-default` − GPTTrace) | **fail** | Precision interval includes zero; recall is 10 points behind |
-| **Gate CR** (C against v0.6.0) | **pass** | No regression at `--precise`; default precision up |
+| **Gate CR** (C against v0.6.0) | **pass** | Both precise intervals include zero. Default precision rose. |
 
 **No v2 bar passed, so public copy may cite none of them.** The read decides
 only which spec it supports. Shipping and merging still need the user's yes.
@@ -65,8 +65,13 @@ format-controlled copy (JPEG q90, same size, both classes).
   half as many real photos. The recall gap is too large for the bar.
 - **C did what it was built for:** at the default it is more precise than
   v0.6.0 (+0.68) and flags 0.41 points fewer real photos, for 3.4 points
-  of recall. At `--precise` it doesn't regress. But it doesn't beat
-  GPTTrace on either rule.
+  of recall. At `--precise`, the data are compatible with a loss of up
+  to 0.09 points of precision and 0.60 points of recall at the lower
+  ends of the respective paired 95% intervals. Gate CR passes because
+  both upper ends reach zero or higher and default precision improved.
+  Establishing noninferiority would require prespecified acceptable
+  losses and lower confidence bounds above them. Both of C's joint
+  precision-and-recall comparisons against GPTTrace failed.
 
 ## Reported, no bar
 
