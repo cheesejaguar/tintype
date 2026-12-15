@@ -1,0 +1,43 @@
+# Live-check replay (docs/runbooks/live-check.md): the replay of the development clips on the Mac GPU, the transfer
+# replay on GenVideo-Val's authentic clips, then the report, once. Exploratory, development clips only.
+# Needs the manifests from pilot.toml's first stage. Priority -10: at or below the other research jobs.
+[pipeline]
+name = "live-replay"
+description = "Live-check replay: causal 8 s check at 2 Hz, prefix vs trailing means, on development clips (exploratory)"
+protocol = "live-replay"
+
+[vars]
+R = "live-replay/docs/results/live-check/run.sh"
+
+[defaults]
+cwd = "~/Code/veracity-scratch"
+tags = ["live-check", "video", "exploratory"]
+
+[[stage]]
+name = "replay"
+kind = "score"
+command = "{{R}} replay"
+resources = { mac-gpu = 1, mac-cpu = 2, data-volume = 1 }
+priority = -10
+est_minutes = 90
+timeout_minutes = 720
+
+[[stage]]
+name = "transfer"
+kind = "score"
+needs = ["replay"]
+command = "{{R}} transfer"
+resources = { mac-gpu = 1, mac-cpu = 2, data-volume = 1 }
+priority = -10
+est_minutes = 45
+timeout_minutes = 480
+
+[[stage]]
+name = "report"
+kind = "read"
+needs = ["transfer"]
+command = "{{R}} report"
+resources = { mac-cpu = 1 }
+priority = -10
+est_minutes = 10
+timeout_minutes = 120
