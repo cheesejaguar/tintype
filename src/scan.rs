@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use tintype::detector::{self, Detector, Device, ModelSpec};
 use tintype::review::{self, Reason, Review, ReviewArgs};
 use tintype::yunet::YuNet;
+use tintype::assessment::{self, Assessment, SecondOpinion};
 use tintype::{face, ingest, video};
 
 /// `batch` scores its inputs in chunks and writes a chunk's rows when the
@@ -308,6 +309,11 @@ struct Scan {
     /// The face model of `--face-check`, kept between the chunks of `batch`.
     face_det: Option<Detector>,
     video_second: Option<PathBuf>,
+    /// Build the assessment record of each file (`detect`). It changes no
+    /// score; `batch` leaves it out.
+    record: bool,
+    /// Write the record under each text line (`detect --explain`).
+    explain: bool,
 }
 
 impl Scan {
@@ -371,6 +377,8 @@ impl Scan {
             face_finder,
             face_det: None,
             video_second,
+            record: false,
+            explain: false,
         })
     }
 
@@ -457,23 +465,26 @@ impl Scan {
             (Some(_), Some(_)) if !beside => detector::KeptPhotos::new(paths.len(), detector::SECOND_KEPT_BYTES),
             _ => detector::KeptPhotos::none(),
         };
+        // What decoding finds about each photo, for the record.
+        let notes = if self.record { tintype::image_io::DecodeNotes::new(paths.len()) } else { tintype::image_io::DecodeNotes::none() };
+        let (record_views, record_exit) = (det.spec.views.clone(), exit.cloned());
         let (logits, asked) = match exit {
             #[cfg(target_os = "macos")]
             Some(e) if beside => {
                 let second = self.photo_second_det.as_ref().unwrap();
-                let (logits, asked) = det.score_files_adaptive_with_second(paths, threads, e, second, band.as_ref().unwrap(), (threads / 2).max(1));
+                let (logits, asked) = det.score_files_adaptive_with_second_noting(paths, threads, e, second, band.as_ref().unwrap(), (threads / 2).max(1), &notes);
                 (logits, Some(asked))
             }
             Some(e) if few => {
-                let (all, _) = det.score_files_keeping(paths, threads, &kept);
+                let (all, _) = det.score_files_keeping_noting(paths, threads, &kept, &notes);
                 let seen = all
                     .into_iter()
                     .map(|r| r.map(|l| e.looked_at(&l, det.threshold_logit())))
                     .collect();
                 (seen, None)
             }
-            Some(e) => (det.score_files_adaptive(paths, threads, e).0, None),
-            None => (det.score_files_keeping(paths, threads, &kept).0, None),
+            Some(e) => (det.score_files_adaptive_noting(paths, threads, e, &notes).0, None),
+            None => (det.score_files_keeping_noting(paths, threads, &kept, &notes).0, None),
         };
         let mut rows: Vec<_> = paths
             .iter()
@@ -491,6 +502,8 @@ impl Scan {
                 row
             })
             .collect();
+        // The first stage's calibrated logits: whether the second opinion was wanted.
+        let first_calibrated: Vec<f32> = rows.iter().map(|row| row.calibrated).collect();
         if let Some(weights) = &self.photo_second {
             let band = band.context("the photo model has no second-opinion band")?;
             let scored = match asked {
@@ -601,6 +614,27 @@ impl Scan {
                 }
             }
         }
+        if self.record {
+            for (i, (row, values)) in rows.iter_mut().zip(&logits).enumerate() {
+                let (Some(values), true) = (values, row.score.is_some()) else { continue };
+                let second_opinion = match (&self.photo_second, band) {
+                    (Some(_), Some(_)) if row.second_opinion => SecondOpinion::Used,
+                    (Some(_), Some(b)) if b.wanted(first_calibrated[i]) => SecondOpinion::NoResult,
+                    (Some(_), Some(_)) => SecondOpinion::NotAsked,
+                    _ => SecondOpinion::Off,
+                };
+                row.assessed = Some(Assessment::Photo(assessment::photo(assessment::PhotoFacts {
+                    decoded: notes.get(i),
+                    jpeg_quality: row.jpeg_quality,
+                    views: &record_views,
+                    exit: record_exit.as_ref(),
+                    logits: values,
+                    threshold,
+                    second_opinion,
+                    jpeg_rule: jpeg_rule.map(|r| r.applies(qualities[i])),
+                })));
+            }
+        }
         Ok(rows)
     }
 
@@ -646,6 +680,7 @@ impl Scan {
     /// planned frame was scored.
     fn videos_covered(&self, paths: &[PathBuf], mode: video::CoverageMode) -> Result<Vec<Row>> {
         struct Plan {
+            info: Option<video::VideoInfo>,
             duration: Option<f64>,
             cuts: Option<Vec<f64>>,
             windows: Vec<video::Window>,
@@ -666,10 +701,8 @@ impl Scan {
             .min(paths.len())
             .min(if frames > 32 { 1 } else { 4 });
         let (results, _) = det.score_stream(paths.len(), threads, |i| {
-            let duration = video::probe(&paths[i])
-                .ok()
-                .map(|info| info.duration)
-                .filter(|d| d.is_finite() && *d > 0.0);
+            let info = video::probe(&paths[i]).ok();
+            let duration = info.map(|info| info.duration).filter(|d| d.is_finite() && *d > 0.0);
             let whole = video::span(duration.unwrap_or(0.0), 0.0);
             let (windows, cuts) = match mode {
                 video::CoverageMode::Uniform => {
@@ -687,7 +720,7 @@ impl Scan {
             let targets: Vec<f64> = windows.iter().flat_map(|w| w.targets.iter().copied()).collect();
             let got = video::sample_frames_at(&paths[i], &targets).ok()?;
             let times = got.iter().map(|f| f.as_ref().map(|f| f.0)).collect();
-            *plans[i].lock().unwrap() = Some(Plan { duration, cuts, windows, times });
+            *plans[i].lock().unwrap() = Some(Plan { info, duration, cuts, windows, times });
             Some(got.into_iter().flatten().map(|f| f.1).collect())
         });
         let rows = paths
@@ -734,6 +767,31 @@ impl Scan {
                         Segment { name, start: w.start, end: w.end, expected: w.targets.len(), score: logit.map(|z| det.probability(&[z])), logit, times, logits }
                     })
                     .collect();
+                if self.record {
+                    // Scored frames are the decoded ones, in plan order.
+                    let decoded: Vec<usize> = (0..planned).filter(|&k| plan.times[k].is_some()).collect();
+                    let scored: Vec<assessment::ScoredFrame> = decoded
+                        .iter()
+                        .zip(result.iter().zip(&frame_logits))
+                        .map(|(&k, (views, &logit))| assessment::ScoredFrame { planned: k, logit, views: views.len() })
+                        .collect();
+                    let complete = row.coverage.is_some_and(|c| c.complete);
+                    row.assessed = Some(Assessment::Video(assessment::video(assessment::VideoFacts {
+                        container: assessment::container_of(&assessment::head_of(path)),
+                        info: plan.info,
+                        mode: mode.name(),
+                        max_seconds: matches!(mode, video::CoverageMode::Uniform).then_some(max_seconds).filter(|m| *m > 0.0),
+                        views_per_frame: det.spec.views.len(),
+                        targets: &targets,
+                        decoded: &plan.times,
+                        scored: &scored,
+                        exit: None,
+                        stopped: false,
+                        threshold: det.threshold_logit(),
+                        complete,
+                        second_opinion: SecondOpinion::Off,
+                    })));
+                }
                 row.covered = Some(Covered { mode, cuts: plan.cuts, windows });
                 row
             })
@@ -776,11 +834,12 @@ impl Scan {
             .min(if frames > 32 { 1 } else { 4 });
         let (results, _) = det.score_videos_with_coverage(paths, sampling, threads, exit);
         let threshold = det.threshold_logit();
+        let (record_views, record_exit) = (det.spec.views.len(), exit.cloned());
         // One logit per frame looked at (its views averaged), kept for the review band.
         let mut frames_seen: Vec<Vec<f32>> = Vec::with_capacity(paths.len());
         let mut rows: Vec<_> = paths
             .iter()
-            .zip(results)
+            .zip(&results)
             .map(|(path, result)| {
                 let mut row = Row::empty(path, "video", "video");
                 let mut per_frame = Vec::new();
@@ -797,6 +856,9 @@ impl Scan {
                 row
             })
             .collect();
+        // Clips the video second opinion was asked about, for the record.
+        #[allow(unused_mut)]
+        let mut asked: Vec<PathBuf> = Vec::new();
         #[cfg(target_os = "macos")]
         if let Some(weights) = &self.video_second {
             let band = det
@@ -814,6 +876,7 @@ impl Scan {
                 })
                 .map(|(i, row)| (i, row.path.clone()))
                 .collect();
+            asked.extend(pick.iter().map(|(_, path)| path.clone()));
             if !pick.is_empty() {
                 self.video = None;
                 let paths: Vec<_> = pick.iter().map(|(_, path)| path.clone()).collect();
@@ -834,6 +897,42 @@ impl Scan {
                 if row.score.is_some() {
                     row.review = Some(band.reason(row.calibrated, frames, threshold));
                 }
+            }
+        }
+        if self.record {
+            for ((row, result), frames) in rows.iter_mut().zip(&results).zip(&frames_seen) {
+                let (Some(result), true) = (result, row.score.is_some()) else { continue };
+                // Where sampling aimed: the decoder's own rule (see `yuv::uniform_range_with`).
+                let span = video::span(result.info.map_or(0.0, |i| i.duration), sampling.max_seconds);
+                let targets = video::uniform_window(span, sampling.frames).targets;
+                let scored: Vec<assessment::ScoredFrame> = result
+                    .planned
+                    .iter()
+                    .zip(frames)
+                    .zip(&result.frame_logits)
+                    .map(|((&k, &logit), views)| assessment::ScoredFrame { planned: k, logit, views: views.len() })
+                    .collect();
+                let second_opinion = match (&self.video_second, row.second_opinion) {
+                    (_, true) => SecondOpinion::Used,
+                    (Some(_), false) if asked.contains(&row.path) => SecondOpinion::NoResult,
+                    (Some(_), false) => SecondOpinion::NotAsked,
+                    (None, false) => SecondOpinion::Off,
+                };
+                row.assessed = Some(Assessment::Video(assessment::video(assessment::VideoFacts {
+                    container: assessment::container_of(&assessment::head_of(&row.path)),
+                    info: result.info,
+                    mode: "spread",
+                    max_seconds: Some(sampling.max_seconds).filter(|m| *m > 0.0),
+                    views_per_frame: record_views,
+                    targets: &targets,
+                    decoded: &result.decoded,
+                    scored: &scored,
+                    exit: record_exit.as_ref().filter(|_| result.early_exit),
+                    stopped: result.early_exit && result.decided,
+                    threshold,
+                    complete: result.coverage.complete,
+                    second_opinion,
+                })));
             }
         }
         Ok(rows)
@@ -876,9 +975,17 @@ impl Scan {
                 Input::Media(_) => photo_rows.next().unwrap(),
                 Input::Problem(path, error) => Row::failed(path, "path", error),
             };
+            let mut row = row;
+            if self.record && row.score.is_none() {
+                let reason = row.error.as_deref().unwrap_or("could not decode");
+                row.assessed = Some(Assessment::Unscored(assessment::unscored(row.kind, reason)));
+            }
             counts.total += 1;
             counts.failed += usize::from(row.score.is_none());
             row.write(output, self.options.json)?;
+            if self.explain && !self.options.json {
+                row.write_explanation(output)?;
+            }
         }
         output.flush()?;
         Ok(())
@@ -924,10 +1031,13 @@ pub fn detect(
     photo_second: Option<PathBuf>,
     no_photo_second: bool,
     video_second: Option<PathBuf>,
+    explain: bool,
 ) -> Result<()> {
     let bundled = photo_second.is_none() && !no_photo_second;
     let mut scan = Scan::new(options, photo_second, video_second)?;
     scan.photo_second_bundled = bundled;
+    scan.record = true;
+    scan.explain = explain;
     let mut counts = Counts::default();
     let mut output = BufWriter::new(io::stdout().lock());
     scan.run_chunk(
@@ -1095,6 +1205,8 @@ struct Row {
     /// Flagged above this score: 0.5, or [`PRECISE_CUTOFF`] under
     /// `--precise` (then written as `"cutoff"`).
     cutoff: f32,
+    /// What was assessed (`detect`); `None` adds nothing to the output.
+    assessed: Option<Assessment>,
 }
 
 impl Row {
@@ -1120,6 +1232,7 @@ impl Row {
             review: None,
             jpeg_quality: None,
             cutoff: 0.5,
+            assessed: None,
         }
     }
 
@@ -1127,6 +1240,16 @@ impl Row {
     fn precise(&mut self) {
         self.profile = "precise";
         self.cutoff = PRECISE_CUTOFF;
+    }
+
+    /// The record in a few indented lines under the verdict (`--explain`).
+    fn write_explanation(&self, out: &mut impl Write) -> Result<()> {
+        if let Some(assessed) = &self.assessed {
+            for line in assessed.explain() {
+                writeln!(out, "    {line}")?;
+            }
+        }
+        Ok(())
     }
 
     fn failed(path: PathBuf, kind: &'static str, error: String) -> Self {
@@ -1161,11 +1284,11 @@ impl Row {
         let Some(score) = self.score else {
             let error = self.error.as_deref().unwrap_or("could not decode");
             if json {
-                writeln!(
-                    out,
-                    "{}",
-                    serde_json::json!({"path": path, "kind": self.kind, "error": error})
-                )?;
+                let mut object = serde_json::json!({"path": path, "kind": self.kind, "error": error});
+                if let Some(assessed) = &self.assessed {
+                    object["assessed"] = serde_json::to_value(assessed)?;
+                }
+                writeln!(out, "{object}")?;
             } else {
                 writeln!(out, "{:<14} {:>5}  {path}  [{error}]", "unreadable", "-")?;
             }
@@ -1237,6 +1360,9 @@ impl Row {
                     })
                     .collect::<Vec<_>>()
                     .into();
+            }
+            if let Some(assessed) = &self.assessed {
+                object["assessed"] = serde_json::to_value(assessed)?;
             }
             writeln!(out, "{object}")?;
             return Ok(());
@@ -1402,6 +1528,76 @@ mod tests {
         middling.precise();
         assert!(!middling.flagged());
         assert_eq!(written(&middling, false), "likely real    0.900  a.jpg\n");
+    }
+
+    /// `detect` run on `inputs` the way `tintype detect --device cpu
+    /// <flags>` runs, with or without the assessment record, as its output.
+    fn detect_output(flags: &[&str], inputs: &[PathBuf], record: bool, explain: bool) -> String {
+        use clap::Parser;
+        #[derive(Parser)]
+        struct Cli {
+            #[command(flatten)]
+            options: ScanOptions,
+        }
+        let mut args = vec!["detect", "--device", "cpu", "--weights", "models/tintype.safetensors"];
+        args.extend_from_slice(flags);
+        let cli = Cli::try_parse_from(args).unwrap();
+        let mut scan = Scan::new(cli.options, None, None).unwrap();
+        scan.photo_second_bundled = true;
+        scan.record = record;
+        scan.explain = explain;
+        let mut out = Vec::new();
+        let inputs = inputs.iter().map(|p| Input::Media(p.clone())).collect();
+        scan.run_chunk(inputs, false, &mut out, &mut Counts::default()).unwrap();
+        String::from_utf8(out).unwrap()
+    }
+
+    /// The record adds `assessed` and nothing else: every other field of
+    /// every row and the text lines are what they are without it, bit for
+    /// bit, for photos (with the bundled second opinion and the JPEG-quality
+    /// rule), clips with and without early exit, and an unreadable file.
+    /// One file per run: on the macOS CPU engine a logit's last bits depend
+    /// on what else is in its batch, so a run of several files need not
+    /// repeat itself exactly, with or without the record.
+    #[test]
+    fn the_record_changes_no_score_or_verdict() {
+        let dir = std::env::temp_dir().join(format!("tintype-record-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let broken = dir.join("broken.png");
+        std::fs::write(&broken, b"\x89PNG\r\n\x1a\n not an image").unwrap();
+        let photos = ["site/assets/demo.png", "site/assets/share.jpg", "site/assets/kingfisher.webp"].map(PathBuf::from);
+        let clips = ["tests/fixtures/video.mp4", "tests/fixtures/vp9.mp4", "tests/fixtures/vp9.webm"].map(PathBuf::from);
+        let mut cases: Vec<(&[&str], Vec<PathBuf>)> = Vec::new();
+        for path in photos.iter().chain(&clips).chain([&broken]) {
+            cases.push((&[], vec![path.clone()]));
+        }
+        for path in &clips {
+            cases.push((&["--all-views", "--frames", "4", "--max-seconds", "0"], vec![path.clone()]));
+        }
+        for (flags, inputs) in &cases {
+            let (flags, inputs) = (*flags, inputs.as_slice());
+            let with: Vec<serde_json::Value> = detect_output(&[&["--json"], flags].concat(), inputs, true, false).lines().map(|l| serde_json::from_str(l).unwrap()).collect();
+            let without: Vec<serde_json::Value> = detect_output(&[&["--json"], flags].concat(), inputs, false, false).lines().map(|l| serde_json::from_str(l).unwrap()).collect();
+            assert_eq!(with.len(), inputs.len());
+            for (mut a, b) in with.into_iter().zip(without) {
+                let record = a.as_object_mut().unwrap().remove("assessed").unwrap_or_else(|| panic!("no record in {a}"));
+                assert_eq!(a, b, "{flags:?}");
+                assert!(b.get("assessed").is_none());
+                // A scored file's record says it was scored; an unreadable one's says why not.
+                assert_eq!(record["scored"].as_bool(), Some(b.get("score").is_some()), "{record}");
+                assert_eq!(record["kind"], b["kind"]);
+                if let Some(error) = b.get("error") {
+                    assert_eq!(&record["reason"], error);
+                }
+            }
+            // `--explain` adds indented lines under each verdict line and changes none.
+            let plain = detect_output(flags, inputs, false, false);
+            let explained = detect_output(flags, inputs, true, true);
+            let verdicts: Vec<&str> = explained.lines().filter(|l| !l.starts_with("    ")).collect();
+            assert_eq!(verdicts, plain.lines().collect::<Vec<_>>());
+            assert!(explained.lines().count() > plain.lines().count());
+        }
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

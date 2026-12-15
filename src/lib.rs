@@ -16,6 +16,7 @@ pub mod train_cmd;
 pub mod training_init;
 pub mod report;
 pub mod review;
+pub mod assessment;
 pub mod calibration;
 pub mod exit_fit;
 pub mod video;
