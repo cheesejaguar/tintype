@@ -1283,28 +1283,22 @@ fn decode_image(bytes: &[u8]) -> Result<image_io::Rgb> {
         crate::stats::DECODE_TIME.since(start);
         return Ok(image);
     }
-    let reader = || {
-        let mut reader =
-            image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format()?;
-        let mut limits = image::Limits::default();
-        limits.max_image_width = Some(MAX_SIDE);
-        limits.max_image_height = Some(MAX_SIDE);
-        // A 50 MP image is 150 MB as 8-bit RGB, and twice that while a
-        // decoder holds 16-bit or alpha samples.
-        limits.max_alloc = Some(512 * 1024 * 1024);
-        reader.limits(limits);
-        Ok::<_, std::io::Error>(reader)
-    };
-    let (w, h) = reader()?.into_dimensions()?;
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(MAX_SIDE);
+    limits.max_image_height = Some(MAX_SIDE);
+    // A 50 MP image is 150 MB as 8-bit RGB, and twice that while a
+    // decoder holds 16-bit or alpha samples.
+    limits.max_alloc = Some(512 * 1024 * 1024);
+    let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format()?;
+    reader.limits(limits.clone());
+    let (w, h) = reader.into_dimensions()?;
     fits(w, h)?;
     let start = Instant::now();
-    let image = reader()?.decode()?.into_rgb8();
+    // Same orientation handling as local scoring, with the server's own
+    // limits. A quarter turn exchanges the already-checked dimensions.
+    let image = image_io::decode_raster(bytes, limits)?;
     crate::stats::DECODE_TIME.since(start);
-    Ok(image_io::Rgb {
-        w,
-        h,
-        data: image.into_raw(),
-    })
+    Ok(image)
 }
 
 fn score_video(
@@ -1758,6 +1752,33 @@ mod tests {
         assert_eq!((image.w, image.h), (4032, 3024), "decoded at full resolution, not resized");
         let refused = decode_image(&png_header(9000, 6000)).err().expect("54 MP is over the guard");
         assert!(format!("{refused:#}").contains("too large"), "{refused:#}");
+    }
+
+    #[test]
+    fn jpeg_upload_orientation_matches_local_decode() {
+        for (i, jpeg) in image_io::jpeg_fixtures::ORIENTATIONS.iter().enumerate() {
+            let local = image_io::decode(jpeg).unwrap();
+            let uploaded = decode_image(jpeg).unwrap();
+            assert_eq!((uploaded.w, uploaded.h), (local.w, local.h), "orientation {}", i + 1);
+            assert_eq!(uploaded.data, local.data, "orientation {}", i + 1);
+        }
+        // A rotation cannot bypass the aspect ratio check.
+        let mut strip = Vec::new();
+        image::RgbImage::from_pixel(3300, 100, image::Rgb([128; 3]))
+            .write_to(&mut Cursor::new(&mut strip), image::ImageFormat::Jpeg).unwrap();
+        let tagged = image_io::jpeg_fixtures::tagged(&strip, 6);
+        let error = format!("{:#}", decode_image(&tagged).err().expect("over the aspect ratio limit"));
+        assert!(error.contains("aspect ratio"), "{error}");
+
+        // Change the stored JPEG header's dimensions. Server preflight must
+        // refuse them without allocating or decoding the claimed raster.
+        let mut claims = image_io::jpeg_fixtures::ORIENTATIONS[5].to_vec();
+        let at = claims.windows(2).position(|m| m == [0xff, 0xc0]).unwrap() + 5;
+        for (w, h) in [(9000u16, 6000u16), (16_400, 1000)] {
+            claims[at..at + 2].copy_from_slice(&h.to_be_bytes());
+            claims[at + 2..at + 4].copy_from_slice(&w.to_be_bytes());
+            assert!(decode_image(&claims).is_err(), "{w} by {h}");
+        }
     }
 
     /// Made by `tests/fixtures/README.md`: 96 by 64 pixels.
