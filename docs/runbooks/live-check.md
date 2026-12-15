@@ -197,4 +197,8 @@ python3.14 -I scripts/live-check-report.py --run runs/live-replay/main \
 
 ## Results (exploratory, development clips only)
 
+The pipeline's report stage writes [report.md](../results/live-check/report.md)
+and `summary.json` beside it and commits them on this branch, with the
+binary and model hashes and both runs' `meta.json`.
+
 Not run yet.

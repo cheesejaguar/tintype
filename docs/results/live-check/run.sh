@@ -52,7 +52,19 @@ replay)
 transfer)
   replay transfer --manifest "$O/manifests/transfer.tsv" --session 0 ;;
 report)
+  # Read once (Darkroom protocol live-replay). The report is committed on this local branch whatever it says.
+  st=0
   "$PY" -I "$W/scripts/live-check-report.py" --run "$O/main" --transfer "$O/transfer" --out "$W/docs/results/live-check" \
-    --busy "$(busy "$O/machine-main-start.txt" "$O/machine-main-end.txt" "$O/machine-transfer-start.txt" "$O/machine-transfer-end.txt")" ;;
+    --busy "$(busy "$O/machine-main-start.txt" "$O/machine-main-end.txt" "$O/machine-transfer-start.txt" "$O/machine-transfer-end.txt")" || st=$?
+  cp "$O/bin/hashes.txt" "$W/docs/results/live-check/hashes.txt"
+  cp "$O/main/meta.json" "$W/docs/results/live-check/meta-main.json"
+  cp "$O/transfer/meta.json" "$W/docs/results/live-check/meta-transfer.json"
+  git -C "$W" add docs/results/live-check/report.md docs/results/live-check/summary.json docs/results/live-check/hashes.txt \
+    docs/results/live-check/meta-main.json docs/results/live-check/meta-transfer.json
+  git -C "$W" commit -q -m "Live-check replay: the report, exploratory, development clips only (report exit $st)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -- docs/results/live-check/report.md docs/results/live-check/summary.json \
+    docs/results/live-check/hashes.txt docs/results/live-check/meta-main.json docs/results/live-check/meta-transfer.json
+  exit $st ;;
 *) echo "phases: manifests | pilot | pilot-report | replay | transfer | report"; exit 1 ;;
 esac
