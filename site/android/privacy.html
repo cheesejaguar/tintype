@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fff9ea">
+  <title>Privacy policy for Android — Tintype</title>
+  <meta name="description" content="What stays on your Android device, what a shared card includes and how to clear local data in Tintype.">
+  <link rel="canonical" href="https://tintype.ai/android/privacy.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Privacy policy for Android — Tintype">
+  <meta property="og:description" content="What stays on your Android device, what a shared card includes and how to clear local data in Tintype.">
+  <meta property="og:url" content="https://tintype.ai/android/privacy.html">
+  <meta property="og:image" content="https://tintype.ai/assets/kingfisher-share.jpg">
+  <meta property="og:image:alt" content="Tintype. An illustrated kingfisher flies above a riverside town.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="../assets/aperture.svg">
+  <link rel="preload" href="../assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../styles.css?v=privacy-20261216">
+  <script defer src="../navigation.js?v=leaderboard-nav"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header page-width">
+    <a class="wordmark" href="../" aria-label="Tintype home">Tintype</a>
+    <a class="action support-link" href="../#support">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 21C10 19 2 13.7 2 8.4a5.4 5.4 0 0 1 10-2.9 5.4 5.4 0 0 1 10 2.9C22 13.7 14 19 12 21Z"/></svg>
+      Support us
+    </a>
+    <button type="button" class="menu-toggle" aria-controls="navigation" aria-expanded="false" aria-label="Open menu" hidden>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="bars" d="M3 8h18M3 16h18"/><path class="cross" d="M5 5l14 14M5 19 19 5"/></svg>
+    </button>
+    <nav id="navigation" aria-label="Main navigation">
+      <a href="../#try">Check a photo</a>
+      <a href="../#benchmark">Research</a>
+      <a href="../leaderboard.html">Leaderboard</a>
+      <a href="../#quickstart">Get Tintype</a>
+      <a href="https://github.com/cheesejaguar/tintype">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main class="page-width legal" id="main">
+    <h1>Tintype privacy policy for Android</h1>
+    <p class="updated">Android 1.0.0 (build 1) · December 16, 2026</p>
+    <nav class="policy-nav" aria-label="Privacy policies">
+      <a href="../privacy.html">Web app</a>
+      <a href="../iphone/privacy.html">iPhone</a>
+      <a href="privacy.html" aria-current="page">Android</a>
+    </nav>
+    <p><strong>Tintype checks your photos on your Android device.</strong> The detector and its models come with the app. You don’t need a Tintype account. We don’t receive your scans, results or guesses. Tintype shows no ads and doesn’t track you. We include no analytics or crash reporting SDK.</p>
+    <p>Aaron Cohen provides Tintype for Android (ai.tintype.android). This policy covers version 1.0.0, including its Google Play internal test. For help or privacy questions, email <a href="mailto:support@tzel.ai">support@tzel.ai</a>.</p>
+
+    <h2 id="photos">Photos you choose</h2>
+    <p>Use the system picker to select a still image or share one to Tintype from another app. Tintype can read the file you give it without access to your full library. It doesn’t ask for camera, microphone or location access. Your photo provider may need to download a cloud photo. You can use a file already on your device for an offline check.</p>
+    <p>The app reads the picture, creates a preview and checks the pixels using ONNX Runtime. It can suggest areas of a screenshot, check a crop and compare saved or simulated copies. The original stays where you selected it. The local session holds the image, relevant previews, scores and processing details. Closing the scan discards the session. Tintype keeps no scan history.</p>
+    <p>If you select <strong>Show evidence</strong>, Tintype checks the whole file, even when you selected a crop. It reads the format, dimensions, presence of camera and software tags, and any embedded Content Credentials. The C2PA library checks signatures against bundled trust lists. Tintype doesn’t fetch remote credentials, contact certificate providers or check revocation online.</p>
+
+    <h2 id="creator">Creator mode</h2>
+    <p>Choose how you made a group of up to 25 photos. Tintype uses temporary file fingerprints to skip duplicates and compares results with your choice. The batch, source label, fingerprints, thumbnails and results stay on your device. Closing the session clears its results. Android 1.0.0 has no way to submit corrections or contribute photos for review or training.</p>
+
+    <h2 id="sharing">When you share a result</h2>
+    <p>You choose what to pass to the Android share sheet and which app receives it.</p>
+    <ul>
+      <li><strong>Share image</strong> creates a new card. It includes the visible picture by default. Turn off <strong>Include photo</strong> to leave the picture out. The card can reveal faces, text and places shown in the preview. Tintype doesn’t attach the original file, its metadata, filename or source address.</li>
+      <li><strong>Share text only</strong> sends a short summary, which can include the source category, finding and score. It includes no picture.</li>
+      <li><strong>Guess first</strong> hides the answer in the card and text. It leaves the picture visible on the card.</li>
+    </ul>
+    <p>The checker address on a card or in text contains no photo, score or personal identifier. Opening it takes you to the <a href="../privacy.html#checker">online checker</a>. Choosing a photo there sends that file to a server for a separate check.</p>
+    <p>When you tap Share image, Tintype writes the rendered PNG to private cache before opening the chooser, even if you cancel. It grants temporary read access and schedules revocation and deletion after ten minutes. If the app stops first, it checks for expired cards the next time it starts. A receiving app or person can keep a copy beyond that time.</p>
+
+    <h2 id="game">Beat Tintype and local settings</h2>
+    <p>The five daily pictures and detector answers come with the app. Tintype saves guesses for up to 31 rounds, your streak and the last day you completed a daily round. It uses them to show your statistics. These records have no fixed time limit. Tintype also remembers if you dismissed the sharing tip.</p>
+    <p>If you share a challenge, the message includes both scores and the day. The link identifies only the public round. It contains no guesses or player ID. Choosing a credit opens Wikimedia Commons or PiPi Worlds in an external app. Sites and services that open or preview links may receive your IP address, the requested address and normal request headers. The <a href="../privacy.html#game">browser game</a> stores its own progress.</p>
+
+    <h2 id="storage">Storage and deletion</h2>
+    <p>The app uses private Android preferences and cache. It disables app backup and asks Android to exclude its files and settings from cloud backup and device transfers. The app we submit to Google Play doesn’t request Android’s Internet permission. There’s no connection to a Tintype server during a scan. Your device, photo provider and sharing destinations manage their own security and retention.</p>
+    <p>To erase local progress, preferences and cached cards, clear Tintype’s storage in Android Settings or uninstall the app. This won’t delete the original files, recipients’ copies or browser data. There’s no Tintype account or server-side scan history to delete.</p>
+
+    <h2 id="play">Google Play and testing</h2>
+    <p>Google Play handles installation, app signing and updates. When you open Tintype, Google Play’s <a href="https://support.google.com/googleplay/android-developer/answer/15621622?hl=en">installer check</a> verifies that you got the app from an authorized source. If the check fails, you may be prompted to install Tintype from Google Play.</p>
+    <p>The check works offline, but the Play Store may need to reconnect if it’s been offline for a long time. This check is separate from photo analysis, which runs on your device.</p>
+    <p>If you join an internal test, Google can share your tester email and information about how you use the app with Aaron Cohen, as described in the test invitation. You can leave through the testing page. Google’s own services and device diagnostics are subject to your settings and <a href="https://policies.google.com/privacy">Google’s privacy policy</a>.</p>
+
+    <h2 id="contact">Questions and requests</h2>
+    <p>Contact Aaron Cohen (Tintype) at <a href="mailto:support@tzel.ai">support@tzel.ai</a> about your information or to request access, correction or deletion. We use your email address and message to respond. Correspondence may remain in the support mailbox after a reply. You can ask us to delete it. Please leave photos and private links out of email and public issues.</p>
+    <p>Visiting this page sends a normal website request to the host. Read about <a href="../privacy.html#network">website hosting and network information</a>. We update the date above when this policy changes.</p>
+  </main>
+
+  <footer class="site-footer page-width">
+    <a class="wordmark" href="../" aria-label="Tintype home">Tintype</a>
+    <p>Rust code under MIT or Apache-2.0. Bundled weights under CC BY-NC-SA 4.0.</p>
+    <nav aria-label="Project links">
+      <a href="../#try">Check a photo</a>
+      <a href="../iphone/">iPhone</a>
+      <a href="https://tintype.ai/play">Beat Tintype</a>
+      <a href="../leaderboard.html">Leaderboard</a>
+      <a href="../#support">Support us</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="../terms.html">Terms</a>
+      <a href="https://github.com/cheesejaguar/tintype">GitHub <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/cheesejaguar/tintype/issues">Issues <span aria-hidden="true">↗</span></a>
+    </nav>
+  </footer>
+</body>
+</html>

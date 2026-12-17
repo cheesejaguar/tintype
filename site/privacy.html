@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#fff9ea">
-  <title>Privacy — Tintype</title>
-  <meta name="description" content="How the online checker handles your photo, how to report a mistake and where to find earlier removal receipts.">
+  <title>Privacy policy — Tintype</title>
+  <meta name="description" content="Compare Tintype on the web, iPhone and Android. Learn what the online checker receives, how to remove a contribution and where game progress is saved.">
   <link rel="canonical" href="https://tintype.ai/privacy.html">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Privacy — Tintype">
-  <meta property="og:description" content="How the online checker handles your photo, how to report a mistake and where to find earlier removal receipts.">
+  <meta property="og:title" content="Privacy policy — Tintype">
+  <meta property="og:description" content="Compare Tintype on the web, iPhone and Android. Learn what the online checker receives, how to remove a contribution and where game progress is saved.">
   <meta property="og:url" content="https://tintype.ai/privacy.html">
   <meta property="og:image" content="https://tintype.ai/assets/kingfisher-share.jpg">
   <meta property="og:image:alt" content="Tintype. An illustrated kingfisher flies above a riverside town.">
@@ -18,7 +18,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/aperture.svg">
   <link rel="preload" href="assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=leaderboard-nav">
+  <link rel="stylesheet" href="styles.css?v=privacy-20261216">
   <script defer src="navigation.js?v=leaderboard-nav"></script>
 </head>
 <body>
@@ -42,43 +42,45 @@
   </header>
 
   <main class="page-width legal" id="main">
-    <h1>Privacy</h1>
-    <p class="updated">The online checker · last updated 16 December 2026</p>
+    <h1>Tintype privacy policy</h1>
+    <p class="updated">Last updated December 16, 2026</p>
+    <nav class="policy-nav" aria-label="Privacy policies">
+      <a href="privacy.html" aria-current="page">Web app</a>
+      <a href="iphone/privacy.html">iPhone</a>
+      <a href="android/privacy.html">Android</a>
+    </nav>
+    <p><strong>On the web, choosing a photo sends it to our server.</strong> On iPhone and Android, the detector runs on your device. The iPhone app also offers optional feedback and, when available, separate photo review. Android 1.0.0 has neither reporting option.</p>
+    <p>Aaron Cohen operates Tintype. This page covers the online checker and Beat Tintype in your browser. You can use both without an account. For privacy questions, email <a href="mailto:support@tzel.ai">support@tzel.ai</a>.</p>
 
-    <p>This notice covers the online checker and optional reports on this website. Aaron Cohen (Tintype) runs these services. Contact <a href="mailto:support@tzel.ai">support@tzel.ai</a> privately about your data. Please leave photos and removal keys out of email and public issue reports.</p>
-    <p>The <a href="iphone/privacy.html">iPhone app</a> checks photos on your device. You can also <a href="./#install">install Tintype</a> to run it locally on your computer.</p>
-
-    <h2>Checking a photo online</h2>
-    <p>Your browser sends the original file over HTTPS to our checker on Google Cloud Run in the United States. It replaces the filename with “photo”. The file may contain a camera model, date or location. You can remove this information before you check the photo.</p>
-    <p>The checker reads the photo in memory, sends the score and verdict to your browser and discards the file. Checking a photo gives us no permission to keep it or use it for training.</p>
-    <p>Sharing the checker link sends only the public address <a href="https://tintype.ai/check">tintype.ai/check</a> and the name of the tool. Your photo, filename, score and feedback stay out of the message.</p>
+    <h2 id="checker">Checking a photo online</h2>
+    <p>When you choose or drop a supported photo, your browser immediately sends the original file over HTTPS to our checker on Google Cloud Run in the United States. The upload uses the filename “photo” in place of your filename. The image can still contain a date, camera details, location and other identifying information. Remove sensitive details before choosing a file, or use a mobile app for a local check.</p>
+    <p>The checker processes the file in memory, returns the result to your browser and discards the file. We don’t save the photo for review or training. The preview and result can remain in your tab until you choose another photo or close the page.</p>
+    <p>Sharing the checker sends the tool’s name and <a href="https://tintype.ai/check">public checker link</a>. Copying the link puts just the address on your clipboard. Neither action includes your image, score or report.</p>
 
     <h2 id="contributions">Reporting a mistake</h2>
-    <p>Opening the report form checks whether feedback is available. This request carries no image or result. To send a correction, choose how the image was made and press “Send feedback”. No account is required.</p>
-    <p>We receive your correction, optional generator choice, web platform, detector version, score, verdict, and processing details such as how many views the model checked and whether it used a second model. Each report has a fresh random ID. The form sends no name, filename or source link.</p>
-    <p>Without an image, your report contributes to daily counts of errors, model versions and generators. We use these totals to decide where Tintype needs improvement. We keep no individual answer or score for these reports. We can’t separate your answer from the totals later.</p>
+    <p>Opening the form asks Google Cloud whether feedback is available. That request contains no photo or result. If you choose <strong>Send feedback</strong>, we receive your correction, any generator you select, the platform (web), model version, score and verdict. The report can include the number of views checked, estimated JPEG quality and whether Tintype reduced the image or used a second model.</p>
+    <p>Neither public website attaches a photo to feedback. The report leaves out your name, filename and source link. We count corrections by day, error type, model and generator to decide what to improve. We discard the individual report after counting it. The totals have no scheduled deletion date and we can’t separate one answer from them.</p>
+    <p>If you chose to send a photo from the iPhone app, see <a href="iphone/privacy.html#photo-review">private photo review and withdrawal on iPhone</a>.</p>
 
-    <h3>Photo review on iPhone</h3>
-    <p>Website reports leave out the photo. The separate <a href="iphone/privacy.html">iPhone privacy policy</a> covers optional photo review in Tintype 1.5 and later. When available, eligible US adults can opt in for one image they created. Google Cloud Vision SafeSearch checks the file before encrypted storage for private offline review. These images stay out of training. To withdraw one, use My contributions in the iPhone app.</p>
+    <h2 id="receipts">Removing an earlier website contribution</h2>
+    <p>If you previously contributed an image, use the same browser profile, device and website. Open <a href="https://tintype.ai/#contribute">My contributions on tintype.ai</a> or <a href="https://cheesejaguar.github.io/tintype/#contribute" rel="noreferrer">My contributions on GitHub Pages</a>. Each site has its own local storage.</p>
+    <p>A receipt can contain the contribution ID, date and private removal key. It doesn’t prove an image is still stored. <strong>Remove</strong> sends the ID and key to request deletion. <strong>Remove all</strong> does this for each listed receipt. The browser clears the receipt after the service accepts the request or reports no matching item. This response doesn’t confirm that an image was still stored. Aggregate counts remain.</p>
+    <p>The earlier demo’s cleanup process targets old image crops and their associated records after 730 days. This period does not apply to an ordinary web check or to private review on iPhone. Deletion can take longer if cleanup needs to be retried or a legal duty requires preservation.</p>
+    <p><strong>Withdraw contributions before clearing site data.</strong> Clearing site data erases keys without requesting removal. Anyone with access to your browser profile can use those receipts. If you lose a key, contact us. We may be unable to locate the contribution.</p>
 
-    <h3>Earlier website contributions</h3>
-    <p>Each site can read only its own receipts. Use the same browser and device you used to contribute. If you used the original website, open <a href="https://cheesejaguar.github.io/tintype/#contribute" rel="noreferrer">My contributions on GitHub Pages</a>. For this site, open <a href="./#contribute">My contributions</a>. Choose “Remove” for one image or “Remove all” for every receipt shown. This sends the saved removal key to request deletion. Aggregate counts remain. Legal preservation obligations may apply.</p>
-    <p>Clearing site data erases your keys without withdrawing the images. Anyone with access to this browser profile can use its saved receipts. If you lose a key, contact <a href="mailto:support@tzel.ai">support@tzel.ai</a>. We may be unable to identify your contribution.</p>
+    <h2 id="game">Playing Beat Tintype in a browser</h2>
+    <p>The <a href="https://tintype.ai/play">web game</a> loads the round and its five public pictures together. It checks your answers in the browser. It stores guesses for up to 31 rounds, your streak and the last day you finished a daily round in local storage. Your guesses don’t go to the game server or sync with the mobile apps. Clearing data for that site removes this history and any removal keys stored there.</p>
+    <p>A shared invitation can include your score, Tintype’s score and the day number. The link itself identifies only the public round. The clipboard option copies only that link. A messaging service may fetch a preview. Choosing an image credit opens the external source site.</p>
 
-    <h2>Network information</h2>
-    <p>Google Cloud receives your network address, standard browser headers and the requests it processes for us. The page makes an empty request to wake the checker on load and may repeat it when you choose another photo. These requests contain no image and consume no allowance.</p>
-    <p>To limit abuse, the checker uses a keyed hash of your network address in memory. The reporting service uses short-lived counters keyed by a daily hash of your network and temporary receipts to prevent duplicate reports. These expire after two days. We keep network counters separate from contributions.</p>
-    <p>Google handles service traffic and storage under its <a href="https://cloud.google.com/terms/data-processing-addendum">Cloud Data Processing Addendum</a> and <a href="https://cloud.google.com/terms/cloud-privacy-notice">privacy notice</a>. Services in the US may operate under different privacy rules from those where you live.</p>
+    <h2 id="network">Who receives network requests</h2>
+    <p><a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> serves tintype.ai, its game and short links. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a> hosts a separate copy of the website. Older game links on run.app open on Google Cloud. Hosts can receive your IP address, request headers and the path you visit, including a game round number. They may keep security and request logs.</p>
+    <p>The home page contacts the checker on load and may do so again when you open the picker or drag a file over it. These requests check availability without sending a picture. Photo checks, reports and removal requests go directly to Google Cloud. The checker and feedback requests omit browser credentials and the referring page address. Google receives connection details to process these requests. See its <a href="https://cloud.google.com/terms/cloud-privacy-notice">privacy notice</a> and <a href="https://cloud.google.com/terms/data-processing-addendum">data processing terms</a>. US data protections may differ from those where you live.</p>
+    <p>To limit abuse, the checker counts requests in memory using a keyed hash of your network address. It records aggregate usage. The feedback service limits requests using a daily hash of part of your network address. It stores a separate hash of a random report ID so a retry doesn’t count twice. Those temporary records are set to expire after two days. Physical deletion can take longer.</p>
+    <p>Tintype serves its own scripts and fonts. We don’t use ads, analytics scripts or tracking cookies on these pages. External sites and the apps you share with handle their own data.</p>
 
-    <h2>This website</h2>
-    <p><a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> serves tintype.ai and handles short links. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a> hosts the site files. Hosting providers may receive your network address, requested page and browser headers to deliver and protect the site. Your browser sends photo checks and feedback directly to Google Cloud.</p>
-    <p>We serve our own scripts and fonts. The site has no analytics, advertising or tracking cookies.</p>
-
-    <h2>Your choices</h2>
-    <p>Contact <a href="mailto:support@tzel.ai">support@tzel.ai</a> to request access, correction, restriction or deletion, or to object to processing. We may need more information to locate your records. You may also contact your local data protection authority.</p>
-
-    <h2>Changes</h2>
-    <p>We update the date above when this notice changes. The <a href="https://github.com/cheesejaguar/tintype/commits/main/site/privacy.html">revision history</a> is public. Each image requires a new choice under the current terms.</p>
+    <h2 id="contact">Your choices and contact</h2>
+    <p>Email Aaron Cohen at <a href="mailto:support@tzel.ai">support@tzel.ai</a> to ask about access, correction, restriction or deletion, or to object to processing. We use your address and message to reply and may keep the correspondence. You can request its deletion. Leave out photos, private links and removal keys. GitHub issues are public.</p>
+    <p>If you choose to email about funding, the message goes to the funding address shown on the home page. We may need more information to find a record. You can also contact your local data protection authority. When we change this policy, we update the date above. You can read its <a href="https://github.com/cheesejaguar/tintype/commits/main/site/privacy.html">revision history</a>.</p>
   </main>
 
   <footer class="site-footer page-width">

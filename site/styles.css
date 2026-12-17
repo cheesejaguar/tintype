@@ -537,6 +537,23 @@ code { font-family: var(--mono); }
 .legal ul { padding-left: 1.2rem; }
 .legal li + li { margin-top: .35rem; }
 .legal .updated { color: var(--secondary); font: .85rem/1.5 var(--mono); }
+.policy-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 1.4rem 0 1.8rem;
+  border-block: 1px solid currentColor;
+}
+.policy-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 600;
+}
+.policy-nav a[aria-current] {
+  text-decoration: none;
+  box-shadow: inset 0 -3px currentColor;
+}
 
 .sample-photo { margin-block: 1.2rem; }
 .sample-photo img { display: block; width: 100%; height: auto; border-radius: .4rem; }
