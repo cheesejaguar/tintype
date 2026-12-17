@@ -69,3 +69,14 @@ a wrong mode or digest still halts, and log a degraded result as an error
 as for an unavailable AI check. No change to any valid decision. The
 second shard still has the original code until its next start. No aggregate
 or individual detector scores were examined for this repair.
+
+## Memory recovery at 14:42 Pacific
+
+The two long-lived helpers each grew to about 34 GB after more than
+4,500 inputs. Stop both helpers gracefully. Keep every saved answer in
+order, revalidate the completed prefix on resume and continue with the
+first missing file. For the remainder, restart the same local service
+after at most 250 files per process and rerun both fixture checks on
+every start. Keep the decision rule, model checks and error handling
+unchanged. This is an accuracy comparison only. No individual scores or
+interim aggregates were inspected.

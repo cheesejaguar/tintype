@@ -142,25 +142,31 @@ def run(shard,total,minutes):
         assert done==[n for n,_ in todo[:len(done)]]
         if len(done)==len(todo):
             return
-        with server(18658+shard) as ask:
-            for f,positive in [('ai-generated-openai.png',True),('resaved-uncertain.jpg',False)]:
-                sample=APP/'Resources/samples'/f
-                assert (ask(sample,sha(sample))['score']>.5)==positive
-            print('fixtures passed',flush=True)
-            errors=0
-            for i,(name,(p,r)) in enumerate(todo[len(done):],len(done)+1):
-                if quiet() or time.monotonic()-start>minutes*60:
-                    sys.exit(75)
-                assert sha(p)==r['sha256']
-                row=ask(p,r['sha256'])
-                out.write(json.dumps({'name':name,**row},allow_nan=False)+'\n')
-                out.flush()
-                errors=errors+1 if 'error' in row else 0
-                if errors>=5:
-                    raise RuntimeError('five consecutive failures')
-                if i%25==0 or i==len(todo) or i==len(done)+1:
-                    os.fsync(out.fileno())
-                    print(f'{i}/{len(todo)} files, {time.monotonic()-start:.1f} seconds',flush=True)
+        # The service retains memory between requests. Reset only the process.
+        errors=0
+        batch=250
+        for first in range(len(done),len(todo),batch):
+            if quiet() or time.monotonic()-start>minutes*60:
+                sys.exit(75)
+            with server(18658+shard) as ask:
+                for f,positive in [('ai-generated-openai.png',True),('resaved-uncertain.jpg',False)]:
+                    sample=APP/'Resources/samples'/f
+                    assert (ask(sample,sha(sample))['score']>.5)==positive
+                print('fixtures passed',flush=True)
+                for i,(name,(p,r)) in enumerate(todo[first:first+batch],first+1):
+                    if quiet() or time.monotonic()-start>minutes*60:
+                        sys.exit(75)
+                    assert sha(p)==r['sha256']
+                    row=ask(p,r['sha256'])
+                    out.write(json.dumps({'name':name,**row},allow_nan=False)+'\n')
+                    out.flush()
+                    errors=errors+1 if 'error' in row else 0
+                    if errors>=5:
+                        raise RuntimeError('five consecutive failures')
+                    if i%25==0 or i==len(todo) or i==len(done)+1:
+                        os.fsync(out.fileno())
+                        print(f'{i}/{len(todo)} files, {time.monotonic()-start:.1f} seconds',flush=True)
+                os.fsync(out.fileno())
 
 
 if __name__=='__main__':
