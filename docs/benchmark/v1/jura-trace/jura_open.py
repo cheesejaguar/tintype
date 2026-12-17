@@ -78,7 +78,8 @@ def server(port):
         for line in proc.stdout:
             if 'key' in line.lower() and len(line.split()[-1]) == 67:
                 keys.append(line.split()[-1])
-    threading.Thread(target=drain,daemon=True).start()
+    output=threading.Thread(target=drain,daemon=True)
+    output.start()
     try:
         for _ in range(120):
             if keys or proc.poll() is not None:
@@ -102,6 +103,9 @@ def server(port):
         if proc.poll() is None:
             proc.send_signal(signal.SIGINT)
             proc.wait(timeout=45)
+        output.join(timeout=5)
+        if not output.is_alive():
+            proc.stdout.close()
 
 
 def extract(msg,digest):
@@ -131,8 +135,12 @@ def extract(msg,digest):
 
 def run(shard,total,minutes):
     assert 0<=shard<total and (BASE/'verified').read_text()==DIGEST
-    lock=(BASE/f'lock-{shard}').open('a')
-    fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    with (BASE/f'lock-{shard}').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        _resume(shard,total,minutes)
+
+
+def _resume(shard,total,minutes):
     todo=list(roster().items())[shard::total]
     output = BASE/f'part-{shard}-of-{total}.jsonl'
     start = time.monotonic()
