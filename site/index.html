@@ -7,23 +7,32 @@
   <meta name="theme-color" content="#ffebc3">
   <title>Tintype — Open-source AI detection for everyone</title>
   <meta name="description" content="Tintype is a nonprofit project building free, open-source tools to detect AI-generated photos and video. Check a photo, explore the research or help fund development.">
-  <link rel="canonical" href="https://cheesejaguar.github.io/tintype/">
+  <link rel="canonical" href="https://tintype.ai/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Tintype — Open-source AI detection for everyone">
   <meta property="og:description" content="Tintype is a nonprofit project building free, open-source tools to detect AI-generated photos and video. Check a photo, explore the research or help fund development.">
-  <meta property="og:url" content="https://cheesejaguar.github.io/tintype/">
-  <meta property="og:image" content="https://cheesejaguar.github.io/tintype/assets/kingfisher-share.jpg">
+  <meta property="og:url" content="https://tintype.ai/">
+  <meta property="og:image" content="https://tintype.ai/assets/kingfisher-share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Tintype. Open-source AI detection for everyone. An illustrated kingfisher flies above a riverside town.">
   <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Tintype",
+      "alternateName": "Tintype AI Image Detector",
+      "url": "https://tintype.ai/"
+    }
+  </script>
   <link rel="icon" type="image/svg+xml" href="assets/aperture.svg">
   <link rel="preload" href="assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=leaderboard-nav">
   <link rel="stylesheet" href="home.css?v=app-store">
   <script defer src="lens.js"></script>
-  <script defer src="site.js?v=misses1"></script>
+  <script defer src="site.js?v=links161"></script>
   <script defer src="navigation.js?v=leaderboard-nav"></script>
 </head>
 <body class="home">
@@ -165,10 +174,19 @@
             <dt>Result</dt>
             <dd>A score alone can’t prove how a photo was made. <a href="benchmark-notes.html#interpretation">How to read it</a></dd>
           </div>
+          <div>
+            <dt>Daily game</dt>
+            <dd>Can you spot the AI images in five pictures? <a href="https://tintype.ai/play">Play Beat Tintype</a></dd>
+          </div>
         </dl>
       </div>
 
-      <div class="demo" id="demo" data-endpoint="https://tintype-demo-38911793532.us-central1.run.app/v1/detect" data-max-bytes="10000000" data-misses="https://tintype-misses-38911793532.us-central1.run.app/v1/misses" data-consent="2026-12-12">
+      <div class="demo" id="demo"
+           data-branded-endpoint="https://web---tintype-demo-7n2y4ahowa-uc.a.run.app/v1/detect"
+           data-branded-misses="https://web---tintype-misses-7n2y4ahowa-uc.a.run.app/v1/misses"
+           data-endpoint="https://tintype-demo-38911793532.us-central1.run.app/v1/detect"
+           data-misses="https://tintype-misses-38911793532.us-central1.run.app/v1/misses"
+           data-max-bytes="10000000" data-consent="2026-12-12">
         <div class="frame" id="frame" data-state="empty">
           <form class="frame-drop" id="demo-form">
             <label class="drop" for="demo-file">
@@ -209,6 +227,9 @@
                 <button type="button" class="link-button" id="report-toggle" aria-expanded="false" aria-controls="feedback">Report a mistake</button>
                 <span id="report-response" role="status"></span>
                 <a id="report-receipt" href="#contribute" hidden>Manage contribution</a>
+                <button type="button" class="link-button" id="share-checker" aria-describedby="share-hint" data-url="https://tintype.ai/check" hidden>Share checker link</button>
+                <span id="share-hint" class="visually-hidden">Shares a link to the checker without your photo or score.</span>
+                <span id="share-status" role="status"></span>
               </div>
             </div>
           </div>
@@ -266,15 +287,15 @@
         <dl class="kept">
           <div>
             <dt>Reporting mistakes</dt>
-            <dd>Choose “Report a mistake” under a result to tell us how the image was made. We count corrections even without a photo.</dd>
+            <dd>Choose “Report a mistake” under a result to tell us how the image was made. Website feedback includes your correction and the detector’s findings without the photo.</dd>
           </div>
           <div>
-            <dt>Optional image</dt>
-            <dd>When image contributions are available, adult creators in the US can choose to include a photo with a report. The choice applies to one image. We never publish contributed images.</dd>
+            <dt>Earlier images</dt>
+            <dd>Removal keys stay in the browser and on the site where you contributed. For older receipts, open <a href="https://cheesejaguar.github.io/tintype/#contribute" rel="noreferrer">My contributions on GitHub Pages</a> in that browser.</dd>
           </div>
           <div>
-            <dt>Review and removal</dt>
-            <dd>Images awaiting review expire after 30 days. Approved images can help train or test Tintype for up to 24 months from submission. Remove them here at any time. <a href="privacy.html#contributions">How this works</a></dd>
+            <dt>iPhone</dt>
+            <dd>For photos submitted through the app, use My contributions on your iPhone. <a href="iphone/privacy.html">How private review works</a></dd>
           </div>
         </dl>
         <div class="receipts" id="receipts" hidden>
@@ -383,24 +404,24 @@
               <div class="install-panel" id="panel-unix">
                 <p class="install-label">macOS · Linux, in a terminal</p>
                 <div class="command command-install">
-                  <code id="install-command">curl -fsSL https://cheesejaguar.github.io/tintype/install.sh | sh</code>
+                  <code id="install-command">curl -fsSL https://tintype.ai/install.sh | sh</code>
                   <button type="button" data-copy="install-command" aria-label="Copy macOS and Linux install command" hidden>Copy</button>
                 </div>
                 <p class="install-skill-label">Optional Claude Code and Codex skill · install after the CLI</p>
                 <div class="command command-install">
-                  <code id="skill-command">curl -fsSL https://cheesejaguar.github.io/tintype/install-skill.sh | sh</code>
+                  <code id="skill-command">curl -fsSL https://tintype.ai/install-skill.sh | sh</code>
                   <button type="button" data-copy="skill-command" aria-label="Copy macOS and Linux agent skill install command" hidden>Copy</button>
                 </div>
               </div>
               <div class="install-panel" id="panel-windows">
                 <p class="install-label">Windows, in PowerShell</p>
                 <div class="command command-install">
-                  <code id="install-command-windows">irm https://cheesejaguar.github.io/tintype/install.ps1 | iex</code>
+                  <code id="install-command-windows">irm https://tintype.ai/install.ps1 | iex</code>
                   <button type="button" data-copy="install-command-windows" aria-label="Copy Windows install command" hidden>Copy</button>
                 </div>
                 <p class="install-skill-label">Optional Claude Code and Codex skill · install after the CLI</p>
                 <div class="command command-install">
-                  <code id="skill-command-windows">irm https://cheesejaguar.github.io/tintype/install-skill.ps1 | iex</code>
+                  <code id="skill-command-windows">irm https://tintype.ai/install-skill.ps1 | iex</code>
                   <button type="button" data-copy="skill-command-windows" aria-label="Copy Windows agent skill install command" hidden>Copy</button>
                 </div>
               </div>
@@ -509,6 +530,7 @@ target/release/tintype provenance provenance-original.png \
     <nav aria-label="Project links">
       <a href="#try">Check a photo</a>
       <a href="iphone/">iPhone</a>
+      <a href="https://tintype.ai/play">Beat Tintype</a>
       <a href="leaderboard.html">Leaderboard</a>
       <a href="#support">Support us</a>
       <a href="privacy.html">Privacy</a>

@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tintype for iPhone support | Camera, photos and links</title>
-<meta name="description" content="Find a digital copy of a poster, check a photo through the Share Sheet, understand a detector score or contact Tintype.">
-<link rel="canonical" href="https://cheesejaguar.github.io/tintype/iphone/support.html">
+<meta name="description" content="Scan a poster or screen, find a digital copy, check a photo through the Share Sheet, understand a detector score or contact Tintype.">
+<link rel="canonical" href="https://tintype.ai/iphone/support.html">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/png" href="assets/icon.png">
 <link rel="apple-touch-icon" href="assets/icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Tintype for iPhone support | Camera, photos and links">
-<meta property="og:description" content="Find a digital copy of a poster, check a photo through the Share Sheet, understand a detector score or contact Tintype.">
-<meta property="og:url" content="https://cheesejaguar.github.io/tintype/iphone/support.html">
-<meta property="og:image" content="https://cheesejaguar.github.io/tintype/iphone/assets/landscape.png">
+<meta property="og:description" content="Scan a poster or screen, find a digital copy, check a photo through the Share Sheet, understand a detector score or contact Tintype.">
+<meta property="og:url" content="https://tintype.ai/iphone/support.html">
+<meta property="og:image" content="https://tintype.ai/iphone/assets/landscape.png">
 <meta property="og:image:width" content="880">
 <meta property="og:image:height" content="660">
 <meta property="og:image:alt" content="An AI-generated landscape with a little house and a red door">
@@ -44,23 +44,29 @@
 </ol>
 <p>To try the app without using your own photo, tap <strong>Try a sample</strong>, then <strong>Check resized copy</strong>.</p>
 <h2 id="camera">How do I check a picture on a poster or screen?</h2>
-<p>Printing and photographing a picture can hide clues about how it was made. In version 1.5 or later, <strong>Camera</strong> helps you find a digital copy. A picture of the poster itself gets no verdict in Camera.</p>
+<p>In 1.6, Camera is experimental and hidden by default. Open <strong>About Tintype → Posters and screens</strong> and turn on <strong>Show experimental camera</strong>. You can hide both camera options again at any time. Turning the setting on does not grant camera access.</p>
+<p>In version 1.5.1 or later, <strong>Camera</strong> lets you check a crop on your iPhone, even offline. Printing, glare and screen pixels can hide AI patterns. A low score on a photo of a poster can still miss a generated picture.</p>
 <ol>
-  <li>Tap <strong>Camera</strong> and allow camera access. Face the picture straight on, avoid glare and keep all four corners in view. You can choose an existing photo instead. From a photo result, look for <strong>Photographed a poster or screen?</strong></li>
-  <li>Adjust the frame to leave out bystanders, addresses and other private details. Tap <strong>Use this crop</strong>.</li>
+  <li>Tap <strong>Camera</strong> and allow camera access. Keep all four corners in view and avoid glare. Move closer if the picture occupies only a small part of the frame. You can choose an existing photo instead. From a photo result, look for <strong>Photographed a poster or screen?</strong></li>
+  <li>Check that the selection matches the live frame. In 1.5.2 you can drag each dot independently, even for a poster seen at an angle. Tap a dot for fine adjustments. Leave out bystanders, addresses and other private details. Tap <strong>Use this crop</strong>.</li>
+  <li>Review the selected picture, then tap <strong>Analyze image</strong>. In 1.5.2 the straightened preview helps you check the framing. Tintype scans up to four small patches on the original photo. The reading can be inconclusive if the angle is steep, large areas are very bright, detail is limited or the patches disagree. If the scan fails or you want to check a digital copy, tap <strong>Find the source</strong>. You can also stop here.</li>
+</ol>
+<h2>How do I check a digital copy?</h2>
+<p>Version 1.5.0 goes straight to finding a copy after <strong>Use this crop</strong>. In 1.5.1 or later, choose <strong>Find the source</strong> after trying the scan.</p>
+<ol>
   <li>Tap <strong>Choose copies</strong> to select up to six images from Photos. Tintype compares them on your phone. Look for differences in the artwork itself. Two posters can share a logo but show different pictures.</li>
   <li>Tap either picture to enlarge it. If you recognize the artwork, tap <strong>Check this digital copy</strong>. Otherwise, tap <strong>Look for another copy</strong>. A similar image may be a different edition.</li>
 </ol>
-<h2>What if I don’t have a digital copy?</h2>
-<p>Tap <strong>Search by words</strong> and choose a title or campaign name. Tintype can suggest text from outside your crop. Remove personal details first. If you continue, your browser sends the words to DuckDuckGo Images without a picture.</p>
-<p>For a personal search, tap <strong>Reverse image search</strong>. Check the preview. <strong>Copy crop and open TinEye</strong> replaces your iPhone clipboard with a JPEG without the original file metadata and opens TinEye in your browser. You decide whether to paste or upload the crop there. Other apps on your iPhone may request clipboard access. The item expires in 90 seconds. If pasting fails, tap <strong>Share this crop</strong>, save it to Files and select it manually. Files may sync.</p>
-<p>Save a matching picture or copy a public HTTPS link. Back in Tintype, tap <strong>Choose copies</strong> or <strong>Use a public link</strong>. Tapping <strong>Load for comparison</strong> contacts the website and possibly its image host. If the site supplies a preview, <strong>Check this preview</strong> checks only the displayed still. See <a href="privacy.html">how search and sharing work</a>.</p>
+<h2>What if I have a link instead?</h2>
+<p>Tap <strong>Use a public link</strong> and enter a public HTTPS address. Check the site name. <strong>Load for comparison</strong> contacts the website and possibly its image host. Your camera photo and crop stay on your phone. If the site supplies a preview, <strong>Check this preview</strong> checks only the displayed still. See <a href="privacy.html">how Tintype handles links</a>.</p>
 <h2 id="share">Share from another app</h2>
 <p>Open the picture and tap <strong>Share</strong>. Choose <strong>Tintype</strong> in the row of apps. After reviewing the scan, tap <strong>Done</strong> to return to the original app.</p>
 <p>If Tintype is missing, swipe to <strong>More</strong> in that row. Some social apps have their own sharing menus. Look for the system Share Sheet, save the picture to Photos or copy a public link.</p>
 <h2>Share a result from Tintype</h2>
 <p>Scan a photo in the main app and tap <strong>Share result</strong>. Choose <strong>Guess first</strong> to hide the verdict, then share the result separately when you’re ready. To leave the picture off a result card, turn off <strong>Include photo</strong>.</p>
 <p>Check the preview, then tap <strong>Share image</strong> to send one 1080 × 1920 image through iOS. Available destinations depend on the apps installed. If an app’s Story editor isn’t listed, save the card using the iOS share sheet and import it from the editor. You can also tap <strong>Share text only</strong> to send a short summary without a picture.</p>
+<p>In 1.6.1, Guess first also hides the answer in a text invitation. The <a href="https://tintype.ai/check">tintype.ai/check</a> link opens the online checker. The link contains no photo or score. People see the picture only if you share it separately or include it on the card.</p>
+<p>For a five-picture challenge, open <a href="https://tintype.ai/play">Beat Tintype</a>. The short link on a scorecard identifies only the public round. Friends can play in a browser or tap Open in Tintype on iPhone. Earlier invitations still work. The browser saves game progress separately for each site.</p>
 <h2 id="links">Why does a link show a different picture?</h2>
 <p>In Tintype, tap <strong>Check a link</strong> and paste a public HTTPS link. Check the site name before tapping <strong>Load and check</strong> or pressing <strong>Go</strong>. Loading a link contacts the website and may also contact a separate image host.</p>
 <p><strong>Linked image</strong> means a direct image download. A <strong>website preview</strong> can be a logo, video cover or first image in an album. Tintype only checks the displayed still. It cannot see a private post or scan an entire album or video.</p>
@@ -72,6 +78,8 @@
 <p>From a result in version 1.1 or later, tap <strong>Show evidence</strong>. A trusted signature confirms who signed the declaration and that it matches this file. The signer’s statement and the detector’s score can disagree. Many original files lack credentials. Screenshots and exports often lose them. The offline check uses bundled trust lists and skips online revocation checks.</p>
 <h2>What is Beat Tintype?</h2>
 <p>In 1.2 and later, play five public images in the app or open a shared round in a browser. Everyone faces the same saved predictions. These rounds deliberately include misses. The game stores guesses and a streak locally. Sharing a scorecard or link leaves the answers out. Rounds change at midnight UTC.</p>
+<p>In 1.6, open the chart in <strong>Beat Tintype</strong> for your personal results. Completed games from up to 31 saved rounds count. These statistics stay on your iPhone.</p>
+<p>Statistics sharing is paused in this version. Games played now stay on this iPhone. Your choice is saved. If you previously opted in, you can still turn it off in <strong>About Tintype → Statistics sharing</strong>. Read <a href="privacy.html">how game totals are handled</a>.</p>
 <h2>How do I check my own work?</h2>
 <p>In 1.3 or later, open <strong>Creator mode</strong> and choose how you made your originals. Select up to 25 pictures from the same source. Tintype checks them one at a time, skips identical files and separates edits and uncertain results. To report a disagreement, tap <strong>Review feedback</strong> on that picture, check the details and choose <strong>Send feedback</strong>. Each report is optional. Closing Creator mode clears the results.</p>
 <h2 id="copies">Why can a repost get a different score?</h2>
@@ -105,7 +113,7 @@
   <span>Tintype for iPhone · iOS 18 or later</span>
   <nav aria-label="More about Tintype">
     <a href="support.html#contact">Contact us</a>
-    <a href="https://cheesejaguar.github.io/tintype/">Online checker</a>
+    <a href="https://tintype.ai/">Online checker</a>
     <a href="https://github.com/cheesejaguar/tintype">Source on GitHub</a>
   </nav>
 </footer>

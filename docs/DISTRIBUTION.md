@@ -3,7 +3,7 @@
 ## Prebuilt CLI
 
 ```sh
-curl -fsSL https://cheesejaguar.github.io/tintype/install.sh | sh
+curl -fsSL https://tintype.ai/install.sh | sh
 tintype demo
 tintype detect --json photo.jpg
 tintype batch --json ./media > detections.jsonl
@@ -20,7 +20,7 @@ the digests compiled into the executable, and links the new binary into
 `~/.local/bin`. It runs without administrator privileges. For build
 provenance, verify a downloaded archive with
 `gh attestation verify tintype-macos-arm64.tar.gz --repo cheesejaguar/tintype`.
-Download and inspect [the installer](https://cheesejaguar.github.io/tintype/install.sh)
+Download and inspect [the installer](https://tintype.ai/install.sh)
 to run it as a local script.
 
 Set `TINTYPE_VERSION` to install a specific version and
@@ -28,7 +28,7 @@ Set `TINTYPE_VERSION` to install a specific version and
 The following installs the executable alone.
 
 ```sh
-curl -fsSL https://cheesejaguar.github.io/tintype/install.sh | sh -s -- --no-models
+curl -fsSL https://tintype.ai/install.sh | sh -s -- --no-models
 ```
 
 The installer retains previous versions under `~/.local/bin/.tintype/`.
@@ -41,7 +41,7 @@ Run the installer from PowerShell on Windows 10 or later, x86-64 or 32-bit
 x86.
 
 ```powershell
-irm https://cheesejaguar.github.io/tintype/install.ps1 | iex
+irm https://tintype.ai/install.ps1 | iex
 tintype demo
 tintype detect --json photo.jpg
 ```
@@ -60,7 +60,7 @@ The same environment variables apply: `TINTYPE_VERSION` pins a release and
 The following installs the executable alone.
 
 ```powershell
-& ([scriptblock]::Create((irm https://cheesejaguar.github.io/tintype/install.ps1))) -NoModels
+& ([scriptblock]::Create((irm https://tintype.ai/install.ps1))) -NoModels
 ```
 
 An update replaces the installation directory only after the new download

@@ -2,10 +2,10 @@
 
 ## Release page and demo
 
-Use [Tintype’s GitHub Pages site](https://cheesejaguar.github.io/tintype/) as the single destination for install, the sample, and the benchmarks. The site gives visitors the exact command to copy, a visible link to inspect the installer, and a link to the release assets. The same executable offers three entry points for a photo or video, a folder, and a self-hosted service.
+Use [Tintype’s website](https://tintype.ai/) as the single destination for install, the sample, and the benchmarks. The site gives visitors the exact command to copy, a visible link to inspect the installer, and a link to the release assets. The same executable offers three entry points for a photo or video, a folder, and a self-hosted service.
 
 ```sh
-curl -fsSL https://cheesejaguar.github.io/tintype/install.sh | sh
+curl -fsSL https://tintype.ai/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 tintype demo --device cpu
 tintype demo --device cpu --sensitive
@@ -20,7 +20,7 @@ With the shipped photo checkpoint on CPU, the default profile returns `likely-re
 For agent users, install the CLI first, then add the [Tintype Agent Skill](../skills/tintype/SKILL.md) to Claude Code and Codex ([other options](../README.md#agent-skill)).
 
 ```sh
-curl -fsSL https://cheesejaguar.github.io/tintype/install-skill.sh | sh
+curl -fsSL https://tintype.ai/install-skill.sh | sh
 ```
 
 Try “Use Tintype to screen `./incoming` for signs of AI generation and summarize what should be reviewed.” The skill guides the agent through local scoring and explains what the output can support.
@@ -57,7 +57,7 @@ Try “Use Tintype to screen `./incoming` for signs of AI generation and summari
 
 > Tintype screens AI photos and video locally. On 23,052 blind test images, it reached 88.5% recall at 1% false positives. Community Forensics reached 63.1%. Copy the install command and run the demo to reproduce a miss and see how the sensitive profile responds.
 >
-> https://cheesejaguar.github.io/tintype/
+> https://tintype.ai/
 
 ## Release order
 

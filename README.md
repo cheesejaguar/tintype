@@ -11,7 +11,7 @@
 [![Model: ViT-S/16, 22M parameters](https://img.shields.io/badge/model-ViT--S%2F16%20%C2%B7%2022M%20params-1baf7a)](#-how-it-works)
 [![GitHub stars](https://img.shields.io/github/stars/cheesejaguar/tintype?style=flat&color=898781)](https://github.com/cheesejaguar/tintype/stargazers)
 
-[Website](https://cheesejaguar.github.io/tintype/) · [Quick start](#-quick-start) · [Results](#-results) · [How it works](#-how-it-works) · [Use](#-use) · [Limits](#%EF%B8%8F-limits) · [Leaderboard](https://cheesejaguar.github.io/tintype/leaderboard.html) · [Benchmark](docs/BENCHMARK.md)
+[Website](https://tintype.ai/) · [Check a photo](https://tintype.ai/check) · [Beat Tintype](https://tintype.ai/play) · [Quick start](#-quick-start) · [Results](#-results) · [How it works](#-how-it-works) · [Use](#-use) · [Limits](#%EF%B8%8F-limits) · [Leaderboard](https://tintype.ai/leaderboard.html) · [Benchmark](docs/BENCHMARK.md)
 
 </div>
 
@@ -43,7 +43,7 @@ kind.
 ## 🚀 Quick start
 
 ```bash
-curl -fsSL https://cheesejaguar.github.io/tintype/install.sh | sh
+curl -fsSL https://tintype.ai/install.sh | sh
 tintype demo
 tintype detect photo.jpg clip.mp4
 ```
@@ -51,7 +51,7 @@ tintype detect photo.jpg clip.mp4
 On Windows, run this in PowerShell instead.
 
 ```powershell
-irm https://cheesejaguar.github.io/tintype/install.ps1 | iex
+irm https://tintype.ai/install.ps1 | iex
 tintype demo
 ```
 
@@ -78,13 +78,13 @@ Install the Tintype CLI above, then run this in a terminal to add the
 skill to Claude Code and Codex.
 
 ```sh
-curl -fsSL https://cheesejaguar.github.io/tintype/install-skill.sh | sh
+curl -fsSL https://tintype.ai/install-skill.sh | sh
 ```
 
 On Windows, use PowerShell.
 
 ```powershell
-irm https://cheesejaguar.github.io/tintype/install-skill.ps1 | iex
+irm https://tintype.ai/install-skill.ps1 | iex
 ```
 
 The command installs or updates [the same skill file](skills/tintype/SKILL.md)
@@ -95,7 +95,7 @@ or `$tintype` in Codex.
 
 To install for just one agent, replace the last `sh` with
 `sh -s -- claude-code` or `sh -s -- codex`. In PowerShell, run
-`& ([scriptblock]::Create((irm https://cheesejaguar.github.io/tintype/install-skill.ps1))) -Agent codex`
+`& ([scriptblock]::Create((irm https://tintype.ai/install-skill.ps1))) -Agent codex`
 or use `-Agent claude-code`.
 
 ### Inspect an embedded Content Credential
@@ -122,7 +122,7 @@ Tintype is compared with released open-weight detectors:
 [Community Forensics](https://github.com/JeongsooP/Community-Forensics) for
 photos and
 [WaveRep](https://github.com/grip-unina/WaveRep-SyntheticVideoDetection) for
-video. The [leaderboard](https://cheesejaguar.github.io/tintype/leaderboard.html)
+video. The [leaderboard](https://tintype.ai/leaderboard.html)
 adds GPTTrace, SwinV2 and 14 more photo detectors. The charts and default-threshold table below use *blind batches*
 scored after the configuration and protocol were committed. Each system
 runs at its shipped threshold.

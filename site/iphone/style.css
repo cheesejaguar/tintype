@@ -73,3 +73,5 @@ li::marker { color: var(--red); font-weight: 600; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .pair img { display: block; width: 100%; height: auto; border-radius: 10% / 4.6%; border: 1px solid var(--rule); box-shadow: 0 .5rem 1.4rem #0001; }
 @media (max-width: 46rem) { .demo { grid-template-columns: auto; } }
+
+.game-example { display: block; width: min(100%, 15rem); justify-self: center; }

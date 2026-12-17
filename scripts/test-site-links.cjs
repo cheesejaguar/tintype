@@ -1,0 +1,132 @@
+#!/usr/bin/env node
+// Local synthetic checks for both deployments. Intercept every resource before
+// opening either origin. Never send test files, reports or receipts to a service.
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const site = path.resolve(__dirname, '../site');
+const publicSite = 'https://tintype.ai/';
+const legacy = 'https://cheesejaguar.github.io/tintype/';
+const check = publicSite + 'check';
+
+async function test(browser) {
+  const page = await browser.newPage({ reducedMotion: 'reduce', serviceWorkers: 'block' });
+  const $ = (selector) => page.locator(selector);
+  const errors = [];
+  const traffic = [];
+  page.setDefaultTimeout(5000);
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(() => {
+    window.shared = [];
+    Object.defineProperty(navigator, 'share', { configurable: true, writable: true,
+      value: async (payload) => window.shared.push(payload) });
+    Object.defineProperty(navigator, 'clipboard', { configurable: true,
+      value: { writeText: async (text) => window.shared.push(text) } });
+  });
+
+  await page.route('**/*', async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const root = [publicSite, legacy].find((prefix) => url.href.startsWith(prefix));
+    if (root && request.method() === 'GET') {
+      const relative = url.pathname.slice(new URL(root).pathname.length);
+      const file = path.resolve(site, relative || 'index.html');
+      if (file.startsWith(site + path.sep)) return route.fulfill({ path: file });
+    }
+    const headers = {
+      'Access-Control-Allow-Origin': new URL(page.url()).origin,
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    };
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    traffic.push(url.href);
+    if (request.headers().referer || request.headers().cookie) errors.push('Leaked cross-site state');
+    const json = (value, status = 200) => route.fulfill({ headers, status, json: value });
+    if (url.pathname === '/health') return json({ version: '0.6.0' });
+    if (url.pathname === '/v1/detect') return json({ score: .87, verdict: 'ai-generated', views: 6 });
+    if (url.pathname === '/v1/misses/config') return json({
+      feedback_enabled: true, images_enabled: true, consent_version: '2026-12-12',
+      max_bytes: 10000000, max_pixels: 50000000,
+    });
+    if (url.pathname === '/v1/misses') {
+      if (!request.headers()['content-type']?.startsWith('application/json')) return route.abort();
+      return json({ id: request.postDataJSON().id, received: true }, 202);
+    }
+    if (url.pathname.endsWith('/delete')) return json({ deleted: true });
+    errors.push('Unexpected request: ' + url.href);
+    return route.abort();
+  });
+
+  const photo = { name: 'private.png', mimeType: 'image/png',
+    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64') };
+  for (const [root, width] of [[publicSite, 320], [legacy, 1280]]) {
+    traffic.length = 0;
+    await page.setViewportSize({ width, height: 820 });
+    await page.goto(root + '?private=discard#try');
+    const attrs = await $('#demo').evaluate((el) => ({ ...el.dataset }));
+    const { endpoint, misses, brandedEndpoint, brandedMisses } = attrs;
+    assert.notEqual(brandedEndpoint, endpoint);
+    assert.notEqual(brandedMisses, misses);
+    const [scan, reports] = root === publicSite ? [brandedEndpoint, brandedMisses] : [endpoint, misses];
+    assert.match(scan, /^https:\/\/[a-z0-9.-]+\.run\.app\/v1\/detect$/);
+    assert.match(reports, /^https:\/\/[a-z0-9.-]+\.run\.app\/v1\/misses$/);
+    await $('#demo-file').setInputFiles(photo);
+    await $('#demo-result').waitFor();
+    await page.waitForFunction(() => document.getElementById('demo-preview').naturalWidth === 1);
+    const share = $('#share-checker');
+    await share.press('Enter');
+    assert.deepEqual(await page.evaluate(() => window.shared), [{ title: 'Tintype AI Image Detector', url: check }]);
+    await page.evaluate(() => {
+      navigator.share = async () => { throw new DOMException('Dismissed', 'AbortError'); };
+    });
+    await share.press('Space');
+    assert.equal(await $('#share-status').textContent(), '');
+    assert.equal(await page.evaluate(() => window.shared.length), 1);
+    await page.evaluate(() => { navigator.share = undefined; });
+    await share.click();
+    assert.equal(await page.evaluate(() => window.shared[1]), check);
+    await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw new Error('Denied'); }; });
+    await share.click();
+    assert.ok((await $('#share-status').textContent()).includes(check));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.deepEqual(traffic, [new URL('/health', scan).href, scan]);
+    await $('#report-toggle').click();
+    await $('input[name="label"][value="real"]').check();
+    await page.waitForFunction(() => !document.getElementById('feedback-submit').disabled);
+    assert.equal(await $('#feedback-image').isVisible(), false);
+    await $('#feedback-submit').click();
+    await $('#feedback').waitFor({ state: 'hidden' });
+    assert.deepEqual(traffic.slice(2), [reports + '/config', reports]);
+    assert.equal(await $('.check-facts a[href="https://tintype.ai/play"]').count(), 1);
+  }
+
+  const old = { id: '20261201-' + 'a'.repeat(32), day: '2026-12-01', token: 'b'.repeat(32) };
+  await page.evaluate((r) => localStorage.setItem('tintype.receipts', JSON.stringify([r])), old);
+  await page.goto(publicSite + '#contribute');
+  assert.equal(await $('#receipts-list li').count(), 0);
+  await $('#contribute a[href="' + legacy + '#contribute"]').click();
+  await $('#receipts-list button').click();
+  await $('#receipts-list button').waitFor({ state: 'hidden' });
+  assert.equal(traffic.at(-1), new URL('/v1/contributions/' + old.id + '/delete', await $('#demo').getAttribute('data-endpoint')).href);
+
+  // During rollout a cached GitHub Pages document can load the new script
+  // before it has any of the share controls.
+  const previous = (await fs.readFile(path.join(site, 'index.html'), 'utf8'))
+    .replace(/^.*id="share-(?:checker|status|hint)".*$/gm, '');
+  await page.route(legacy, (route) => route.fulfill({ contentType: 'text/html', body: previous }));
+  await page.goto(legacy);
+  await page.reload();
+  assert.equal(await $('#share-checker').count(), 0);
+  assert.equal(await $('#demo-file').isEnabled(), true);
+  await $('#demo-file').setInputFiles(photo);
+  await $('#demo-result').waitFor();
+  assert.deepEqual(errors, []);
+  console.log('Branded and legacy routing, share privacy, cancellation, copy fallback, image-free feedback and original receipt access passed.');
+}
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.TINTYPE_CHROMIUM });
+  try { await test(browser); } finally { await browser.close(); }
+})().catch((error) => { console.error(error); process.exitCode = 1; });

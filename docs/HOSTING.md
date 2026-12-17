@@ -1,7 +1,7 @@
 # Hosting Tintype on Cloud Run
 
 This guide reproduces the hosted deployment: a token-protected API and the
-public demo behind the [website's checker](https://cheesejaguar.github.io/tintype/#try),
+public demo behind the [website's checker](https://tintype.ai/check),
 as two Cloud Run services built from one image. It contains no project IDs,
 URLs of the private API or secrets; replace the shell variables with your own.
 
@@ -33,10 +33,14 @@ region, so image pulls are free.
 ```sh
 PROJECT=your-project-id
 REGION=us-central1
-SITE_ORIGIN=https://cheesejaguar.github.io   # the website that embeds the demo
+SITE_ORIGIN=https://tintype.ai   # replace with the exact origin of your own frontend
 IMAGE=$REGION-docker.pkg.dev/$PROJECT/tintype/tintype:$(git rev-parse --short HEAD)
 gcloud config set project "$PROJECT"
 ```
+
+Each checker accepts one browser origin. Keep the previous GitHub Pages
+origin on its own endpoint for existing users and their saved removal keys.
+See [website routing](WEBSITE.md#public-links-and-hosting) before changing a live service.
 
 ## 1. Enable services and build the image
 

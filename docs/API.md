@@ -212,7 +212,7 @@ Media decoding runs in-process. When an HTTP request times out or disconnects, t
 
 ## Public demo mode
 
-`tintype serve --demo` runs a public demo: anyone may call it without a token, and limits that cannot be turned off protect the host. It is how the [website's checker](https://cheesejaguar.github.io/tintype/#try) runs; the [hosting guide](HOSTING.md) covers its deployment on Cloud Run.
+`tintype serve --demo` runs a public demo: anyone may call it without a token, and limits that cannot be turned off protect the host. It is how the [website's checker](https://tintype.ai/check) runs; the [hosting guide](HOSTING.md) covers its deployment on Cloud Run.
 
 ```sh
 tintype serve --demo --demo-origin https://example.org --bind 0.0.0.0:8080 --device cpu

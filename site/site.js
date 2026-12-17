@@ -92,8 +92,13 @@ if (install && tablist) {
 
 // The checker: one photo to the hosted endpoint, sent as the original file.
 const demo = document.getElementById('demo');
-if (demo?.dataset.endpoint) {
-  const endpoint = demo.dataset.endpoint;
+// Each Google service permits one exact browser origin. Keep the GitHub Pages
+// endpoints for existing visits, including receipts bound to that origin.
+const branded = location.origin === 'https://tintype.ai';
+const publicWebsite = branded || location.origin === 'https://cheesejaguar.github.io';
+const endpoint = branded ? demo?.dataset.brandedEndpoint : demo?.dataset.endpoint;
+const misses = branded ? demo?.dataset.brandedMisses : demo?.dataset.misses;
+if (endpoint) {
   const maxBytes = Number(demo.dataset.maxBytes);
   const consentVersion = demo.dataset.consent;
   const $ = (id) => document.getElementById(id);
@@ -120,7 +125,6 @@ if (demo?.dataset.endpoint) {
   const feedbackStatus = $('feedback-status');
   const types = ['image/jpeg', 'image/png', 'image/webp'];
 
-  const misses = demo.dataset.misses;
   const request = { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', redirect: 'error' };
   let current = null;
   let previewUrl = null;
@@ -245,6 +249,7 @@ if (demo?.dataset.endpoint) {
             !(response.status === 404 && data?.error?.code === 'not_found')) return false;
         localStorage.setItem(legacyKey, JSON.stringify(legacyReceipts().filter((r) => r?.id !== id)));
       } else {
+        if (!misses) return false;
         const { response } = await postJSON(misses + '/' + id + '/delete', { token });
         if (response.status !== 204) return false;
         localStorage.removeItem(receiptPrefix + id);
@@ -295,6 +300,9 @@ if (demo?.dataset.endpoint) {
   window.addEventListener('storage', showReceipts);
 
   const show = (state) => {
+    // A browser may still have the old GitHub Pages markup during rollout.
+    const shareStatus = $('share-status');
+    if (shareStatus) shareStatus.textContent = '';
     frame.dataset.state = state;
     form.hidden = state !== 'empty';
     print.hidden = state === 'empty';
@@ -345,7 +353,7 @@ if (demo?.dataset.endpoint) {
     $('demo-score').textContent = `Score ${data.score.toFixed(3)} · photos above 0.500 are flagged`;
     $('demo-explain').textContent = 'At this setting, Tintype flagged 1.2% of real photos and missed 6.6% of AI-generated ones on its ninth photo batch. Resized, re-saved or screenshotted copies are harder to judge.';
     current = { file, data, prediction: flagged ? 'ai' : 'real', model: data.model_version ?? version };
-    toggle.hidden = false;
+    toggle.hidden = !misses;
     reportResponse.textContent = '';
     $('report-receipt').hidden = true;
     gauge.style.setProperty('--score', '0');
@@ -416,7 +424,8 @@ if (demo?.dataset.endpoint) {
     const config = report?.config;
     const score = current?.data.score;
     const pixels = preview.naturalWidth * preview.naturalHeight;
-    return config?.feedback_enabled === true && config.images_enabled === true &&
+    // Neither public website participates in the private iPhone photo pilot.
+    return !publicWebsite && config?.feedback_enabled === true && config.images_enabled === true &&
       config.consent_version === consentVersion &&
       Number.isSafeInteger(config.max_bytes) && current.file.size <= config.max_bytes &&
       Number.isSafeInteger(config.max_pixels) && pixels > 0 && pixels <= config.max_pixels &&
@@ -455,7 +464,7 @@ if (demo?.dataset.endpoint) {
   feedback.addEventListener('change', updateReport);
   toggle.addEventListener('click', async () => {
     if (report) return cancelReport();
-    if (!current || toggle.hidden) return;
+    if (!misses || !current || toggle.hidden) return;
     const session = {};
     report = session;
     for (const radio of feedback.querySelectorAll('input[name="label"]')) {
@@ -588,6 +597,29 @@ if (demo?.dataset.endpoint) {
   showReceipts();
   show('empty');
   say('');
+}
+
+// Share only a fixed invitation. A URL derived from location could contain
+// referral parameters. The share payload never needs access to a scan.
+const shareChecker = document.getElementById('share-checker');
+if (shareChecker) {
+  const shareStatus = document.getElementById('share-status');
+  const url = shareChecker.dataset.url;
+  if (!navigator.share) shareChecker.textContent = 'Copy checker link';
+  shareChecker.hidden = false;
+  shareChecker.addEventListener('click', async () => {
+    shareStatus.textContent = '';
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'Tintype AI Image Detector', url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        shareStatus.textContent = 'Checker link copied.';
+      }
+    } catch (error) {
+      if (error?.name !== 'AbortError') shareStatus.textContent = 'Copy this link to share the checker: ' + url;
+    }
+  });
 }
 
 // Keep links to the sample, API and contribution manager working when folded.

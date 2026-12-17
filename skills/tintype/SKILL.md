@@ -17,13 +17,13 @@ the CLI installer and explain that the bundled checkpoints are
 CC BY-NC-SA 4.0. Follow the user's environment rules for installing tools.
 
 ```sh
-curl -fsSL https://cheesejaguar.github.io/tintype/install.sh | sh
+curl -fsSL https://tintype.ai/install.sh | sh
 ```
 
 On Windows, use the PowerShell installer instead.
 
 ```powershell
-irm https://cheesejaguar.github.io/tintype/install.ps1 | iex
+irm https://tintype.ai/install.ps1 | iex
 ```
 
 Use local paths supplied by the user. For a chat attachment, use the original

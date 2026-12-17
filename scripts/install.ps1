@@ -1,10 +1,10 @@
 # Tintype installer for Windows (x86-64 and 32-bit x86).
 #
-#   irm https://cheesejaguar.github.io/tintype/install.ps1 | iex
+#   irm https://tintype.ai/install.ps1 | iex
 #
 # Executable only, without the model weights:
 #
-#   & ([scriptblock]::Create((irm https://cheesejaguar.github.io/tintype/install.ps1))) -NoModels
+#   & ([scriptblock]::Create((irm https://tintype.ai/install.ps1))) -NoModels
 #
 # TINTYPE_VERSION=v0.2.0 pins a release. TINTYPE_INSTALL_DIR sets the
 # installation directory (default %LOCALAPPDATA%\Programs\tintype).

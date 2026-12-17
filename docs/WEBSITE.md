@@ -1,12 +1,50 @@
 # The website
 
-The [public site](https://cheesejaguar.github.io/tintype/) introduces
+The [public site](https://tintype.ai/) introduces
 Tintype's nonprofit work, invites funding and offers a free photo checker.
-GitHub Pages serves [site/](../site/) directly. No build step is required.
+Cloudflare serves a reviewed copy of [site/](../site/) on tintype.ai. GitHub
+Pages publishes a separate copy at the original address. Publishing Pages
+alone does not update the Cloudflare copy. For every site or model release,
+coordinate both deployments with the iOS project’s link owner. Run its
+`scripts/play/stage.mjs` against the shipping site checkout, check the staged
+worker with `scripts/game/edge-test.mjs`, deploy the verified static bundle
+through the Cloudflare CLI, then verify the homepage, scripts, iPhone
+notices and game links at both origins. Keep the old Pages endpoint live.
 
 - [Product and audiences](../PRODUCT.md) and [design system](../DESIGN.md)
 - [Consent, storage and the flow of a visit](CONTRIBUTIONS.md)
 - [Public checker API](API.md#public-demo-mode) and [hosting](HOSTING.md)
+
+## Public links and hosting
+
+Use [tintype.ai](https://tintype.ai/) for published links, structured data,
+social previews, the sitemap and installer commands. The homepage and legal
+pages use relative asset paths so the GitHub Pages copy can still run at
+`/tintype/`. Keep the four installer files served by the Pages workflow
+available at the domain root and check their bytes before publicizing them.
+
+- [Check a photo](https://tintype.ai/check) leads to `/#try`. The checker
+  shares this fixed URL, without copying the current page query, image,
+  result, source or receipt. A canceled share leaves the clipboard alone.
+- [Beat Tintype](https://tintype.ai/play) opens the daily game.
+  `https://tintype.ai/g/{id}` identifies a public round. Keep the legacy
+  game host available for invitations from older versions.
+- Scanner uploads and feedback go straight to Google Cloud Run. The browser
+  selects the endpoints in `data-branded-endpoint` and `data-branded-misses`
+  only on the exact `https://tintype.ai` origin. The existing Pages site and
+  local preview use `data-endpoint` and `data-misses`. Each service allows the
+  matching origin. Verify preflight with synthetic requests for each pair.
+  The two `web` revision tags serve only the branded origin. Preserve the
+  original untagged targets for Pages and shipped apps. On updates, check
+  both revision tags, current images and origins before shifting traffic.
+  Never route traffic to “latest” by assumption. Keep image intake disabled
+  for the web feedback endpoint.
+  Keep the site's runtime, credentials and quota enforcement off the static
+  site.
+- Browser storage is origin-specific. The
+  [GitHub Pages receipt manager](https://cheesejaguar.github.io/tintype/#contribute)
+  must open on the original site. Never redirect it to the new domain, export
+  keys in the URL or exchange local storage between hosts.
 
 ## Homepage
 
@@ -74,34 +112,26 @@ the terms, the privacy notice and both services aligned.
    Offer corrections that differ from the verdict, including partial edits.
    Only AI-generated corrections offer a generator selector. **Send feedback**
    submits a small JSON report. The service retains aggregate counts.
-4. **Offer an image only when enabled.** Require the current consent version,
-   size limits, a decisive result (below 0.4 or above 0.6), an unedited
-   correction label and explicit US adult creator and permissions checks.
-   Clear both checkboxes when switching photos or closing the form.
-   **Send image and feedback** rechecks availability and uploads a second
-   copy under a generic filename. The reporting service strips embedded metadata in memory.
-   Do not enable image intake until both Google screening services and
-   incident procedures are in place.
-5. **Manage contributions.** Save a random ID, date and private removal
-   token in local storage before sending an image. If storage fails, keep
-   feedback without an image available. Retain the key on uncertain
-   delivery. **My contributions** can withdraw images even during an
-   intake pause. It can still remove legacy crops. Unreviewed images
-   expire after 30 days, approved images within 730 days of submission,
-   subject to legal holds. Never publish the images.
+4. **Keep corrections image-free.** Neither public website offers a photo
+   attachment for feedback, even if a service advertises that capability.
+   The iPhone app has its own consent flow and [policy](../site/iphone/privacy.html).
+   Simulate any changes to the browser contribution flow on local fixtures only.
+5. **Manage contributions.** Keep legacy keys available until the service
+   confirms removal. **My contributions** can still withdraw earlier crops
+   while new intake is disabled. Never publish contributions or removal keys.
 
 ## Tintype for iPhone
 
 The iPhone link opens a self-contained set of static pages. The app runs the
-photo detector on the phone. Both clients use the same optional reporting
-service and retention policy. Keep the links between the two privacy notices
+photo detector on the phone. Each client explains its optional reporting
+flow and retention policy. Keep the links between the two privacy notices
 visible. The iPhone pages do not run `site.js`.
 
 | App Store field | Published path |
 | --- | --- |
-| Marketing URL | [iPhone overview](https://cheesejaguar.github.io/tintype/iphone/) |
-| Support URL | [iPhone support](https://cheesejaguar.github.io/tintype/iphone/support.html) |
-| Privacy Policy URL | [iPhone privacy](https://cheesejaguar.github.io/tintype/iphone/privacy.html) |
+| Marketing URL | [iPhone overview](https://tintype.ai/iphone/) |
+| Support URL | [iPhone support](https://tintype.ai/iphone/support.html) |
+| Privacy Policy URL | [iPhone privacy](https://tintype.ai/iphone/privacy.html) |
 
 The iPhone release includes these same files. To refresh them from that
 checkout, run `python3 scripts/site.py --website /path/to/tintype` there.
@@ -117,7 +147,7 @@ clear on all sides. Keep the credit in each footer.
 
 ## Detector leaderboard
 
-The [leaderboard](https://cheesejaguar.github.io/tintype/leaderboard.html)
+The [leaderboard](https://tintype.ai/leaderboard.html)
 has a table per photo set, a speed comparison and a model directory.
 Link to a cohort with `?split=blind`, or use `?view=speed` and `?view=models`.
 The static tables work without JavaScript. The browser adds sorting, a name
@@ -211,7 +241,12 @@ narrow layouts. Set `TINTYPE_CHROMIUM` to use an existing Chromium binary.
 
 ```sh
 node scripts/test-site-misses.cjs
+node scripts/test-site-links.cjs
 ```
+
+The link suite intercepts both public origins. It uses a generated PNG and
+synthetic receipts, checks share and copy behavior and confirms each browser
+origin uses its own endpoints. It makes no external calls.
 
 Add `--host 0.0.0.0` to the site script to preview from a phone on the
 same network. The checker above only allows requests from the localhost

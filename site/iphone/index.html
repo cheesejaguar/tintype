@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tintype AI Image Detector for iPhone | Check photos offline</title>
 <meta name="description" content="Check a photo for signs of AI generation on your iPhone. Choose a photo or share it from another app. Free, with no sign-in or scan history.">
-<link rel="canonical" href="https://cheesejaguar.github.io/tintype/iphone/">
+<link rel="canonical" href="https://tintype.ai/iphone/">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/png" href="assets/icon.png">
 <link rel="apple-touch-icon" href="assets/icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Tintype AI Image Detector for iPhone | Check photos offline">
 <meta property="og:description" content="Check a photo for signs of AI generation on your iPhone. Choose a photo or share it from another app. Free, with no sign-in or scan history.">
-<meta property="og:url" content="https://cheesejaguar.github.io/tintype/iphone/">
-<meta property="og:image" content="https://cheesejaguar.github.io/tintype/iphone/assets/landscape.png">
+<meta property="og:url" content="https://tintype.ai/iphone/">
+<meta property="og:image" content="https://tintype.ai/iphone/assets/landscape.png">
 <meta property="og:image:width" content="880">
 <meta property="og:image:height" content="660">
 <meta property="og:image:alt" content="An AI-generated landscape with a little house and a red door">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "Tintype AI Image Detector", "operatingSystem": "iOS 18 or later", "applicationCategory": "UtilitiesApplication", "url": "https://cheesejaguar.github.io/tintype/iphone/", "downloadUrl": "https://apps.apple.com/app/id6846359587", "image": "https://cheesejaguar.github.io/tintype/iphone/assets/icon.png", "softwareHelp": "https://cheesejaguar.github.io/tintype/iphone/support.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "Tintype AI Image Detector", "operatingSystem": "iOS 18 or later", "applicationCategory": "UtilitiesApplication", "url": "https://tintype.ai/iphone/", "downloadUrl": "https://apps.apple.com/app/id6846359587", "image": "https://tintype.ai/iphone/assets/icon.png", "softwareHelp": "https://tintype.ai/iphone/support.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,6 +32,7 @@
     <h1>Is this photo <em>AI?</em></h1>
     <p>Tintype looks for signs of AI generation on your iPhone. Checking a photo keeps it on your device.</p>
     <p>Free, with no account or daily limit. Requires iOS 18 or later.</p>
+    <p>Can you spot AI images? <a href="https://tintype.ai/play">Play Beat Tintype</a> in your browser. Try five pictures and compare your guesses with the detector’s answers.</p>
     <div class="app-links">
       <a href="https://apps.apple.com/app/id6846359587"><img src="assets/app-store.svg" width="156" height="52" alt="Download on the App Store"></a>
       <a href="support.html#photos">How to check a photo <span aria-hidden="true">→</span></a>
@@ -49,23 +50,32 @@
 </div>
 <section class="demo" id="example">
   <div>
-    <h2>Same picture.<br>Different scores.</h2>
-    <p>Both pictures show the same AI-generated landscape. In this run, the original scored <strong>0.867</strong>. Resizing it lowered the score to <strong>0.289</strong>, below the detector’s cutoff.</p>
-    <p>The smaller copy slipped through. A low score can’t prove a camera took a photo. A high score can also be wrong.</p>
-    <p>Tap <strong>Try a sample</strong> in Tintype to run both checks. Scores can vary by device.</p>
+    <h2>What changes when you <em>resize?</em></h2>
+    <p>Both pictures show the same AI-generated landscape. In this 1.6.1 preview, the original scored <strong>0.998</strong>. The smaller copy scored <strong>0.417</strong>, which Tintype labels inconclusive.</p>
+    <p>Resizing can erase fine detail. A low score alone can’t prove a camera took a photo, and a high score can also be wrong.</p>
+    <p>Tap <strong>Try a sample</strong> in Tintype to run both checks. Scores can vary by detector version and device.</p>
     <a href="support.html#score">Understand your result <span aria-hidden="true">→</span></a>
   </div>
   <div class="pair">
-    <a href="assets/02-Original.png"><img loading="lazy" src="assets/02-Original.png" width="1320" height="2868" alt="View full screenshot of the original sample. Likely AI-generated, score 0.867."></a>
-    <a href="assets/03-Resized.png"><img loading="lazy" src="assets/03-Resized.png" width="1320" height="2868" alt="View full screenshot of the resized sample. Little sign of AI, score 0.289."></a>
+    <a href="assets/02-Original.png"><img loading="lazy" src="assets/02-Original.png" width="1206" height="2622" alt="View full screenshot of the original sample. Likely AI-generated, score 0.998."></a>
+    <a href="assets/03-Resized.png"><img loading="lazy" src="assets/03-Resized.png" width="1206" height="2622" alt="View full screenshot of the resized sample. Inconclusive, score 0.417."></a>
   </div>
+</section>
+<section class="demo" id="play">
+  <div>
+    <h2>Can you <em>beat Tintype?</em></h2>
+    <p>Look closely at five pictures. Which ones came from a camera? Each daily round includes at least one that fooled the detector.</p>
+    <p>Play now in a browser. In the 1.6.1 iPhone beta you can swipe left for AI or right for Real, then share a scorecard. Each invitation links to the same five pictures without revealing the answers.</p>
+    <div class="app-links"><a href="https://tintype.ai/play">Play today’s five <span aria-hidden="true">→</span></a></div>
+  </div>
+  <div class="pair game-example"><a href="assets/game.png"><img loading="lazy" src="assets/game.png" width="1206" height="2622" alt="Beat Tintype on iPhone. A pomegranate hangs from a branch. The player can choose AI-generated or Real."></a></div>
 </section>
 </main>
 <footer>
   <span>Tintype for iPhone · iOS 18 or later</span>
   <nav aria-label="More about Tintype">
     <a href="support.html#contact">Contact us</a>
-    <a href="https://cheesejaguar.github.io/tintype/">Online checker</a>
+    <a href="https://tintype.ai/">Online checker</a>
     <a href="https://github.com/cheesejaguar/tintype">Source on GitHub</a>
   </nav><small>Apple, the Apple logo and iPhone are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc.</small>
 </footer>
