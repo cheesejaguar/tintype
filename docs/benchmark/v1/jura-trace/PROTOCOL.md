@@ -59,3 +59,13 @@ Count unsupported formats and unavailable AI checks as errors.
 Use sorted SHA-256 plus extension, two interleaved shards, with duplicate
 paths for identical bytes joined back to their original manifest rows.
 No score inspection before completion. Partial output is never a ranking.
+
+## Recovery at 12:16 Pacific
+
+Job 3808 stopped on a combined mode, hash and degraded-service check after
+18 completed files. The unsuccessful response was discarded without a
+score. Resume only rows with no saved answer. Separate the checks so that
+a wrong mode or digest still halts, and log a degraded result as an error
+as for an unavailable AI check. No change to any valid decision. The
+second shard still has the original code until its next start. No aggregate
+or individual detector scores were examined for this repair.

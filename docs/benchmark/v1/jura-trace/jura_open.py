@@ -106,7 +106,10 @@ def server(port):
 
 def extract(msg,digest):
     d = msg['data']
-    assert d['mode']=='deep' and d['inputSha256']==digest and not msg['degraded']
+    assert d['mode']=='deep', 'mode changed'
+    assert d['inputSha256']==digest, 'input digest changed'
+    if msg['degraded']:
+        return {'error':'degraded response'}
     ai,clip = d.get('deepfakeResult'),d.get('clipResult')
     if not ai or not clip or not ai['classifierAvailable'] or not clip['univfdAvailable']:
         return {'error':'no complete AI check'}
