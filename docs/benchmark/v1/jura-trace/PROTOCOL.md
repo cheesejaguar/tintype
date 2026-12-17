@@ -41,3 +41,21 @@ FP, TN, FN, precision, recall, F1, FPR, recall at 1% FPR, AUROC with half
 credit for ties and uncertainty. Reproduce known open control results before
 reading. Publish aggregate evidence only. No timing claim or comparison of
 the publisher's in-house metrics to TPB. No deployment from this protocol.
+
+## Interface freeze before any open scores
+
+Darkroom jobs 3804 and 3805 used only the signed application's bundled
+practice files. The archive and the five B2 files match the published
+digests. The GBM digest starts with 512def7ec62c. Apple M6, macOS,
+Apple Silicon app with the bundled CLI, local ephemeral server and model
+runtime. The server is restricted to local connections. Deep mode, API 1.0.
+The two camera runs agreed. The generated example returned synthetic and
+the camera and resaved examples returned authentic. In deepfakeResult the
+threshold metadata specifies **above 0.66** for the blended synthetic verdict.
+Use that returned verdict, counting inconclusive as no flag. Map the
+continuous score x to 0.5 + (x − 0.66)/2 and preserve the verdict at a
+rounded boundary. Fail closed on a version change or a service failure.
+Count unsupported formats and unavailable AI checks as errors.
+Use sorted SHA-256 plus extension, two interleaved shards, with duplicate
+paths for identical bytes joined back to their original manifest rows.
+No score inspection before completion. Partial output is never a ranking.
