@@ -85,6 +85,7 @@ tbody td[aria-label="Unavailable"] { color: var(--secondary); font-weight: 400; 
 .board:not(#models) tr > :nth-child(n+4), .board:not(#models) tbody td:nth-child(3) { text-align: right; }
 .board:not(#models) tr > :nth-child(n+4) button { justify-content: flex-end; }
 #speed th:nth-child(3) { text-align: right; }
+#speed tbody td:last-child { font-family: var(--sans); }
 #models td:not(:nth-child(3)) { font-family: var(--sans); }
 #models tbody th a { color: inherit; text-decoration-thickness: 1px; }
 #models a:focus-visible { outline-offset: 1px; }

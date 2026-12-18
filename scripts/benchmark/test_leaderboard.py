@@ -121,6 +121,25 @@ class LeaderboardTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     render(self.data)
 
+    def test_timing_device_and_process_peak(self):
+        run = self.data["speed"]["runs"][0]
+        score = run["scores"]["tintype"]
+        score.update(ms=[215.001, 208.0, 200.0], device="gpu+cpu", peakMB=120.3)
+        row = Results(render(self.data)).rows["speed", "tintype"]
+        self.assertEqual(row[2:], ["208.000", "4.81", "215.001", "208.000", "200.000",
+                                   "2,000", "120.3", "GPU + CPU"])
+        score.update(device="app", peakMB=None)
+        self.assertEqual(Results(render(self.data)).rows["speed", "tintype"][-2:], ["-", "App default"])
+        for invalid in ({"peakMB": 0}, {"peakMB": float("inf")}, {"device": "<script>"}):
+            with self.subTest(invalid=invalid):
+                run["scores"]["tintype"] = dict(score, **invalid)
+                with self.assertRaises(ValueError):
+                    render(self.data)
+        run["scores"]["tintype"] = score
+        run["memorySource"] = "file:///private"
+        with self.assertRaisesRegex(ValueError, "HTTPS"):
+            render(self.data)
+
     def test_invalid_bounds(self):
         score = self.open_run["scores"]["gpttrace"]
         for key, value in (("tp", self.open_run["positive"] + 1), ("fp", -1),

@@ -13,7 +13,7 @@ protected pairs. Treat the four new sample sizes as planning targets.
 
 | Cohort | Images | Missing pairs | Action |
 | --- | ---: | ---: | --- |
-| TPB v1 `open` | 24,961 | 1 | [First 18](v1/leaderboard-open/RESULT.md) and [Jura Trace](v1/jura-trace/RESULT.md) complete. SimLBR waits for access to its DINOv3 backbone. |
+| TPB v1 `open` | 24,961 | 1 | [First 18](v1/leaderboard-open/RESULT.md) and [Jura Trace](v1/jura-trace/RESULT.md) complete. Access to SimLBR’s DINOv3 backbone is approved. Its accuracy row requires a separate open comparison. |
 | TPB v1 `blind` | 23,843 | 2 | [Done for 18](v1/leaderboard-blind/RESULT.md), once each. Any further scoring needs a new approval. |
 | `modern` | 20,000 | 20 | Register 2025–26 generators and matched authentic controls. |
 | `social` | 15,000 | 20 | Pair originals with resizes and recompressions for both classes. Record the pipeline and group copies by parent. |
@@ -37,8 +37,10 @@ reporting results.
 4. **New cohorts.** Establish manifests, labels and permissions first.
    Include Tintype, GPTTrace, Community Forensics and SwinV2 alongside the
    16 additions. Use one immutable manifest per cohort for all detectors.
-5. **Resources.** Plan a separate matched run for the eleven untimed detectors
-   alongside reference systems. Record loading, decoding, warm-up, batch size,
+5. **Resources.** Add the [SimLBR timing](v1/speed/simlbr/RESULT.md) to
+   the original nine M6 rows. Complete the [nine detectors in two groups](v1/speed/leaderboard-nine/PROTOCOL.md)
+   and [Jura Trace](v1/speed/jura-trace/PROTOCOL.md) using separate matched
+   controls. Record loading, decoding, warm-up, batch size,
    backend, precision, OS, hardware, concurrent load, sample coverage, peak
    memory definition and weight bytes including required backbones. Keep each
    hardware series separate. The existing Apple M6 medians use Tintype v0.6.0.
