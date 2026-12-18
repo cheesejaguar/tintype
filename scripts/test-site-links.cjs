@@ -16,6 +16,8 @@ async function test(browser) {
   const $ = (selector) => page.locator(selector);
   const errors = [];
   const traffic = [];
+  const positive = { score: .87, verdict: 'ai-generated', views: 6 };
+  let detection = positive;
   page.setDefaultTimeout(5000);
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => {
@@ -45,7 +47,7 @@ async function test(browser) {
     if (request.headers().referer || request.headers().cookie) errors.push('Leaked cross-site state');
     const json = (value, status = 200) => route.fulfill({ headers, status, json: value });
     if (url.pathname === '/health') return json({ version: '0.6.0' });
-    if (url.pathname === '/v1/detect') return json({ score: .87, verdict: 'ai-generated', views: 6 });
+    if (url.pathname === '/v1/detect') return json(detection);
     if (url.pathname === '/v1/misses/config') return json({
       feedback_enabled: true, images_enabled: true, consent_version: '2026-12-12',
       max_bytes: 10000000, max_pixels: 50000000,
@@ -74,6 +76,7 @@ async function test(browser) {
     assert.match(reports, /^https:\/\/[a-z0-9.-]+\.run\.app\/v1\/misses$/);
     await $('#demo-file').setInputFiles(photo);
     await $('#demo-result').waitFor();
+    assert.equal(await $('#demo-verdict').textContent(), 'Flagged: likely AI-generated');
     await page.waitForFunction(() => document.getElementById('demo-preview').naturalWidth === 1);
     const share = $('#share-checker');
     await share.press('Enter');
@@ -100,6 +103,38 @@ async function test(browser) {
     await $('#feedback').waitFor({ state: 'hidden' });
     assert.deepEqual(traffic.slice(2), [reports + '/config', reports]);
     assert.equal(await $('.check-facts a[href="https://tintype.ai/play"]').count(), 1);
+
+    // A displayed zero can be rounded. The verdict always uses the unrounded response.
+    for (const score of [0, .0004, .15, .5]) {
+      detection = { score, verdict: 'likely-real', views: 6 };
+      await $('#demo-file').setInputFiles(photo);
+      await $('#demo-result').waitFor();
+      assert.equal(await $('#demo-verdict').textContent(), 'No AI detected');
+      assert.equal(await $('#demo-announce').textContent(), 'No AI detected. Score ' + score.toFixed(3) + '.');
+      assert.match(await $('#demo-explain').textContent(), /doesn’t prove the image is real/);
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'demo-verdict');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    }
+    // An incomplete or contradictory response must never reassure the visitor.
+    for (const invalid of [{ score: 0 }, { score: .9, verdict: 'likely-real' },
+      { score: 0, verdict: 'ai-generated' }, { score: -1, verdict: 'likely-real' },
+      { score: 1.1, verdict: 'ai-generated' }, { score: null, verdict: 'likely-real' }]) {
+      detection = invalid;
+      await $('#demo-file').setInputFiles(photo);
+      await $('#demo-form').waitFor();
+      assert.match(await $('#demo-status').textContent(), /try again/i);
+      assert.equal(await $('#demo-announce').textContent(), '');
+      assert.equal(await $('#demo-result').isVisible(), false);
+      assert.equal(await $('#report-toggle').isVisible(), false);
+      assert.equal(await $('#demo-file').isEnabled(), true);
+    }
+    detection = { ...positive, score: .5001 };
+    await $('#demo-file').setInputFiles(photo);
+    await $('#demo-result').waitFor();
+    assert.equal(await $('#demo-verdict').textContent(), 'Flagged: likely AI-generated');
+    assert.match(await $('#demo-score').textContent(), /just above 0\.500/);
+    assert.equal(await $('#demo-status').textContent(), '');
+    detection = positive;
   }
 
   const old = { id: '20261201-' + 'a'.repeat(32), day: '2026-12-01', token: 'b'.repeat(32) };

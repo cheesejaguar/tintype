@@ -332,6 +332,7 @@ if (endpoint) {
 
   const check = async (file) => {
     show('scoring');
+    announce.textContent = '';
     say('');
     let response;
     let data;
@@ -342,16 +343,29 @@ if (endpoint) {
       show('empty');
       return;
     }
-    if (!(response.ok && typeof data?.score === 'number')) {
+    if (!response.ok) {
       explainFailure(response, data);
       show('empty');
       return;
     }
+    // A missing verdict is never evidence that the detector found nothing.
+    const score = data?.score;
+    if (!Number.isFinite(score) || score < 0 || score > 1 ||
+        data.verdict !== (score > 0.5 ? 'ai-generated' : 'likely-real')) {
+      say('The checker couldn’t verify this result. Please try again.');
+      show('empty');
+      return;
+    }
     const flagged = data.verdict === 'ai-generated';
-    verdict.textContent = flagged ? 'Flagged: likely AI-generated' : 'Not flagged: likely real';
+    verdict.textContent = flagged ? 'Flagged: likely AI-generated' : 'No AI detected';
     verdict.classList.toggle('flagged', flagged);
-    $('demo-score').textContent = `Score ${data.score.toFixed(3)} · photos above 0.500 are flagged`;
-    $('demo-explain').textContent = 'At this setting, Tintype flagged 1.2% of real photos and missed 6.6% of AI-generated ones on its ninth photo batch. Resized, re-saved or screenshotted copies are harder to judge.';
+    const rounded = score.toFixed(3);
+    const displayScore = flagged && rounded === '0.500' ? 'just above 0.500' : rounded;
+    $('demo-score').textContent = `Score ${displayScore} · photos above 0.500 are flagged`;
+    const caution = flagged
+      ? 'Resized, re-saved or screenshotted copies are harder to judge.'
+      : 'Tintype can miss AI-generated images, especially after resizing or compression. This result doesn’t prove the image is real.';
+    $('demo-explain').textContent = `${caution} On its ninth photo batch, Tintype flagged 1.2% of real photos and missed 6.6% of AI-generated ones.`;
     current = { file, data, prediction: flagged ? 'ai' : 'real', model: data.model_version ?? version };
     toggle.hidden = !misses;
     reportResponse.textContent = '';
@@ -359,8 +373,8 @@ if (endpoint) {
     gauge.style.setProperty('--score', '0');
     show('result');
     // The mark travels from zero to the score as the photo comes up.
-    requestAnimationFrame(() => requestAnimationFrame(() => gauge.style.setProperty('--score', String(Math.min(1, Math.max(0, data.score))))));
-    announce.textContent = `${verdict.textContent}. Score ${data.score.toFixed(3)}.`;
+    requestAnimationFrame(() => requestAnimationFrame(() => gauge.style.setProperty('--score', String(score))));
+    announce.textContent = `${verdict.textContent}. Score ${displayScore}.`;
     verdict.focus({ preventScroll: true });
   };
 
