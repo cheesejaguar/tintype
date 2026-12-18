@@ -167,8 +167,13 @@ for public aggregates only. Never upload individual predictions or media.
   and `fp`, optional `recallAt1` in percent and optional `auroc` from 0 to 1.
   Keep identical files and class counts across runs in a cohort.
 - In `speed.runs` use `ms` for the three per-photo times in milliseconds,
-  `scored` for actual coverage and optional `peakMB` for comparable peak RAM.
-  Add measurements only under the same timing protocol and hardware.
+  `scored` for actual coverage, `device` for the verified execution path and
+  `peakMB` for the largest of three comparable main-process footprints in
+  decimal MB, if measured. Use a run `label` for the timing report and
+  `memorySource` for a separate footprint report. The Speed CSV links each
+  row to its own evidence. Preserve the original control and report each
+  new block’s matched control separately. Flag a drift above 10% in the
+  Speed note. Add measurements only under the same protocol and hardware.
 - Omit missing scores. Use null or omit unavailable optional fields.
   The generator displays a literal `-` for unknown values and leaves them
   unranked. A measured zero stays zero. F1 is derived from pooled counts.

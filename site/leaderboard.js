@@ -22,7 +22,7 @@
   const measure = text => Number(text.replace(/[,%]/g, ""));
   const columnName = cell => cell.querySelector("button").textContent;
   const asc = label => ["Rank", "Detector", "False positives", "Median ms", "Scored",
-    "Variant", "License", "Checkpoint (MB)", "Peak RAM (MB)"].includes(label) || label.startsWith("Round");
+    "Device", "Variant", "License", "Checkpoint (MB)", "Peak RAM (MB)"].includes(label) || label.startsWith("Round");
   const nameIndex = board => board.id === "models" ? 0 : 1;
   const names = new Intl.Collator("en", {numeric: true, sensitivity: "base"});
   let active, table, body, columns, sortIndex, ascending;
@@ -151,10 +151,13 @@
   download.addEventListener("click", () => {
     const detail = active.id === "models";
     const context = detail ? ["Project"] : ["Test", "Report"];
-    const report = [...active.querySelectorAll(".scope a")].map(a => a.href).join(" ");
+    const reports = [...active.querySelectorAll(".scope a")].map(a => a.href);
     const csv = [[...columns.map(columnName), ...context]];
     for (const row of body.rows) {
       if (row.hidden) continue;
+      const report = row.dataset.reports
+        ? row.dataset.reports.split(" ").map(i => reports[Number(i)]).join(" ")
+        : active.id === "speed" && row.dataset.scored === "no" ? "" : reports.join(" ");
       const source = detail ? [row.querySelector("a").href] : [title(active), report || "-"];
       csv.push([...Array.from(row.cells, value), ...source]);
     }
