@@ -7,13 +7,13 @@ creating jobs. Use the IDs in [leaderboard.json](../../site/leaderboard.json).
 
 ## What to schedule
 
-The plan has 20 detectors and six accuracy cohorts. As of 2026-12-17, 37 of
-120 detector/cohort pairs have published results. The other 83 include two
+The plan has 20 detectors and six accuracy cohorts. As of 2026-12-18, 38 of
+120 detector/cohort pairs have published results. The other 82 include two
 protected pairs. Treat the four new sample sizes as planning targets.
 
 | Cohort | Images | Missing pairs | Action |
 | --- | ---: | ---: | --- |
-| TPB v1 `open` | 24,961 | 1 | [First 18](v1/leaderboard-open/RESULT.md) and [Jura Trace](v1/jura-trace/RESULT.md) complete. Access to SimLBR’s DINOv3 backbone is approved. Its accuracy row requires a separate open comparison. |
+| TPB v1 `open` | 24,961 | 0 | [First 18](v1/leaderboard-open/RESULT.md), [Jura Trace](v1/jura-trace/RESULT.md) and [SimLBR](v1/simlbr-open/RESULT.md) complete. |
 | TPB v1 `blind` | 23,843 | 2 | [Done for 18](v1/leaderboard-blind/RESULT.md), once each. Any further scoring needs a new approval. |
 | `modern` | 20,000 | 20 | Register 2025–26 generators and matched authentic controls. |
 | `social` | 15,000 | 20 | Pair originals with resizes and recompressions for both classes. Record the pipeline and group copies by parent. |
@@ -25,26 +25,25 @@ F1, recall, recall at 1% FPR and AUROC unavailable. For mixed cohorts, fix
 the class balance before collection. Keep each cohort separate when
 reporting results.
 
-1. **First open runs.** Smaug, SPAI, Detectra v3 and SimLBR. Check access to
-   the DINOv3 backbone separately. A blocked job need not delay the others.
-2. **Reuse existing adapters.** BSF, ResNet-50, NPR, DFFreq and FreqNet.
-   Match [the five AIGIBench Setting-II checkpoints](v1/speed/more-detectors/PROTOCOL.md).
-   Recover the final partial batch for accuracy. Their [timed runs](v1/speed/more-detectors/RESULT.md)
-   covered only 1,984 or 1,999 of the nominal 2,000 images.
-3. **Complete the open table.** FatFormer, RINE, UniversalFakeDetect,
-   CLIP-Based Synthetic Image Detection, DMImageDetection and RAIW Source
-   Classify. For attribution models, fix the binary decision rule up front.
-4. **New cohorts.** Establish manifests, labels and permissions first.
-   Include Tintype, GPTTrace, Community Forensics and SwinV2 alongside the
-   16 additions. Use one immutable manifest per cohort for all detectors.
-5. **Resources.** Add the [SimLBR timing](v1/speed/simlbr/RESULT.md) to
-   the original nine M6 rows. Complete the [nine detectors in two groups](v1/speed/leaderboard-nine/PROTOCOL.md)
-   and [Jura Trace](v1/speed/jura-trace/PROTOCOL.md) using separate matched
-   controls. Record loading, decoding, warm-up, batch size,
-   backend, precision, OS, hardware, concurrent load, sample coverage, peak
-   memory definition and weight bytes including required backbones. Keep each
-   hardware series separate. The existing Apple M6 medians use Tintype v0.6.0.
-   The open and blind tables use v0.6.0 too ([result](v1/leaderboard-blind/RESULT-TINTYPE.md)).
+1. **Open accuracy.** All 20 rows are complete. Keep the full accuracy
+   counts separate from the five AIGIBench speed loaders, which scored
+   1,984 or 1,999 of the 2,000 timed inputs.
+2. **New cohorts.** Establish manifests, labels and permissions first.
+   Use one immutable manifest per cohort for all 20 detectors. The
+   protected cohort stays closed.
+3. **Resources.** The M6 Speed tab has verified results for 19 detectors. See the
+   [original nine](v1/speed/more-detectors/RESULT.md), [nine more in two groups](v1/speed/leaderboard-nine/RESULT.md),
+   [SimLBR](v1/speed/simlbr/RESULT.md), [Jura Trace interruption](v1/speed/jura-trace/consistency/RESULT.md)
+   and [memory supplement](v1/speed/memory/RESULT.md). The
+   [replication plan](v1/speed/IDLE-REPLICATION.md) explains the correction
+   for background copies. Preserve the full history. Jura’s coverage changed
+   during a diagnostic. The original speed comparison remains unranked.
+   Record loading, decoding, warm-up, batch size, backend, precision,
+   OS, hardware, concurrent load, coverage, memory definition and weight
+   bytes including required backbones in future comparisons.
+   Keep each hardware series separate. The M6 timings and the open
+   and blind accuracy tables use Tintype v0.6.0
+   ([result](v1/leaderboard-blind/RESULT-TINTYPE.md)).
    Evaluate the iPhone build separately on device.
 
 ## Before any run

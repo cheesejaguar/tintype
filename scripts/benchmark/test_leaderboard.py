@@ -1,5 +1,6 @@
 """Run with python3 scripts/benchmark/test_leaderboard.py using public aggregates only."""
 
+import csv
 import json
 import sys
 import unittest
@@ -67,6 +68,31 @@ class LeaderboardTests(unittest.TestCase):
                          ["98.96%", "93.05%", "1.22%", "92.52%", "0.981"])
         self.assertEqual(rows["blind", "commfor"][-1], "-")
 
+    def test_simlbr_open_aggregate(self):
+        # Use only the open aggregate. The speed table has a different source.
+        source = "docs/benchmark/v1/simlbr-open/RESULT.md"
+        folder = (ROOT / source).parent
+        raw = json.loads((folder / "result.json").read_bytes())["simlbr"]
+        self.assertEqual((raw["tp"], raw["fp"], raw["tn"], raw["fn"]),
+                         (10946, 907, 10579, 2529))
+        self.assertEqual(len(raw["per_set"]), 27)
+        self.assertEqual(raw["coverage"]["answered"], self.cohorts["open"]["target"])
+        self.assertEqual(raw["coverage"]["errors"], 0)
+        for key in ("tp", "fp", "tn", "fn"):
+            self.assertEqual(sum(v[key] for v in raw["per_set"].values()), raw[key])
+        reports = [r for r in self.cohorts["open"]["runs"] if "simlbr" in r["scores"]]
+        self.assertEqual(len(reports), 1)
+        run = reports[0]
+        self.assertEqual(run["source"], "https://github.com/cheesejaguar/tintype/blob/main/" + source)
+        self.assertEqual(run["scores"]["simlbr"], {
+            "tp": raw["tp"], "fp": raw["fp"], "recallAt1": round(raw["recall_at_1pct_fpr"], 2),
+            "auroc": round(raw["auroc"], 3),
+        })
+        rows = Results(render(self.data)).rows
+        self.assertEqual(rows["open", "simlbr"][2:],
+                         ["86.43%", "92.35%", "81.23%", "7.90%", "60.28%", "0.926"])
+        self.assertEqual(rows["blind", "simlbr"][2:], ["-"] * 6)
+
     def test_homepage_standings(self):
         home = (ROOT / "site/index.html").read_text(encoding="utf-8")
         rows = Results(render(self.data)).rows
@@ -82,6 +108,48 @@ class LeaderboardTests(unittest.TestCase):
         for metric in rows["blind", "tintype"][4:6]:
             self.assertIn(metric, home)
         self.assertIn(f'{rows["speed", "tintype"][3]} photos per second', home)
+
+    def test_m6_public_passes(self):
+        """Rebuild the Speed tab from the public passes, including the original timings."""
+        folder = ROOT / "docs/benchmark/v1/speed"
+        names = {"Tintype": "tintype", "GPTTrace": "gpttrace", "Community": "commfor",
+                 "SwinV2": "swinv2", "BSF": "bsf", "NPR": "npr", "DFFreq": "dffreq",
+                 "FreqNet": "freqnet", "ResNet-50": "resnet50"}
+
+        def read(filename, original=False):
+            groups = {}
+            with (folder / filename).open(encoding="utf-8", newline="") as file:
+                for row in csv.DictReader(file, delimiter="\t"):
+                    key = row["detector"]
+                    if original:
+                        key = names[key.split()[0]]
+                    groups.setdefault(key, []).append(row)
+            for passes in groups.values():
+                self.assertEqual([p["round"] for p in passes], ["1", "2", "3"])
+            return groups
+
+        times = read("more-detectors/speed.tsv", original=True)
+        peaks = read("memory/memory.tsv")
+        self.assertEqual(set(times), set(names.values()))
+        self.assertEqual(set(peaks), set(times))
+        for filename in ("leaderboard-nine/fast.tsv", "leaderboard-nine/slow.tsv",
+                         "simlbr/isolated.tsv"):
+            group = read(filename)
+            # The additional Tintype controls belong to the matched reports.
+            self.assertEqual(set(group) & set(times), {"tintype"})
+            del group["tintype"]
+            peaks.update(group)
+            times.update(group)
+        scores = {k: score for r in self.data["speed"]["runs"] for k, score in r["scores"].items()}
+        self.assertEqual(set(times), set(scores))
+        self.assertEqual(len(scores), 19)
+        self.assertNotIn("jura-trace", scores)
+        for key, score in scores.items():
+            with self.subTest(model=key):
+                self.assertEqual(score["ms"], [float(p["ms_per_image"]) for p in times[key]])
+                self.assertEqual(score["peakMB"], max(float(p["peak_mb"]) for p in peaks[key]))
+                self.assertEqual({int(p["rows"]) - int(p.get("errors", 0)) for p in peaks[key]},
+                                 {score["scored"]})
 
     def test_rounds_and_median(self):
         rows = Results(render(self.data)).rows
