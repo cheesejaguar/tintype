@@ -1,0 +1,2 @@
+round	detector	device	seconds	ms_per_image	rows	errors	peak_mb	load1	gpu_before	busy_count
+1	tintype	gpu	3.34	1.671	2000	0	1944.7	1.93	0	1
