@@ -119,27 +119,29 @@ def stats(rows, values, draws=2000, seed=20261125):
     return result
 
 
-def controls():
+def controls(archive=None):
     # The website later revised the Tintype row. Check all four archived
     # systems against the matching historical aggregate before the new read.
-    lb.PUBLISHED = json.loads(subprocess.check_output(
-        ["git", "-C", ROOT, "show", CONTROL + ":site/leaderboard.json"]))
+    historical = archive.read_bytes() if archive is not None else subprocess.check_output(
+        ["git", "-C", ROOT, "show", CONTROL + ":site/leaderboard.json"])
+    assert hashlib.sha256(historical).hexdigest() == "d432fe8d6649ff8733e56bb89e9eccdf5eb9570865a7be49200e8a9be560bf13"
+    lb.PUBLISHED = json.loads(historical)
     assert hashlib.sha256(MANIFEST.read_bytes()).hexdigest() == HASH
     assert (tpb.DRAWS, tpb.SEED) == (lb.DRAWS, lb.SEED) == (2000, 20261125)
     assert lb.check()
 
 
-def read():
+def read(base=BASE, archive=None):
     out = HERE / "result.json"
     if out.exists():
         raise FileExistsError("already read")
-    controls()
+    controls(archive)
     rows = tpb.read_manifest(MANIFEST)
     assert len(rows) == 24961 and len({r["path"] for r in rows}) == 24961
     assert sum(int(r["label"]) for r in rows) == 13475 and len({r["set"] for r in rows}) == 27
     names = [key(r) for r in rows]
-    assert len(set(names)) == 24957 and (BASE / "verified").read_text() == HASH
-    parts = [BASE / f"part-{i}-of-2.jsonl" for i in range(2)]
+    assert len(set(names)) == 24957 and (base / "verified").read_text() == HASH
+    parts = [base / f"part-{i}-of-2.jsonl" for i in range(2)]
     values = collect(names, parts)
     result = stats(rows, values)
     result["manifest_sha256"] = HASH
@@ -161,4 +163,7 @@ def read():
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("validation requires assertions")
-    {"controls": controls, "read": read}[sys.argv[1]]()
+    archive = ROOT / "site/leaderboard.json"
+    {"controls": controls, "read": read,
+     "worker-controls": lambda: controls(archive),
+     "worker-read": lambda: read(HERE / "inputs", archive)}[sys.argv[1]]()

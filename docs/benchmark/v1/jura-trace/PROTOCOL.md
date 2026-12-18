@@ -80,3 +80,14 @@ after at most 250 files per process and rerun both fixture checks on
 every start. Keep the decision rule, model checks and error handling
 unchanged. This is an accuracy comparison only. No individual scores or
 interim aggregates were inspected.
+
+## Aggregate on a separate computer
+
+After both scoring workers finish, compute the single aggregate on
+the MacBook Pro. Only the completed answer files, verification marker,
+frozen open manifest, reader and existing control data are needed.
+No images move. The worker receives the original four-system reference
+from commit b7226c525b2ed70c0b948de15b91834b7b5f28b8 as a file.
+Check its SHA-256 both on the repository and on the worker, and require
+the same four control results before accessing either new answer file.
+No change to the score transformation, definitions or bootstrap.
