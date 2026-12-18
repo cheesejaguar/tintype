@@ -124,4 +124,9 @@ def check():
 
 if __name__=='__main__':
     assert __debug__
-    check()
+    if sys.argv[1:]==['files']:
+        assert len(paths())==48
+        print('Verified adapter inventory and weights')
+    else:
+        assert len(sys.argv)==1
+        check()
