@@ -91,6 +91,11 @@
       "url": "https://github.com/grip-unina/DMimageDetection", "license": "Apache 2.0 (code)"
     },
     {
+      "id": "jura-trace", "name": "Jura Trace", "variant": "1.3.0 · B2 + GBM v4",
+      "url": "https://github.com/Jura-Labs/jura-trace/releases/tag/v1.3.0",
+      "license": "AGPL-3.0-or-later (code)"
+    },
+    {
       "id": "raiw", "name": "RAIW Source Classify", "variant": "Binary detection",
       "url": "https://huggingface.co/wiltodelta/raiw-source-classify", "license": "Apache 2.0"
     }
@@ -98,7 +103,7 @@
   "cohorts": [
     {
       "id": "open", "name": "Open split", "target": 24961,
-      "note": "TPB v1 covers 27 sets. Tintype’s researchers saw these photos before calibration. Overlap with GPTTrace training data is unknown. Several other detectors trained on sources in this split; their report lists which.",
+      "note": "TPB v1 covers 27 sets. Tintype’s researchers saw these photos before calibration. Training overlap is unknown for GPTTrace and Jura Trace. Jura Trace returned no usable AI check for 11 real photos. We counted them as unflagged. Several detectors trained on sources in this split. Report 3 lists them.",
       "runs": [{
         "source": "https://github.com/cheesejaguar/tintype/blob/main/docs/results/batch9-gpttrace/report.md",
         "positive": 13475, "negative": 11486,
@@ -131,6 +136,12 @@
           "resnet50":  {"tp": 5779,  "fp": 482,  "recallAt1": 28.69, "auroc": 0.834},
           "dmimage":   {"tp": 5322,  "fp": 338,  "recallAt1": 32.77, "auroc": 0.793},
           "univfd":    {"tp": 5398,  "fp": 574,  "recallAt1": 27.90, "auroc": 0.747}
+        }
+      }, {
+        "source": "https://github.com/cheesejaguar/tintype/blob/main/docs/benchmark/v1/jura-trace/RESULT.md",
+        "positive": 13475, "negative": 11486,
+        "scores": {
+          "jura-trace": {"tp": 13031, "fp": 2449, "recallAt1": 37.96, "auroc": 0.958}
         }
       }]
     },

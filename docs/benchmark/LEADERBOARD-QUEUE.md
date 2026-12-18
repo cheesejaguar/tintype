@@ -1,4 +1,4 @@
-# Photo leaderboard queue for Claude
+# Photo leaderboard queue
 
 This backlog describes work for the ML platform. This update submits no jobs.
 A dash on the website means a comparable figure is unavailable. It says
@@ -7,18 +7,18 @@ creating jobs. Use the IDs in [leaderboard.json](../../site/leaderboard.json).
 
 ## What to schedule
 
-The plan has 19 detectors and six accuracy cohorts. As of 2026-12-12, 36 of
-114 detector/cohort pairs have published results. The other 78 include one
-protected pair. Treat the four new sample sizes as planning targets.
+The plan has 20 detectors and six accuracy cohorts. As of 2026-12-17, 37 of
+120 detector/cohort pairs have published results. The other 83 include two
+protected pairs. Treat the four new sample sizes as planning targets.
 
 | Cohort | Images | Missing pairs | Action |
 | --- | ---: | ---: | --- |
-| TPB v1 `open` | 24,961 | 1 | [Done for 18](v1/leaderboard-open/RESULT.md). SimLBR waits for access to its DINOv3 backbone. |
-| TPB v1 `blind` | 23,843 | 1 | [Done for 18](v1/leaderboard-blind/RESULT.md), once each. Any further scoring needs a new approval. |
-| `modern` | 20,000 | 19 | Register 2025–26 generators and matched authentic controls. |
-| `social` | 15,000 | 19 | Pair originals with resizes and recompressions for both classes. Record the pipeline and group copies by parent. |
-| `camera` | 10,000 | 19 | Stratify authentic captures by iPhone and Android device and editing history. |
-| `screenshots` | 5,000 | 19 | Verify provenance for screenshots, memes, illustrations and artwork. |
+| TPB v1 `open` | 24,961 | 1 | [First 18](v1/leaderboard-open/RESULT.md) and [Jura Trace](v1/jura-trace/RESULT.md) complete. SimLBR waits for access to its DINOv3 backbone. |
+| TPB v1 `blind` | 23,843 | 2 | [Done for 18](v1/leaderboard-blind/RESULT.md), once each. Any further scoring needs a new approval. |
+| `modern` | 20,000 | 20 | Register 2025–26 generators and matched authentic controls. |
+| `social` | 15,000 | 20 | Pair originals with resizes and recompressions for both classes. Record the pipeline and group copies by parent. |
+| `camera` | 10,000 | 20 | Stratify authentic captures by iPhone and Android device and editing history. |
+| `screenshots` | 5,000 | 20 | Verify provenance for screenshots, memes, illustrations and artwork. |
 
 For authentic-only cohorts, report false-positive counts and rates. Leave
 F1, recall, recall at 1% FPR and AUROC unavailable. For mixed cohorts, fix
@@ -36,8 +36,8 @@ reporting results.
    Classify. For attribution models, fix the binary decision rule up front.
 4. **New cohorts.** Establish manifests, labels and permissions first.
    Include Tintype, GPTTrace, Community Forensics and SwinV2 alongside the
-   15 additions. Use one immutable manifest per cohort for all detectors.
-5. **Resources.** Plan a separate matched run for the ten untimed detectors
+   16 additions. Use one immutable manifest per cohort for all detectors.
+5. **Resources.** Plan a separate matched run for the eleven untimed detectors
    alongside reference systems. Record loading, decoding, warm-up, batch size,
    backend, precision, OS, hardware, concurrent load, sample coverage, peak
    memory definition and weight bytes including required backbones. Keep each
