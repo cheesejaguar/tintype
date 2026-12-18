@@ -1,7 +1,9 @@
-"""Synthetic aggregate checks only. Run with python3 -BI test_review.py."""
+"""Public evidence and synthetic aggregate checks. Run with python3 -BI test_review.py."""
 import csv
 import io
+import json
 from pathlib import Path
+import re
 import sys
 import unittest
 
@@ -79,6 +81,73 @@ class Check(unittest.TestCase):
             review.summary("jura", synthetic("jura").replace("\t1\t\t", "\t1\t3.4\t", 1))
         with self.assertRaises(ValueError):
             review.summary("jura", synthetic("jura").replace("2000\t1", "2000\t0", 1))
+
+
+class Published(unittest.TestCase):
+    """Only the canonical public exports can back a speed table row."""
+
+    def test_speed_sources(self):
+        here = Path(__file__).resolve().parent
+        root = here.parents[3]
+        data = json.loads((root / "site/leaderboard.json").read_text(encoding="utf-8"))
+        speed = data["speed"]
+        url = "https://github.com/cheesejaguar/tintype/blob/main/docs/benchmark/v1/speed/"
+        self.assertEqual(speed["sample"], 2000)
+        originals, *new = speed["runs"]
+        legacy = {
+            "Tintype main (v0.6.0 default)": "tintype", "GPTTrace flag-pec-v3": "gpttrace",
+            "Community Forensics 384": "commfor", "SwinV2 detector": "swinv2",
+            "BSF": "bsf", "NPR": "npr", "DFFreq": "dffreq", "FreqNet": "freqnet",
+            "ResNet-50 baseline (AIGIBench)": "resnet50",
+        }
+        self.assertEqual(originals["source"], url + "more-detectors/RESULT.md")
+        with (here / "more-detectors/speed.tsv").open(encoding="utf-8", newline="") as handle:
+            records = list(csv.DictReader(handle, delimiter="\t"))
+        initial = {}
+        for row, (r, k) in zip(records, review.rotation("memory"), strict=True):
+            self.assertEqual((int(row["round"]), legacy[row["detector"]]), (r, k))
+            count = int(re.search(r"(?:rows|scored) (\d+)", row["output"])[1])
+            values = initial.setdefault(k, {"ms": [], "scored": count, "device": "gpu"})
+            self.assertEqual(count, values["scored"])
+            values["ms"].append(float(row["ms_per_image"]))
+        sources = {}
+        other = {}
+        for block, folder in (("memory", "memory"), ("fast", "leaderboard-nine"),
+                              ("slow", "leaderboard-nine"), ("jura", "jura-trace"),
+                              ("simlbr", "simlbr")):
+            table = here / folder / (block + ".tsv")
+            if not table.exists():
+                continue
+            raw = table.read_bytes().decode("utf-8")
+            result, canonical = review.summary(block, raw)
+            self.assertEqual(raw, canonical)
+            report = here / folder / "RESULT.md"
+            self.assertIn(table.name, report.read_text(encoding="utf-8"))
+            link = url + folder + "/RESULT.md"
+            scores = result["scores"]
+            if block == "memory":
+                self.assertEqual(originals["memorySource"], link)
+                self.assertEqual(set(scores), set(initial))
+                for k, v in scores.items():
+                    self.assertEqual(v["scored"], initial[k]["scored"])
+                    initial[k]["peakMB"] = v["peakMB"]
+                continue
+            if result["control"]["note"]:
+                self.assertIn(f'{result["control"]["median"]:.3f}', speed["note"])
+            for k, v in scores.items():
+                if k != "tintype":
+                    self.assertNotIn(k, other)
+                    other[k], sources[k] = v, link
+        self.assertEqual("memorySource" in originals, "peakMB" in initial["tintype"])
+        self.assertEqual(initial, originals["scores"])
+        published = {}
+        for run in new:
+            self.assertTrue(run["scores"])
+            for k, v in run["scores"].items():
+                self.assertNotIn(k, published)
+                self.assertEqual(sources[k], run["source"])
+                published[k] = v
+        self.assertEqual(other, published)
 
 
 if __name__ == "__main__":
