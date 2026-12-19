@@ -1,0 +1,7 @@
+round	detector	device	seconds	ms_per_image	rows	errors	peak_mb	load1	gpu_before	busy_count
+1	tintype	gpu	3.37	1.684	2000	0	2013.0	2.62	0	0
+1	jura-trace	app	826.84	413.420	2000	1		2.68	0	0
+2	jura-trace	app	844.06	422.029	2000	1		4.74	0	0
+2	tintype	gpu	3.36	1.681	2000	0	1949.5	5.48	0	0
+3	tintype	gpu	3.33	1.667	2000	0	2074.6	5.13	0	0
+3	jura-trace	app	842.94	421.472	2000	1		4.66	0	0

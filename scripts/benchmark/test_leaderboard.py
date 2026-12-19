@@ -133,7 +133,7 @@ class LeaderboardTests(unittest.TestCase):
         self.assertEqual(set(times), set(names.values()))
         self.assertEqual(set(peaks), set(times))
         for filename in ("leaderboard-nine/fast.tsv", "leaderboard-nine/slow.tsv",
-                         "simlbr/isolated.tsv"):
+                         "simlbr/isolated.tsv", "jura-trace/retry/matched.tsv"):
             group = read(filename)
             # The additional Tintype controls belong to the matched reports.
             self.assertEqual(set(group) & set(times), {"tintype"})
@@ -142,14 +142,53 @@ class LeaderboardTests(unittest.TestCase):
             times.update(group)
         scores = {k: score for r in self.data["speed"]["runs"] for k, score in r["scores"].items()}
         self.assertEqual(set(times), set(scores))
-        self.assertEqual(len(scores), 19)
-        self.assertNotIn("jura-trace", scores)
+        self.assertEqual(len(scores), 20)
+        self.assertIn("jura-trace", scores)
+        self.assertEqual(set(scores), {d["id"] for d in self.data["detectors"]})
         for key, score in scores.items():
             with self.subTest(model=key):
                 self.assertEqual(score["ms"], [float(p["ms_per_image"]) for p in times[key]])
-                self.assertEqual(score["peakMB"], max(float(p["peak_mb"]) for p in peaks[key]))
+                if key == "jura-trace":
+                    self.assertEqual(score["device"], "app")
+                    self.assertEqual({p["device"] for p in times[key]}, {"app"})
+                    self.assertNotIn("peakMB", score)
+                    self.assertEqual({p["peak_mb"] for p in times[key]}, {""})
+                    self.assertGreaterEqual(score["scored"], 1996)
+                    self.assertLessEqual(score["scored"], 2000)
+                else:
+                    self.assertEqual(score["peakMB"], max(float(p["peak_mb"]) for p in peaks[key]))
                 self.assertEqual({int(p["rows"]) - int(p.get("errors", 0)) for p in peaks[key]},
                                  {score["scored"]})
+
+    def test_jura_matched_series(self):
+        folder = "docs/benchmark/v1/speed/jura-trace/retry"
+        url = "https://github.com/cheesejaguar/tintype/blob/main/" + folder + "/RESULT.md"
+        run, = (r for r in self.data["speed"]["runs"] if "jura-trace" in r["scores"])
+        self.assertEqual(set(run["scores"]), {"jura-trace"})
+        model, = (m for m in self.data["detectors"] if m["id"] == "jura-trace")
+        self.assertIs(model.get("offline"), True)
+        self.assertEqual(run["source"], url)
+        with (ROOT / folder / "matched.tsv").open(encoding="utf-8", newline="") as f:
+            passes = list(csv.DictReader(f, delimiter="\t"))
+        self.assertEqual([(r["round"], r["detector"]) for r in passes], [
+            ("1", "tintype"), ("1", "jura-trace"),
+            ("2", "jura-trace"), ("2", "tintype"),
+            ("3", "tintype"), ("3", "jura-trace"),
+        ])
+        self.assertTrue(all(int(r["rows"]) == 2000 and
+                            abs(float(r["seconds"]) - 2 * float(r["ms_per_image"])) <= .00601
+                            for r in passes))
+        self.assertTrue(all(int(r["errors"]) == 0 and r["device"] == "gpu"
+                            for r in passes if r["detector"] == "tintype"))
+        jura = [r for r in passes if r["detector"] == "jura-trace"]
+        times = [float(r["ms_per_image"]) for r in jura]
+        median = sorted(times)[1]
+        rate = 1000 / median
+        scored = 2000 - int(jura[0]["errors"])
+        self.assertTrue(all(2000 - int(r["errors"]) == scored for r in jura))
+        row = Results(render(self.data)).rows["speed", "jura-trace"]
+        self.assertEqual(row[2:], [f"{median:.3f}", f"{rate:.2f}" if rate < 10 else f"{rate:.0f}",
+                                   *(f"{ms:.3f}" for ms in times), f"{scored:,}", "-", "App default"])
 
     def test_rounds_and_median(self):
         rows = Results(render(self.data)).rows
