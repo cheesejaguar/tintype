@@ -592,6 +592,7 @@ tintype detect --strict evidence.jpg       # tighter threshold
 tintype detect --fast --device cpu a.jpg   # two views, CPU engine
 tintype detect --turbo photos/*.jpg        # 8-bit CPU engine for photos
 tintype detect --review-margin 1 inbox/*   # also mark results close to the threshold as needing review
+tintype detect --explain clip.mp4          # also say what was looked at, what was not, and the limits
 
 tintype detect --no-photo-second-opinion *.jpg   # Tintype's own network only, faster
 tintype data baselines                     # fetches the reference detectors' weights, once
@@ -666,6 +667,13 @@ shipped here. The Community Forensics weights are MIT.
 - **`INCONCLUSIVE`** means decoding stopped before the verdict had the frames
   it needed (a damaged or cut-off file): the score of the frames that were
   read is shown, with no verdict (`"complete": false` in JSON).
+- **What was assessed.** `--explain` adds a few indented lines under each
+  verdict: the input as decoded, the views or frames looked at, how much of
+  the file they cover, what was not looked at and why, and the limits
+  (orientation metadata ignored, audio not checked, content credentials not
+  checked, and so on). `detect --json` always carries the same record as
+  `assessed` ([fields](docs/API.md#assessment-record-cli)). It is built
+  from what scoring already computed and changes no score or verdict.
 - **Unreadable files** are listed with the reason, and in JSON as
   `{"path": …, "error": …}`.
 - **Exit status**: 0 when every file got a result, whether or not anything
