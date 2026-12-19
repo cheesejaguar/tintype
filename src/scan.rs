@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use tintype::detector::{self, Detector, Device, ModelSpec};
 use tintype::review::{self, Reason, Review, ReviewArgs};
 use tintype::yunet::YuNet;
-use tintype::{face, ingest, video};
+use tintype::{face, heif, ingest, video};
 
 /// `batch` scores its inputs in chunks and writes a chunk's rows when the
 /// chunk is done. Every chunk fills and drains the photo pipeline (decode
@@ -947,6 +947,8 @@ pub fn batch(roots: Vec<PathBuf>, options: ScanOptions, no_photo_second: bool) -
     let mut output = BufWriter::new(io::stdout().lock());
     let mut inputs = Vec::with_capacity(CHUNK);
     let mut clips = 0;
+    // HEIC photos found in a folder where nothing can decode them.
+    let mut no_decoder = 0;
     for root in roots {
         // Explicit file paths are attempted even with an unusual suffix.
         // Recursive scans match known media extensions and skip symlink entries.
@@ -960,6 +962,7 @@ pub fn batch(roots: Vec<PathBuf>, options: ScanOptions, no_photo_second: bool) -
                     if e.file_type().is_file()
                         && (e.depth() == 0
                             || ingest::is_image(e.path())
+                            || (heif::SUPPORTED && heif::has_extension(e.path()))
                             || ingest::is_video(e.path())) =>
                 {
                     Input::Media(e.into_path())
@@ -967,7 +970,10 @@ pub fn batch(roots: Vec<PathBuf>, options: ScanOptions, no_photo_second: bool) -
                 Ok(e) if e.depth() == 0 && !e.file_type().is_dir() => {
                     Input::Problem(e.into_path(), "expected a regular file or directory".into())
                 }
-                Ok(_) => continue,
+                Ok(e) => {
+                    no_decoder += usize::from(!heif::SUPPORTED && e.file_type().is_file() && heif::has_extension(e.path()));
+                    continue;
+                }
                 Err(e) => Input::Problem(e.path().unwrap_or(&root).to_owned(), e.to_string()),
             };
             clips += usize::from(matches!(&input, Input::Media(p) if ingest::is_video(p)));
@@ -980,6 +986,9 @@ pub fn batch(roots: Vec<PathBuf>, options: ScanOptions, no_photo_second: bool) -
     }
     scan.run_chunk(inputs, true, &mut output, &mut counts)?;
     tintype::stats::report();
+    if no_decoder > 0 {
+        eprintln!("note: {no_decoder} HEIC or HEIF files were skipped. {}", heif::NO_DECODER);
+    }
     ensure!(counts.total > 0, "no supported media found");
     counts.finish()
 }

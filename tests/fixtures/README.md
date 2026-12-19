@@ -50,3 +50,30 @@ ffmpeg -f lavfi -i 'testsrc2=size=34x26:rate=8:duration=1' -f lavfi -i 'anullsrc
   -c:v libvpx -threads 1 -deadline good -b:v 100k -c:a libopus -fflags +bitexact \
   -flags:v +bitexact -flags:a +bitexact -metadata encoder= vp8.webm
 ```
+
+The photos in `heic/` were made on macOS with Pillow and `sips`. They show one
+picture, 96 by 64 pixels, in four plain colours: as it is, stored on its side
+(EXIF orientation 6), stored on its side and mirrored (orientation 7), tagged
+Display P3 instead of sRGB, and with a transparency ramp.
+
+```python
+from PIL import Image
+picture = Image.new("RGB", (96, 64))
+for at, colour in {(0, 0): (200, 60, 60), (48, 0): (60, 170, 70), (0, 32): (60, 80, 190), (48, 32): (210, 190, 70)}.items():
+    picture.paste(colour, (*at, at[0] + 48, at[1] + 32))
+picture.save("upright.png")
+for name, orientation in {"rotated": 6, "mirrored": 7}.items():
+    exif = Image.Exif()
+    exif[0x0112] = orientation
+    picture.save(f"{name}.png", exif=exif)
+picture.save("display-p3.png", icc_profile=open("/System/Library/ColorSync/Profiles/Display P3.icc", "rb").read())
+clear = picture.convert("RGBA")
+clear.putalpha(Image.linear_gradient("L").resize(picture.size))
+clear.save("transparent.png")
+```
+
+```sh
+for name in upright rotated mirrored display-p3 transparent; do
+  sips -s format heic -s formatOptions 80 $name.png --out heic/$name.heic
+done
+```

@@ -1,6 +1,7 @@
 //! Image decoding and the geometric preprocessing used by every model here.
-use anyhow::{Context, Result};
+use anyhow::{ensure, Context, Result};
 use fast_image_resize as fir;
+use crate::heif;
 use crate::rng::Rng;
 use fir::images::Image as FirImage;
 use std::path::Path;
@@ -45,8 +46,31 @@ pub fn norm_consts() -> ([f32; 3], [f32; 3]) {
     (std::array::from_fn(|c| 1.0 / (255.0 * STD[c])), std::array::from_fn(|c| MEAN[c] / STD[c]))
 }
 
+/// The most memory one image may take while it is decoded. The `image`
+/// crate's default, 512 MiB, refuses 200-megapixel phone photos, which take
+/// 600 MB as 8-bit RGB. A limit stays, so that a small file claiming a huge
+/// size is still refused. 32-bit builds keep the default: they may not have
+/// that much address space in one piece. `server.rs` sets its own, lower limits.
+const MAX_DECODE_BYTES: u64 = if cfg!(target_pointer_width = "32") { 512 << 20 } else { 1 << 30 };
+
 pub fn decode(bytes: &[u8]) -> Result<Rgb> {
-    let img = image::load_from_memory(bytes).context("decoding image")?.into_rgb8();
+    decode_within(bytes, MAX_DECODE_BYTES)
+}
+
+fn decode_within(bytes: &[u8], max_bytes: u64) -> Result<Rgb> {
+    if heif::is_heif(bytes) {
+        // Decoded onto a canvas of four bytes a pixel.
+        let fits = |w: u32, h: u32| {
+            ensure!(u64::from(w) * u64::from(h) * 4 <= max_bytes, "Memory limit exceeded: {w} by {h} pixels");
+            Ok(())
+        };
+        return heif::decode(bytes, fits).context("decoding image");
+    }
+    let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format().context("decoding image")?;
+    let mut limits = image::Limits::default();
+    limits.max_alloc = Some(max_bytes);
+    reader.limits(limits);
+    let img = reader.decode().context("decoding image")?.into_rgb8();
     Ok(Rgb { w: img.width(), h: img.height(), data: img.into_raw() })
 }
 
@@ -934,6 +958,33 @@ pub fn first_uses(plan: &[Pixels]) -> Vec<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A JPEG of one grey, `w x h`.
+    fn grey_jpeg(w: u32, h: u32) -> Vec<u8> {
+        let mut bytes = std::io::Cursor::new(Vec::new());
+        image::RgbImage::from_pixel(w, h, image::Rgb([128; 3])).write_to(&mut bytes, image::ImageFormat::Jpeg).unwrap();
+        bytes.into_inner()
+    }
+
+    #[test]
+    fn decoding_stops_at_its_memory_limit_and_not_before() {
+        let bytes = grey_jpeg(100, 80);
+        let img = decode_within(&bytes, 100 * 80 * 3).unwrap();
+        assert_eq!((img.w, img.h, img.data.len()), (100, 80, 24_000));
+        let error = format!("{:#}", decode_within(&bytes, 100 * 80 * 3 - 1).err().expect("refused"));
+        assert!(error.contains("Memory limit exceeded"), "{error}");
+        // Samsung's 200-megapixel photos are 16,320 by 12,240.
+        #[cfg(target_pointer_width = "64")]
+        assert!(MAX_DECODE_BYTES >= 16_320 * 12_240 * 3);
+    }
+
+    #[test]
+    #[ignore = "decodes a 600 MB image"]
+    #[cfg(target_pointer_width = "64")]
+    fn a_200_megapixel_photo_decodes() {
+        let img = decode(&grey_jpeg(16_320, 12_240)).unwrap();
+        assert_eq!((img.w, img.h), (16_320, 12_240));
+    }
 
     /// The integral image as first written, one sample at a time.
     fn gradient_integral_reference(img: &Rgb, sw: usize, sh: usize) -> Vec<u64> {
