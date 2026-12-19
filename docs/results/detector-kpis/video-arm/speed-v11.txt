@@ -1,0 +1,9 @@
+warm-up done; load average (4.830078125, 4.2236328125, 3.9921875) torch threads 2
+100 V-B6 1.412 s/clip, V-M11 0.823 s/clip
+200 V-B6 1.666 s/clip, V-M11 0.825 s/clip
+300 V-B6 1.831 s/clip, V-M11 0.802 s/clip
+400 V-B6 2.240 s/clip, V-M11 0.825 s/clip
+500 V-B6 2.241 s/clip, V-M11 0.866 s/clip
+500 clips in 1556 s; V-B6 2.241 s per clip, V-M11 0.866 s per clip, both 3.107 s per clip; load average at end (6.11669921875, 6.033203125, 5.27197265625)
+
+[exited with code 0]

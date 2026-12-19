@@ -1,0 +1,14 @@
+Same-machine speed, 200 RA-Bench clips (seed 20261124), Mac CPU, files on the network volume; Wed Nov 25 03:33:10 PST 2026
+shipped v0.3.0 round 1: 200 clips in 136.81217 s = .684 s per clip; load 7.38 5.70 3.96
+load_state_dict: <All keys matched successfully>
+warm-up done; load average (5.5634765625, 5.39599609375, 3.970703125) torch threads 2
+ForgeLens: 200 clips in 381.9 s = 1.909 s per clip; load average at end (4.82763671875, 5.111328125, 4.36474609375)
+shipped v0.3.0 round 2: 200 clips in 134.17465 s = .670 s per clip; load 5.60 5.44 4.61
+load_state_dict: <All keys matched successfully>
+warm-up done; load average (4.08251953125, 5.01220703125, 4.5146484375) torch threads 2
+ForgeLens: 200 clips in 364.0 s = 1.820 s per clip; load average at end (5.52734375, 5.259765625, 4.78076171875)
+-- ForgeLens with 8 torch threads; Wed Nov 25 03:53:15 PST 2026
+load_state_dict: <All keys matched successfully>
+warm-up done; load average (5.8798828125, 5.22998046875, 4.80078125) torch threads 8
+ForgeLens: 200 clips in 348.5 s = 1.743 s per clip; load average at end (6.70751953125, 6.09033203125, 5.30517578125)
+shipped v0.3.0 round 3: 200 clips in 132.55106 s = .662 s per clip; load 7.88 6.68 5.65

@@ -1,0 +1,63 @@
+clips 3160 | Skyra answers {'Fake': 2186, 'Real': 974} | clips with no Skyra row 0
+
+per generator: recall % (and authentic flagged among its pairs is common to the mean below)
+generator                    Skyra-RL as run here   Skyra-RL as run here Tintype shipped v0.3.0       Tintype fused V6      Tintype fused V11
+CogVideoX1.5-5B-T                           98.18                  98.18                  63.03                  75.76                  79.39
+HunyuanVideo                                73.78                  73.78                  89.02                  95.73                  96.95
+HunyuanVideo-I2V                            98.18                  98.18                  12.73                  17.58                  24.85
+LTX-Video-13B-I                             69.70                  69.70                  46.67                  59.39                  52.73
+LTX-Video-13B-T                             86.67                  86.67                  80.61                  84.85                  84.85
+SkyReels-V2                                 71.52                  71.52                  87.27                  95.15                  96.36
+SkyReels-V2-I2V-14B-540P                    60.37                  60.37                  17.68                  23.78                  22.56
+Wan2.1-T2V-1.3B                            100.00                 100.00                  83.64                  96.36                  95.76
+Wan2.1-VACE-1.3B-T                          35.76                  35.76                  40.00                  37.58                  35.76
+Wan2.2-I2V-14B                              52.73                  52.73                  10.91                  16.97                  15.15
+Wan2.2-T2V-14B                              75.15                  75.15                  75.76                  83.03                  81.82
+Wan2.2-TI2V-5B-I                            41.21                  41.21                  13.33                  20.00                  12.12
+Wan2.2-TI2V-5B-T                            55.76                  55.76                  85.45                  93.94                  90.30
+gen4-turbo                                  69.42                  69.42                  22.31                  33.88                  30.58
+hailuo                                      78.83                  78.83                  58.39                  67.15                  67.15
+kling-v1                                    74.47                  74.47                  70.21                  81.56                  80.85
+pika-v2                                     82.12                  82.12                  90.07                  96.03                  96.69
+pixverse-v4-5                               89.47                  89.47                  99.34                  99.34                  99.34
+sora-2                                      56.67                  56.67                  28.67                  32.00                  28.00
+
+MEANS over the 19 generators, and authentic clips flagged of 165
+Skyra-RL as run here (unparsed counted as Fake, as the repo does): accuracy 76.80  recall 72.10  F1 74.50  | authentic flagged 29  (of the 97 at 5.06 s: 29; of the 68 others: 0)
+Skyra-RL as run here (unparsed counted as wrong): accuracy 76.80  recall 72.10  F1 74.50  | authentic flagged 29  (of the 97 at 5.06 s: 29; of the 68 others: 0)
+Tintype shipped v0.3.0: accuracy 76.48  recall 56.58  F1 65.49  | authentic flagged 6  (of the 97 at 5.06 s: 4; of the 68 others: 2)
+Tintype fused V6: accuracy 80.96  recall 63.69  F1 72.18  | authentic flagged 3  (of the 97 at 5.06 s: 2; of the 68 others: 1)
+Tintype fused V11: accuracy 80.74  recall 62.70  F1 71.30  | authentic flagged 2  (of the 97 at 5.06 s: 1; of the 68 others: 1)
+
+Tintype minus Skyra-RL as run here, mean accuracy and mean F1, 95% paired bootstrap (2,000 draws):
+  Tintype shipped v0.3.0: accuracy -0.32 (-3.95 to +3.23); F1 -9.01 (-12.28 to -5.94)  -> not separated
+  Tintype fused V6: accuracy +4.16 (+0.81 to +7.49); F1 -2.32 (-5.43 to +0.59)  -> not separated
+  Tintype fused V11: accuracy +3.94 (+0.64 to +7.21); F1 -3.20 (-6.18 to -0.31)  -> not separated
+
+generated clips, Skyra-RL against Tintype shipped / V6: both right, only Skyra, only Tintype, both wrong
+  Tintype shipped v0.3.0: 1321 836 379 459
+  Tintype fused V6: 1482 675 429 409
+
+Cross-check with the repo's own scorer (eval_vifbench.compute_paired_metrics):
+  Wan2.1-T2V-1.3B                | 165 pairs | ACC=91.21% Recall=100.00% F1=91.92%
+  CogVideoX1.5-5B-T              | 165 pairs | ACC=90.30% Recall=98.18% F1=91.01%
+  Wan2.2-TI2V-5B-T               | 165 pairs | ACC=69.09% Recall=55.76% F1=64.34%
+  Wan2.2-TI2V-5B-I               | 165 pairs | ACC=61.82% Recall=41.21% F1=51.91%
+  HunyuanVideo                   | 164 pairs | ACC=78.05% Recall=73.78% F1=77.07%
+  HunyuanVideo-I2V               | 165 pairs | ACC=90.30% Recall=98.18% F1=91.01%
+  Wan2.1-VACE-1.3B-T             | 165 pairs | ACC=59.09% Recall=35.76% F1=46.64%
+  Wan2.2-T2V-14B                 | 165 pairs | ACC=78.79% Recall=75.15% F1=77.99%
+  Wan2.2-I2V-14B                 | 165 pairs | ACC=67.58% Recall=52.73% F1=61.92%
+  SkyReels-V2                    | 165 pairs | ACC=76.97% Recall=71.52% F1=75.64%
+  SkyReels-V2-I2V-14B-540P       | 164 pairs | ACC=71.34% Recall=60.37% F1=67.81%
+  LTX-Video-13B-T                | 160 pairs | ACC=84.38% Recall=86.25% F1=84.66%
+  LTX-Video-13B-I                | 163 pairs | ACC=75.77% Recall=69.33% F1=74.10%
+  gen4-turbo                     | 112 pairs | ACC=72.32% Recall=68.75% F1=71.30%
+  hailuo                         | 137 pairs | ACC=79.20% Recall=78.83% F1=79.12%
+  pika-v2                        | 151 pairs | ACC=81.46% Recall=82.12% F1=81.58%
+  pixverse-v4-5                  | 152 pairs | ACC=85.20% Recall=89.47% F1=85.80%
+  kling-v1                       | 141 pairs | ACC=76.95% Recall=74.47% F1=76.36%
+  sora-2                         | 150 pairs | ACC=68.67% Recall=56.67% F1=64.39%
+
+  Average                        | ACC=76.76% Recall=72.03% F1=74.45%
+  repo average: {'acc': '76.76', 'recall': '72.03', 'f1': '74.45'}

@@ -1,0 +1,34 @@
+held-out authentic clips 715
+CogVideoX1.5-5B-I2V      n  104 AUROC 0.9283 recall at 1% 41.3%
+CogVideoX1.5-5B-T        n  128 AUROC 0.9835 recall at 1% 65.6%
+HunyuanVideo             n  128 AUROC 0.9742 recall at 1% 56.2%
+HunyuanVideo-I2V         n  119 AUROC 0.8103 recall at 1% 13.4%
+Wan2.1-T2V-1.3B          n  119 AUROC 0.9821 recall at 1% 66.4%
+Wan2.2-TI2V-5B-I         n   45 AUROC 0.8453 recall at 1% 13.3%
+Wan2.2-TI2V-5B-T         n   72 AUROC 0.9760 recall at 1% 68.1%
+image-to-video generators 3; mean AUROC 0.8613 (bar 0.948)
+BCUT 5.3000
+dropped {('epic', 'under 2 s'): 2174, ('nextqa', 'shipped could not decode'): 87}
+calibration clips 10300; shipped default flags 81 (0.79%); sa 1.4165 sb 3.4964; cutoff -0.4897 (81 above)
+  old950    n   950 shipped flags   8 fused flags   8 V-L9 alone (>0)   8
+  lsvq      n  3203 shipped flags  28 fused flags  29 V-L9 alone (>0)  14
+  tiktok    n  1500 shipped flags  20 fused flags  22 V-L9 alone (>0)   7
+  epic      n   826 shipped flags   0 fused flags   0 V-L9 alone (>0)   0
+  hmdb51    n  1354 shipped flags   7 fused flags   8 V-L9 alone (>0)   8
+  charades  n   500 shipped flags   0 fused flags   0 V-L9 alone (>0)   0
+  ytugc     n   354 shipped flags   2 fused flags   2 V-L9 alone (>0)   2
+  nextqa    n   413 shipped flags   0 fused flags   0 V-L9 alone (>0)   0
+  konvid    n  1200 shipped flags  16 fused flags  12 V-L9 alone (>0)   4
+GenVideo authentic 10000 flagged 174
+Sora         n    56 found    45 R 0.8036 F1 0.3273 AP 0.5866
+MorphStudio  n   700 found   696 R 0.9943 F1 0.8866 AP 0.9946
+Gen2         n  1380 found  1379 R 0.9993 F1 0.9403 AP 0.9995
+HotShot      n   700 found   652 R 0.9314 F1 0.8545 AP 0.9546
+Lavie        n  1400 found  1377 R 0.9836 F1 0.9332 AP 0.9927
+Show_1       n   700 found   677 R 0.9671 F1 0.8730 AP 0.9742
+MoonValley   n   626 found   626 R 1.0000 F1 0.8780 AP 0.9992
+Crafter      n  1398 found  1398 R 1.0000 F1 0.9414 AP 0.9997
+ModelScope   n   700 found   689 R 0.9843 F1 0.8816 AP 0.9893
+WildScrape   n   927 found   667 R 0.7195 F1 0.7545 AP 0.8160
+GenVideo average recall 0.9383 F1 0.8271 AP 0.9306; overall precision 0.9792 recall 0.9556
+ComGenVid [(('fake/Sora', False), 12), (('fake/Sora', True), 138), (('fake/VEO3', False), 6), (('fake/VEO3', True), 142), (('real/MSVD', False), 296)]
