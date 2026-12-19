@@ -31,13 +31,13 @@ reporting results.
 2. **New cohorts.** Establish manifests, labels and permissions first.
    Use one immutable manifest per cohort for all 20 detectors. The
    protected cohort stays closed.
-3. **Resources.** The M6 Speed tab has verified results for 19 detectors. See the
+3. **Resources.** The M6 Speed tab has verified results for all 20 detectors. See the
    [original nine](v1/speed/more-detectors/RESULT.md), [nine more in two groups](v1/speed/leaderboard-nine/RESULT.md),
-   [SimLBR](v1/speed/simlbr/RESULT.md), [Jura Trace interruption](v1/speed/jura-trace/consistency/RESULT.md)
+   [SimLBR](v1/speed/simlbr/RESULT.md), [Jura Trace](v1/speed/jura-trace/retry/RESULT.md)
    and [memory supplement](v1/speed/memory/RESULT.md). The
    [replication plan](v1/speed/IDLE-REPLICATION.md) explains the correction
-   for background copies. Preserve the full history. Jura’s coverage changed
-   during a diagnostic. The original speed comparison remains unranked.
+   for background copies. Preserve the full history. The [interrupted Jura series](v1/speed/jura-trace/consistency/RESULT.md)
+   remains unranked. The retry checked coverage and verdict agreement separately.
    Record loading, decoding, warm-up, batch size, backend, precision,
    OS, hardware, concurrent load, coverage, memory definition and weight
    bytes including required backbones in future comparisons.

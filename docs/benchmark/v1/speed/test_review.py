@@ -117,6 +117,11 @@ class Published(unittest.TestCase):
                               ("slow", "leaderboard-nine"), ("jura", "jura-trace"),
                               ("simlbr", "simlbr")):
             table = here / folder / (block + ".tsv")
+            if block == "jura":
+                self.assertFalse(table.exists(), "The interrupted comparison has no complete table")
+                folder += "/retry"
+                table = here / folder / "matched.tsv"
+                self.assertTrue(table.is_file())
             if block == "simlbr" and (table.parent / "isolated.tsv").exists():
                 self.assertEqual(hashlib.sha256(table.read_bytes()).hexdigest(),
                                  "dcfecab5fd3a38ec33984f13ac8dd00d7d9bbddbe0da329d2a1af138196c61c8")
