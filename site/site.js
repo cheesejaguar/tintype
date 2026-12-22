@@ -175,7 +175,8 @@ if (endpoint) {
     if (link) {
       demoStatus.append(' ');
       const a = document.createElement('a');
-      a.href = '#install';
+      // The checker also has a page of its own, without the install section.
+      a.href = document.getElementById('install') ? '#install' : './#install';
       a.textContent = link;
       demoStatus.append(a);
     }
