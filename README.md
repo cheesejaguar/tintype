@@ -121,6 +121,30 @@ To install for just one agent, replace the last `sh` with
 `& ([scriptblock]::Create((irm https://tintype.ai/install-skill.ps1))) -Agent codex`
 or use `-Agent claude-code`.
 
+### MCP server
+
+`tintype mcp` lets an AI assistant that supports the Model Context Protocol
+check files on your computer. It runs locally over stdin and stdout, opens no
+port and uploads nothing. Install the Tintype CLI above, then add it to your
+assistant.
+
+```sh
+claude mcp add --scope user tintype -- tintype mcp   # Claude Code
+codex mcp add tintype -- tintype mcp                 # Codex
+```
+
+For an app with a JSON configuration, such as Claude Desktop, use the full
+path that `command -v tintype` prints.
+
+```json
+{"mcpServers": {"tintype": {"command": "/Users/you/.local/bin/tintype", "args": ["mcp"]}}}
+```
+
+The server has one read-only tool, `check_image_or_video`. It takes a file's
+absolute path and returns the same result as `tintype detect --json`. Your
+assistant may ask before running it. A photo attached to a chat has to be
+saved as a file first.
+
 ### Inspect an embedded Content Credential
 
 The optional source build can check embedded C2PA credentials offline.
@@ -703,6 +727,7 @@ shipped here. The Community Forensics weights are MIT.
 | `detect` | Verdicts for image and video files |
 | `batch` | Recursive directory scanning with streamed JSON Lines |
 | `serve` | Local or self-hosted HTTP API |
+| `mcp` | Local MCP server for AI assistants, over stdin and stdout |
 | `demo` | Score the bundled, labeled sample |
 | `verify-models`, `freeze-set`, `verify-set` | Verify released weights and reproduce the exact evaluation inputs |
 | `split-groups`, `verify-split` | Divide manifests into fit, calibrate and test sets that keep parents, scenes, sources and generator families together, and fail if any cross ([runbook](docs/runbooks/frozen-eval.md)) |
