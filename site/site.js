@@ -107,7 +107,9 @@ if (endpoint) {
   const input = $('demo-file');
   const print = $('frame-print');
   // The photo's place in the frame; it has no picture until one is chosen.
-  const preview = Object.assign(document.createElement('img'), { className: 'frame-photo', id: 'demo-preview', alt: 'The photo you chose' });
+  const preview = Object.assign(document.createElement('img'), {
+    className: 'frame-photo', id: 'demo-preview', alt: 'The photo you chose', decoding: 'async',
+  });
   print.querySelector('.frame-caption').after(preview);
   const caption = $('frame-caption');
   preview.addEventListener('load', () => {
@@ -157,6 +159,15 @@ if (endpoint) {
     woke = Date.now();
     version = health();
   };
+  // On an idle tab, overlap a cold start with navigating to the checker
+  // and choosing a file. Only /health runs until a photo is selected.
+  for (const link of document.querySelectorAll('a[href="#try"]')) {
+    link.addEventListener('pointerenter', wake);
+    link.addEventListener('focus', wake);
+    link.addEventListener('click', wake);
+  }
+  frame.addEventListener('pointerenter', wake);
+  input.addEventListener('focus', wake);
   input.addEventListener('click', wake);
   frame.addEventListener('dragenter', wake);
   const say = (text, link) => {
@@ -316,7 +327,7 @@ if (endpoint) {
   const send = async (file) => {
     const body = new FormData();
     body.append('file', file, 'photo');
-    return fetchTimed(endpoint, { method: 'POST', body }, 60000);
+    return fetchTimed(endpoint, { method: 'POST', body, priority: 'high' }, 60000);
   };
   const explainFailure = (response, data) => {
     if (response.status === 429 && data?.error?.limit === 'global_daily') {
@@ -324,7 +335,7 @@ if (endpoint) {
       say(`The checker is at capacity for today. It runs on a fixed hosting budget, so it scores a fixed number of photos per day across all visitors, and today's are used up. It starts again at midnight UTC (${localTime(seconds)} your time). To keep going,`, 'install Tintype and run it on your own computer.');
     } else if (response.status === 503) {
       say('The checker is busy. Choose the photo again in a minute, or', 'install Tintype to run it yourself.');
-    } else if (data?.error?.message) {
+    } else if (typeof data?.error?.message === 'string' && data.error.message) {
       say(data.error.message.charAt(0).toUpperCase() + data.error.message.slice(1).replace(/([^.])$/, '$1.'));
     } else {
       say(`The checker could not score this photo (HTTP ${response.status}). Try again later.`);
@@ -333,6 +344,7 @@ if (endpoint) {
 
   const check = async (file) => {
     show('scoring');
+    const focusAtStart = document.activeElement;
     announce.textContent = '';
     remaining.textContent = '';
     say('');
@@ -373,12 +385,14 @@ if (endpoint) {
     toggle.hidden = !misses;
     reportResponse.textContent = '';
     $('report-receipt').hidden = true;
-    gauge.style.setProperty('--score', '0');
+    // The first visible frame must agree with the numeric score.
+    gauge.style.setProperty('--score', String(score));
     show('result');
-    // The mark travels from zero to the score as the photo comes up.
-    requestAnimationFrame(() => requestAnimationFrame(() => gauge.style.setProperty('--score', String(score))));
     announce.textContent = `${verdict.textContent}. Score ${displayScore}.`;
-    verdict.focus({ preventScroll: true });
+    // A slow upload can finish after the visitor has moved to another control.
+    if (document.activeElement === focusAtStart || document.activeElement === document.body) {
+      verdict.focus({ preventScroll: true });
+    }
   };
 
   const choose = (file) => {
@@ -394,11 +408,15 @@ if (endpoint) {
     }
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = URL.createObjectURL(file);
-    preview.src = previewUrl;
     caption.textContent = 'Your photo';
     current = null;
     closeReport();
+    // Start sending the original file before the browser decodes its preview.
     check(file);
+    preview.src = previewUrl;
+    // Make room for the verdict on short screens while the picker closes.
+    // A late response must never scroll a visitor back to the checker.
+    if (matchMedia('(max-height: 48rem)').matches) frame.scrollIntoView({ block: 'start' });
   };
   input.addEventListener('change', () => {
     const file = input.files?.[0];
