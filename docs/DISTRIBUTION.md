@@ -105,17 +105,27 @@ health checks, and server options.
 
 ### Published images
 
-The [container workflow](../.github/workflows/containers.yml) publishes
-versioned Linux AMD64 and ARM64 images to GitHub Container Registry. The
-code-only image takes your models from a read-only mount. The bundled image
-includes the noncommercial Tintype checkpoints. Both v0.1.1 images support anonymous pulls.
+| Image on GitHub Container Registry | Use |
+| --- | --- |
+| `ghcr.io/cheesejaguar/tintype-bundled:v0.6.0-photo.1` | Private photo API with bundled weights. [Docker, Compose and Unraid setup](../deploy/photo/README.md) |
+| `ghcr.io/cheesejaguar/tintype-bundled:v0.6.0` | General photo and video API with bundled weights |
+| `ghcr.io/cheesejaguar/tintype:v0.6.0` | General server and CLI with a read-only mount for your own models |
+
+The two general images support anonymous pulls on Linux AMD64 and ARM64.
+The [release container workflow](../.github/workflows/containers.yml) verifies
+their release archives before publishing. Both bundled options include
+[noncommercial Tintype weights](../models/LICENSE.md). Choose the code-only
+image with suitably licensed weights for commercial use.
+
+To run a general image, choose **one** of these two commands after setting
+the token. The video decoder needs a writable temporary directory.
 
 ```sh
 export TINTYPE_API_TOKEN="$(openssl rand -hex 32)"
 docker run --rm --init -e TINTYPE_API_TOKEN -p 127.0.0.1:8080:8080 \
-  -v "$PWD/my-models:/models:ro" ghcr.io/cheesejaguar/tintype:v0.1.1
+  -v "$PWD/my-models:/models:ro" ghcr.io/cheesejaguar/tintype:v0.6.0
 docker run --rm --init -e TINTYPE_API_TOKEN -p 127.0.0.1:8080:8080 \
-  ghcr.io/cheesejaguar/tintype-bundled:v0.1.1
+  ghcr.io/cheesejaguar/tintype-bundled:v0.6.0
 ```
 
 The workflow summary records both index digests for pinning deployments.
@@ -152,12 +162,13 @@ the exact public install command from a clean directory.
 
 ### Publish release containers
 
-After publishing a stable GitHub Release, dispatch the container workflow
-from the default branch.
+After publishing a stable GitHub Release, dispatch the general container
+workflow from the default branch. Set `tag` to the new stable release tag
+used above.
 
 ```sh
-gh workflow run containers.yml -f tag=v0.1.0 -F publish=false
-gh workflow run containers.yml -f tag=v0.1.0 -F publish=true
+gh workflow run containers.yml -f "tag=$tag" -F publish=false
+gh workflow run containers.yml -f "tag=$tag" -F publish=true
 ```
 
 The first dispatch verifies the signed release archives and smoke-tests both

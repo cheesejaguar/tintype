@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Container version="2">
+  <Name>tintype-photo</Name>
+  <Repository>ghcr.io/cheesejaguar/tintype-bundled:v0.6.0-photo.1</Repository>
+  <Registry>https://github.com/cheesejaguar/tintype/pkgs/container/tintype-bundled</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/cheesejaguar/tintype/issues</Support>
+  <Project>https://tintype.ai/</Project>
+  <ReadMe>https://github.com/cheesejaguar/tintype/tree/main/deploy/photo#unraid</ReadMe>
+  <Overview>Check photos for signs of AI generation on your Unraid server. This CPU service returns JSON at /v1/detect and /v1/batch. Test /health from the Unraid terminal. The API listens on host loopback port 8080. Bundled Tintype weights are for noncommercial use under CC BY-NC-SA 4.0.</Overview>
+  <Category>Tools:Utilities MediaApp:Photos</Category>
+  <WebUI/>
+  <Icon>https://tintype.ai/assets/touch-icon.png</Icon>
+  <ExtraParams>--init --read-only --cap-drop=ALL --security-opt=no-new-privileges:true --user=65532:65532 --cpus=2 --pids-limit 128 --publish=127.0.0.1:8080:8080/tcp</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <Memory>1g</Memory>
+  <Requires>Create the token file before starting. See ReadMe for setup. Keep the secret directory private.</Requires>
+  <Config Name="Token directory" Target="/run/secrets/tintype" Default="/mnt/user/appdata/tintype-photo/secrets" Mode="ro" Description="Dedicated directory containing only the token file, readable by UID 65532." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/tintype-photo/secrets</Config>
+  <Config Name="Token file inside container" Target="TINTYPE_API_TOKEN_FILE" Default="/run/secrets/tintype/token" Mode="" Description="Path inside the read-only mount. Leave the token itself out of this template." Type="Variable" Display="advanced" Required="true" Mask="false">/run/secrets/tintype/token</Config>
+  <Config Name="Inference threads" Target="RAYON_NUM_THREADS" Default="2" Mode="" Description="Match the CPU limit in Extra Parameters." Type="Variable" Display="advanced" Required="true" Mask="false">2</Config>
+</Container>

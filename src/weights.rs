@@ -10,11 +10,34 @@ pub struct Weights(pub BTreeMap<String, (Vec<f32>, Vec<usize>)>);
 impl Weights {
     /// Load every tensor, stripping `prefix` from names when present.
     pub fn load(path: impl AsRef<Path>, prefix: &str) -> Result<Self> {
+        if std::env::var_os("TINTYPE_DIRECT_WEIGHTS").as_deref() == Some(std::ffi::OsStr::new("1")) {
+            return Self::load_buffer(&std::fs::read(path)?, prefix);
+        }
         let mut out = BTreeMap::new();
         for (name, t) in candle_core::safetensors::load(path.as_ref(), &Device::Cpu)? {
             let shape = t.dims().to_vec();
             let data = t.to_dtype(DType::F32)?.flatten_all()?.to_vec1::<f32>()?;
             out.insert(name.strip_prefix(prefix).unwrap_or(&name).to_string(), (data, shape));
+        }
+        Ok(Self(out))
+    }
+
+    // Validate the header and tensor ranges with the same safetensors parser.
+    // Materialize one f32 vector per parameter without building a second full
+    // CPU tensor map. Other dtypes retain Candle's conversion semantics.
+    fn load_buffer(bytes: &[u8], prefix: &str) -> Result<Self> {
+        let source = candle_core::safetensors::SliceSafetensors::new(bytes)?;
+        let mut out = BTreeMap::new();
+        for (name, view) in source.tensors() {
+            let data = if view.dtype() == DType::F32.into() {
+                view.data()
+                    .chunks_exact(4)
+                    .map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+                    .collect()
+            } else {
+                source.load(&name, &Device::Cpu)?.to_dtype(DType::F32)?.flatten_all()?.to_vec1::<f32>()?
+            };
+            out.insert(name.strip_prefix(prefix).unwrap_or(&name).to_string(), (data, view.shape().to_vec()));
         }
         Ok(Self(out))
     }
@@ -64,4 +87,24 @@ pub fn transpose2(d: &[f32], r: usize, c: usize) -> Vec<f32> {
         }
     }
     o
+}
+
+#[test]
+fn direct_weight_decode_preserves_shapes_bits_and_conversion() -> Result<()> {
+    let f = tempfile::NamedTempFile::new()?;
+    let values = [-0.0_f32, 1.25, -0.625, f32::from_bits(1)];
+    let tensors = std::collections::HashMap::from([
+        ("net.w", Tensor::from_slice(&values, (2, 2), &Device::Cpu)?),
+        ("bias", Tensor::from_slice(&[0_u8, 255], 2, &Device::Cpu)?),
+    ]);
+    candle_core::safetensors::save(&tensors, f.path())?;
+    let bytes = std::fs::read(f.path())?;
+    let weights = Weights::load_buffer(&bytes, "net.")?;
+    assert_eq!(weights.0.len(), 2);
+    let (w, shape) = weights.get("w")?;
+    assert_eq!(shape, &[2, 2]);
+    assert_eq!(w.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), values.map(f32::to_bits));
+    assert_eq!(weights.get("bias")?.0, [0.0, 255.0]);
+    assert!(Weights::load_buffer(&bytes[..bytes.len()-1], "").is_err());
+    Ok(())
 }
