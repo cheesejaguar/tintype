@@ -26,6 +26,11 @@ available at the domain root and check their bytes before publicizing them.
 - [Check a photo](https://tintype.ai/check) leads to `/#try`. The checker
   shares this fixed URL, without copying the current page query, image,
   result, source or receipt. A canceled share leaves the clipboard alone.
+- [Free AI image detector](https://tintype.ai/ai-image-detector.html) is the
+  checker on a page of its own, for people arriving from a search. Build it
+  with `python3 scripts/build-checker-page.py` after editing the homepage's
+  `#try` or `#contribute` section, and run the script with `--check` before
+  a release. Its figures must match the benchmark notes.
 - [Beat Tintype](https://tintype.ai/play) opens the daily game.
   `https://tintype.ai/g/{id}` identifies a public round. Keep the legacy
   game host available for invitations from older versions.

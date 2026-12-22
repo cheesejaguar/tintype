@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffebc3">
+  <title>Free AI Image Detector: Check if a Photo Is AI-Generated — Tintype</title>
+  <meta name="description" content="Upload a photo to check it for signs of AI generation. Free, with no account. Open source, with published error rates. Your photo is discarded after scoring.">
+  <link rel="canonical" href="https://tintype.ai/ai-image-detector.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Free AI Image Detector: Check if a Photo Is AI-Generated — Tintype">
+  <meta property="og:description" content="Upload a photo to check it for signs of AI generation. Free, with no account. Open source, with published error rates. Your photo is discarded after scoring.">
+  <meta property="og:url" content="https://tintype.ai/ai-image-detector.html">
+  <meta property="og:image" content="https://tintype.ai/assets/kingfisher-share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Tintype. Open-source AI detection for everyone. An illustrated kingfisher flies above a riverside town.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Tintype AI Image Detector",
+      "url": "https://tintype.ai/ai-image-detector.html",
+      "description": "Upload a photo to check it for signs of AI generation. Free, with no account. Open source, with published error rates. Your photo is discarded after scoring.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    }
+  </script>
+  <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon.png">
+  <link rel="icon" type="image/svg+xml" href="assets/aperture.svg">
+  <link rel="apple-touch-icon" href="assets/touch-icon.png">
+  <link rel="preload" href="assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=checker-20261222">
+  <link rel="preload" as="script" fetchpriority="high" href="site.js?v=checker-20261222">
+  <script defer src="navigation.js?v=leaderboard-nav"></script>
+</head>
+<body>
+  <!-- Built by scripts/build-checker-page.py from index.html. Edit those instead. -->
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header page-width">
+    <a class="wordmark" href="./" aria-label="Tintype home">Tintype</a>
+    <a class="action support-link" href="./#support">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 21C10 19 2 13.7 2 8.4a5.4 5.4 0 0 1 10-2.9 5.4 5.4 0 0 1 10 2.9C22 13.7 14 19 12 21Z"/></svg>
+      Support us
+    </a>
+    <button type="button" class="menu-toggle" aria-controls="navigation" aria-expanded="false" aria-label="Open menu" hidden>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="bars" d="M3 8h18M3 16h18"/><path class="cross" d="M5 5l14 14M5 19 19 5"/></svg>
+    </button>
+    <nav id="navigation" aria-label="Main navigation">
+      <a href="./#mission">Our mission</a>
+      <a href="./#benchmark">Research</a>
+      <a href="leaderboard.html">Leaderboard</a>
+      <a href="./#quickstart">Get Tintype</a>
+      <a href="https://github.com/cheesejaguar/tintype">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="check page-width" id="try" aria-labelledby="try-heading">
+      <div class="check-intro">
+        <h1 id="try-heading">Free AI image detector</h1>
+        <p class="lede">Upload a photo to check it for signs of AI generation. No account needed. Our server scores it in memory, then discards it. Larger files can take longer.</p>
+        <dl class="check-facts">
+          <div>
+            <dt>Accepts</dt>
+            <dd>One JPEG, PNG or WebP photo at a time, up to 10 MB and 50 megapixels. No video.</dd>
+          </div>
+          <div>
+            <dt>Allowance</dt>
+            <dd>30 photos per 10 minutes and 200 photos per day from your network. The day starts at midnight UTC, and people sharing a network share the allowance.</dd>
+          </div>
+          <div>
+            <dt>Result</dt>
+            <dd>A score alone can’t prove how a photo was made. <a href="benchmark-notes.html#interpretation">How to read it</a></dd>
+          </div>
+          <div>
+            <dt>Daily game</dt>
+            <dd>Can you spot the AI images in five pictures? <a class="nowrap" href="https://tintype.ai/play">Play Beat Tintype</a></dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="demo" id="demo"
+           data-branded-endpoint="https://web---tintype-demo-7n2y4ahowa-uc.a.run.app/v1/detect"
+           data-branded-misses="https://web---tintype-misses-7n2y4ahowa-uc.a.run.app/v1/misses"
+           data-endpoint="https://tintype-demo-38911793532.us-central1.run.app/v1/detect"
+           data-misses="https://tintype-misses-38911793532.us-central1.run.app/v1/misses"
+           data-max-bytes="10000000" data-consent="2026-12-12">
+        <div class="frame" id="frame" data-state="empty">
+          <form class="frame-drop" id="demo-form">
+            <label class="drop" for="demo-file">
+              <span class="drop-corners" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+              <svg class="drop-mark" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false">
+                <rect x="6.75" y="9.75" width="34.5" height="28.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M24 31V17m0 0-6 6m6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+              </svg>
+              <span class="drop-title">Choose a photo</span>
+              <span class="drop-or">or drop one here</span>
+              <span class="drop-hint">JPEG, PNG or WebP · up to 10 MB and 50 megapixels</span>
+              <input type="file" id="demo-file" name="file" accept="image/jpeg,image/png,image/webp" disabled>
+            </label>
+          </form>
+
+          <div class="frame-print" id="frame-print" hidden>
+            <div class="frame-caption">
+              <span id="frame-caption">Your photo</span>
+              <button type="button" class="frame-again" id="demo-again" hidden>Check another photo</button>
+            </div>
+
+            <div class="frame-panel frame-wait" id="demo-wait" hidden>
+              <p class="frame-title">Checking photo…</p>
+              <span class="frame-progress" aria-hidden="true"></span>
+            </div>
+
+            <div class="frame-panel frame-verdict" id="demo-result" hidden>
+              <p class="frame-title demo-verdict" id="demo-verdict" tabindex="-1" aria-describedby="demo-score demo-explain"></p>
+              <div class="gauge" id="demo-gauge" aria-hidden="true">
+                <span class="gauge-track"></span>
+                <span class="gauge-threshold"></span>
+                <span class="gauge-mark"></span>
+                <span class="gauge-ends"><span>0</span><span>0.5 · flagged above</span><span>1</span></span>
+              </div>
+              <p class="demo-score" id="demo-score"></p>
+              <p class="demo-explain" id="demo-explain"></p>
+              <div class="report-action">
+                <button type="button" class="link-button" id="report-toggle" aria-expanded="false" aria-controls="feedback">Report a mistake</button>
+                <span id="report-response" role="status"></span>
+                <a id="report-receipt" href="#contribute" hidden>Manage contribution</a>
+                <button type="button" class="link-button" id="share-checker" aria-describedby="share-hint" data-url="https://tintype.ai/check" hidden>Share checker link</button>
+                <span id="share-hint" class="visually-hidden">Shares a link to the checker without your photo or score.</span>
+                <span id="share-status" role="status"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="demo-status" id="demo-status" role="status">The checker needs JavaScript. If it doesn’t start here, <a href="./#install">install Tintype</a> to run it yourself.</p>
+
+        <form class="feedback" id="feedback" aria-labelledby="feedback-title" autocomplete="off" hidden>
+          <h3 class="feedback-title" id="feedback-title" tabindex="-1">Help improve Tintype</h3>
+          <fieldset class="feedback-fields" id="feedback-fields">
+            <legend>What is this image?</legend>
+            <label class="correction"><input type="radio" name="label" value="real" required>A real photograph</label>
+            <label class="correction"><input type="radio" name="label" value="ai" required>AI-generated</label>
+            <label class="correction"><input type="radio" name="label" value="edited" required>A photograph edited with AI</label>
+            <div class="feedback-made" id="feedback-made" hidden>
+              <label for="feedback-generator">Generator (optional)</label>
+              <select name="generator" id="feedback-generator">
+                <option value="">Choose a tool</option>
+                <option value="chatgpt">ChatGPT or DALL·E</option>
+                <option value="gemini">Gemini or Imagen</option>
+                <option value="midjourney">Midjourney</option>
+                <option value="stable-diffusion">Stable Diffusion</option>
+                <option value="flux">Flux</option>
+                <option value="firefly">Adobe Firefly</option>
+                <option value="grok">Grok</option>
+                <option value="other">Another tool</option>
+                <option value="unknown">I don’t know</option>
+              </select>
+            </div>
+            <label class="correction include" id="feedback-include" hidden>
+              <input type="checkbox" id="feedback-image" aria-controls="feedback-consent">Include my image to help improve Tintype
+            </label>
+            <div id="feedback-consent" class="feedback-note" hidden>
+              <p>Send this full photo again for Google safety screening and private review by Aaron Cohen (Tintype). We remove metadata. If approved, we may use the image to train or test Tintype for up to 24 months. You can remove it here sooner. <a href="privacy.html#contributions" target="_blank" rel="noopener">Details</a></p>
+              <label class="correction"><input type="checkbox" id="feedback-confirm">I’m 18 or older and in the US. I created this image and have permission for this use. It shows no children, sensitive material or people who haven’t agreed.</label>
+            </div>
+            <p class="feedback-description" id="feedback-description">Your answer goes with the detector result and version. Your photo stays out of this report.</p>
+            <div class="feedback-send">
+              <button type="submit" class="button" id="feedback-submit" disabled>Send feedback</button>
+              <button type="button" class="link-button" id="feedback-cancel">Cancel</button>
+            </div>
+          </fieldset>
+          <p class="feedback-status" id="feedback-status" role="status"></p>
+        </form>
+
+        <p class="demo-remaining" id="demo-remaining" aria-live="polite"></p>
+        <p class="demo-notice">Your original photo goes to our server for this check. A score alone should never decide how someone is treated. By using the checker you agree to the <a href="terms.html">terms of use</a>. Read our <a href="privacy.html">privacy notice</a> or <a href="#contribute">manage contributions</a>.</p>
+        <p class="visually-hidden" role="status" id="demo-announce"></p>
+      </div>
+    </section>
+
+    <div class="page-width benchmark-notes" id="about">
+      <h2>How accurate is Tintype?</h2>
+      <p>In a blind test of 23,843 photos, Tintype v0.6.0 detected 93.05% of the AI-generated ones and wrongly flagged 1.22% of the real ones. We registered the test plan before scoring them. <a href="benchmark-notes.html">Read how we test</a> or <a href="leaderboard.html">compare 20 detectors</a>.</p>
+
+      <h2>When does it get things wrong?</h2>
+      <p>It does worse on screenshots and on photos that have been resized or saved again, which includes most pictures shared on social media. Use the original file when you can.</p>
+
+      <h2>What does the score mean?</h2>
+      <p>Tintype scores a photo from 0 to 1 and flags scores above 0.5. The score shows how strongly the model sees signs of AI generation. It is not the chance that the photo is AI-generated, and it can’t prove how a photo was made. <a href="benchmark-notes.html#interpretation">How to read a result</a></p>
+
+      <h2>How does it work?</h2>
+      <p>A neural network trained on real and AI-generated photos looks for patterns in the pixels. When it is unsure, on about a quarter of photos, it asks a second network for its opinion.</p>
+
+      <h2>What happens to my photo?</h2>
+      <p>Our server scores it in memory, then discards it. To keep a photo on your own device, use <a href="iphone/">Tintype for iPhone</a> or the <a href="./#quickstart">command-line tool</a>. Both work offline.</p>
+
+      <h2>Is it really free?</h2>
+      <p>Yes, for non-commercial use. There is no account, no paid plan and no advertising. The <a href="https://github.com/cheesejaguar/tintype">source code</a> is public.</p>
+
+      <h2>Can I check photos in bulk or from an AI agent?</h2>
+      <p>Yes, by running Tintype yourself. <a href="./#quickstart">Install it</a> to scan folders, serve an HTTP API on your own machine or add the <a href="https://github.com/cheesejaguar/tintype#agent-skill">agent skill</a> to Claude Code or Codex.</p>
+    </div>
+
+    <details class="disclosure page-width" id="contribute">
+      <summary>My contributions</summary>
+      <div class="contribute-body">
+        <dl class="kept">
+          <div>
+            <dt>Reporting mistakes</dt>
+            <dd>Choose “Report a mistake” under a result to tell us how the image was made. Website feedback includes your correction and the detector’s findings without the photo.</dd>
+          </div>
+          <div>
+            <dt>Earlier images</dt>
+            <dd>Removal keys stay in the browser and on the site where you contributed. For older receipts, open <a href="https://cheesejaguar.github.io/tintype/#contribute" rel="noreferrer">My contributions on GitHub Pages</a> in that browser.</dd>
+          </div>
+          <div>
+            <dt>iPhone</dt>
+            <dd>For photos submitted through the app, use My contributions on your iPhone. <a href="iphone/privacy.html">How private review works</a></dd>
+          </div>
+        </dl>
+        <div class="receipts" id="receipts" hidden>
+          <h3 id="receipts-heading">Image receipts on this browser</h3>
+          <p class="receipts-empty" id="receipts-empty">No receipts saved here.</p>
+          <ul class="receipts-list" id="receipts-list" aria-labelledby="receipts-heading"></ul>
+          <p class="receipts-actions"><button type="button" class="button quiet" id="receipts-clear" hidden>Remove all</button> <span class="receipts-status" id="receipts-status" role="status"></span></p>
+          <p class="receipts-note">Receipts let you withdraw an image even if you missed the server’s reply. A receipt doesn’t mean the image was approved or is still on file. Clearing site data erases your removal keys without withdrawing your images.</p>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <footer class="site-footer page-width">
+    <a class="wordmark" href="./" aria-label="Tintype home">Tintype</a>
+    <p>Rust code under MIT or Apache-2.0. Bundled weights under CC BY-NC-SA 4.0.<br>
+      Apple, the Apple logo and iPhone are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc.</p>
+    <nav aria-label="Project links">
+      <a href="#try">Check a photo</a>
+      <a href="iphone/">iPhone</a>
+      <a href="https://tintype.ai/play">Beat Tintype</a>
+      <a href="leaderboard.html">Leaderboard</a>
+      <a href="./#support">Support us</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="https://github.com/cheesejaguar/tintype">GitHub <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/cheesejaguar/tintype/issues">Issues <span aria-hidden="true">↗</span></a>
+    </nav>
+  </footer>
+
+  <p class="copy-status visually-hidden" role="status" id="copy-status"></p>
+  <!-- All controls now exist. Start the checker without waiting for styles or the lens. -->
+  <script async fetchpriority="high" src="site.js?v=checker-20261222"></script>
+</body>
+</html>
