@@ -311,42 +311,19 @@ if (endpoint) {
     again.hidden = state !== 'result';
     input.disabled = state === 'scoring';
   };
-  const post = async (file) => {
+  // A lost response or a 503 can follow a counted scan. Only another
+  // explicit photo selection should send the file again.
+  const send = async (file) => {
     const body = new FormData();
     body.append('file', file, 'photo');
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 60000);
-    try {
-      const response = await fetch(endpoint, { ...request, method: 'POST', body, signal: controller.signal });
-      const data = await response.json().catch(() => null);
-      return { response, data };
-    } finally {
-      clearTimeout(timer);
-    }
-  };
-  // The checker scores one photo at a time and says 503 when its short queue
-  // is full. Its host may refuse without CORS headers, which fetch reports as
-  // a failure. Wait and try twice more before telling the visitor.
-  const send = async (file) => {
-    for (const wait of [1200, 2400, 0]) {
-      try {
-        const sent = await post(file);
-        if (sent.response.status !== 503 || !wait) {
-          showRemaining(sent.response.headers);
-          return sent;
-        }
-      } catch (error) {
-        if (!wait || error.name === 'AbortError' || navigator.onLine === false) throw error;
-      }
-      await new Promise((resolve) => setTimeout(resolve, wait));
-    }
+    return fetchTimed(endpoint, { method: 'POST', body }, 60000);
   };
   const explainFailure = (response, data) => {
     if (response.status === 429 && data?.error?.limit === 'global_daily') {
       const seconds = Number(response.headers.get('Retry-After')) || 0;
       say(`The checker is at capacity for today. It runs on a fixed hosting budget, so it scores a fixed number of photos per day across all visitors, and today's are used up. It starts again at midnight UTC (${localTime(seconds)} your time). To keep going,`, 'install Tintype and run it on your own computer.');
     } else if (response.status === 503) {
-      say('The checker is busy. Try again in a minute, or', 'install Tintype to run it yourself.');
+      say('The checker is busy. Choose the photo again in a minute, or', 'install Tintype to run it yourself.');
     } else if (data?.error?.message) {
       say(data.error.message.charAt(0).toUpperCase() + data.error.message.slice(1).replace(/([^.])$/, '$1.'));
     } else {
@@ -357,16 +334,18 @@ if (endpoint) {
   const check = async (file) => {
     show('scoring');
     announce.textContent = '';
+    remaining.textContent = '';
     say('');
     let response;
     let data;
     try {
       ({ response, data } = await send(file));
     } catch {
-      say('The checker is busy or could not be reached. Try again in a minute, or', 'install Tintype to run it yourself.');
+      say('We couldn’t get a result. This scan may still count toward your limit. Choose the photo again to retry, or', 'install Tintype to run it yourself.');
       show('empty');
       return;
     }
+    showRemaining(response.headers);
     if (!response.ok) {
       explainFailure(response, data);
       show('empty');
