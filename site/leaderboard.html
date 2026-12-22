@@ -15,6 +15,38 @@
   <meta property="og:image" content="https://tintype.ai/assets/kingfisher-share.jpg">
   <meta property="og:image:alt" content="Tintype. An illustrated kingfisher flies above a riverside town.">
   <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Dataset",
+      "name": "Tintype Photo Benchmark v1 results",
+      "alternateName": "TPB v1",
+      "description": "Accuracy and speed results for detectors of AI-generated photos, measured on the Tintype Photo Benchmark. Includes F1 score, precision, recall, false positive rate and AUROC for each detector, with the number of generated and authentic photos in each split.",
+      "url": "https://tintype.ai/leaderboard.html",
+      "version": "1",
+      "isAccessibleForFree": true,
+      "creator": {
+        "@type": "Organization",
+        "name": "Tintype",
+        "url": "https://tintype.ai/"
+      },
+      "variableMeasured": [
+        "F1 score",
+        "Precision",
+        "Recall",
+        "False positive rate",
+        "Recall at 1% false positive rate",
+        "AUROC",
+        "Processing time per photo"
+      ],
+      "distribution": {
+        "@type": "DataDownload",
+        "encodingFormat": "application/json",
+        "contentUrl": "https://tintype.ai/leaderboard.json"
+      },
+      "sameAs": "https://github.com/cheesejaguar/tintype/tree/main/docs/benchmark"
+    }
+  </script>
   <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon.png">
   <link rel="icon" type="image/svg+xml" href="assets/aperture.svg">
   <link rel="apple-touch-icon" href="assets/touch-icon.png">
