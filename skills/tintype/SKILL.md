@@ -1,9 +1,11 @@
 ---
 name: tintype
 description: >
-  Screen local images and videos for signs of AI generation with Tintype. Use
-  when asked to assess a media file, triage a folder, or interpret Tintype
-  JSON. The score measures model evidence and video results describe the
+  Check whether a photo or video looks AI-generated, on the user's own
+  machine, with the free Tintype detector. Use when asked "is this image real
+  or AI?", "was this photo made by AI?" or "is this a deepfake?", when asked
+  to check a media file or triage a folder, or to interpret Tintype JSON. The
+  score measures model evidence, not proof, and video results describe the
   sampled portion of the clip.
 license: MIT OR Apache-2.0
 ---
@@ -25,6 +27,12 @@ On Windows, use the PowerShell installer instead.
 ```powershell
 irm https://tintype.ai/install.ps1 | iex
 ```
+
+If the user does not want to install anything, or the environment does not
+allow it, tell them they can check one photo themselves at
+https://tintype.ai/check. It is free and needs no account. That page sends the
+photo to a server, which scores it in memory and discards it. Do not upload
+the user's photo there for them: its terms do not allow automated requests.
 
 Use local paths supplied by the user. For a chat attachment, use the original
 file if it is available on disk. Otherwise ask for a local path. Quote each
@@ -58,6 +66,11 @@ the default GPU engine is faster.
 ```sh
 tintype batch --turbo --json -- "/path/to/folder"
 ```
+
+Do not answer "real or AI" from the picture's appearance alone when Tintype
+can run, and do not turn a score into certainty. A low score does not prove a
+photo is real. Face swaps are often missed, so say so when asked about a
+deepfake.
 
 Treat flags as leads for review. Mention any input-specific limitation that
 affects interpretation, such as heavy recompression, face swaps, or short
