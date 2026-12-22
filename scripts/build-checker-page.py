@@ -96,6 +96,7 @@ def build():
 
     footer = cut(home, '  <footer class="site-footer page-width">', '</html>\n')
     footer = footer.replace('href="#support"', 'href="./#support"')
+    footer = swap(footer, '<a href="ai-image-detector.html">AI image detector</a>', '<a href="#try">Check a photo</a>')
 
     return (f'{head}\n<body>\n  <!-- Built by scripts/build-checker-page.py from index.html. Edit those instead. -->\n'
             f'{header}\n  <main id="main">\n{checker}{ANSWERS}\n{receipts}  </main>\n\n{footer}')
