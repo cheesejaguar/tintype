@@ -204,7 +204,8 @@ node --check site/leaderboard.js
 - Check text contrast, visible focus, 320 px layouts, 200% zoom and
   reduced motion. Without JavaScript, visitors should still find the
   navigation, funding email, research, both sets of install commands and
-  a notice pointing from the unavailable checker to installation.
+  a notice that the checker needs JavaScript, with a link to installation.
+  Crawlers read that notice too, so never say there that the checker is down.
 - On iPhone and Android, check touch targets, safe areas, the menu and the
   lens. Try a check on the deployed site, open the generator menu and
   rotate the device. Avoid sticky hover states and automatic field zoom.
