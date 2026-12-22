@@ -91,14 +91,17 @@ pub fn transpose2(d: &[f32], r: usize, c: usize) -> Vec<f32> {
 
 #[test]
 fn direct_weight_decode_preserves_shapes_bits_and_conversion() -> Result<()> {
-    let f = tempfile::NamedTempFile::new()?;
+    // Let the serializer create the file. An open NamedTempFile can deny
+    // the second write handle on Windows.
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("weights.safetensors");
     let values = [-0.0_f32, 1.25, -0.625, f32::from_bits(1)];
     let tensors = std::collections::HashMap::from([
         ("net.w", Tensor::from_slice(&values, (2, 2), &Device::Cpu)?),
         ("bias", Tensor::from_slice(&[0_u8, 255], 2, &Device::Cpu)?),
     ]);
-    candle_core::safetensors::save(&tensors, f.path())?;
-    let bytes = std::fs::read(f.path())?;
+    candle_core::safetensors::save(&tensors, &path)?;
+    let bytes = std::fs::read(&path)?;
     let weights = Weights::load_buffer(&bytes, "net.")?;
     assert_eq!(weights.0.len(), 2);
     let (w, shape) = weights.get("w")?;
