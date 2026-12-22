@@ -4,6 +4,7 @@ use std::path::PathBuf;
 use tintype::detector::{Detector, Device, ModelSpec};
 use tintype::ingest;
 
+mod mcp;
 #[cfg(feature = "provenance")]
 mod provenance;
 mod scan;
@@ -59,6 +60,8 @@ enum Cmd {
     Provenance(provenance::ProvenanceArgs),
     /// Start the versioned HTTP API for photos and video.
     Serve(tintype::server::ServeArgs),
+    /// Offer detection to an AI agent as a local MCP server over stdin and stdout.
+    Mcp(mcp::McpArgs),
     /// Score every image in a manifest: `path label generator dataset prob logits...`.
     Score {
         #[arg(long)]
@@ -1332,6 +1335,7 @@ fn main() -> Result<()> {
         #[cfg(feature = "provenance")]
         Cmd::Provenance(args) => provenance::run(args),
         Cmd::Serve(args) => tintype::server::run(args, scan::resolve_weights),
+        Cmd::Mcp(args) => mcp::run(args),
         Cmd::ProbeExits { weights, manifest, n, blocks, lambda, allowed } => tintype::exit_probe::report(&weights, &manifest, n, &blocks, lambda, allowed),
         Cmd::InitTraining { backbone, sha256, out } => {
             tintype::training_init::initialize(&backbone, &sha256, &out)
