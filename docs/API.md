@@ -18,7 +18,7 @@ For example, this request uses the host token file from the Compose guide.
 
 ```sh
 printf 'Authorization: Bearer %s\n' "$(cat "$TINTYPE_TOKEN_PATH")" | \
-  curl --fail-with-body -H @- -F 'file=@first.jpg;filename=1.jpg' \
+  curl -q --noproxy '*' --fail-with-body -H @- -F 'file=@first.jpg;filename=1.jpg' \
   -F 'file=@second.png;filename=2.png' http://127.0.0.1:8080/v1/batch
 ```
 

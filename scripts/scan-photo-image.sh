@@ -18,11 +18,10 @@ cp Cargo.lock Cargo.toml "$temp/deps/"
 "${scan[@]}" fs --scanners vuln --format json -o "$temp/deps.json" "$temp/deps"
 for report in "$temp/image.json" "$temp/deps.json"; do
   jq '[.Results[]?.Vulnerabilities[]?] | group_by(.Severity) | map({severity: .[0].Severity, count:length})' "$report"
-  jq -r '.Results[]?.Vulnerabilities[]? | select(.Severity=="HIGH" or .Severity=="CRITICAL") |
+  jq -r '.Results[]?.Vulnerabilities[]? | select(.Severity!="LOW") |
     [.VulnerabilityID,.PkgName,.InstalledVersion,.FixedVersion,.Severity]|@tsv' "$report"
   jq -e '([.Results[]?.Secrets[]?] | length == 0) and
-    ([.Results[]?.Vulnerabilities[]? | select(.Severity=="CRITICAL" or
-    (.Severity=="HIGH" and ((.FixedVersion // "") | length>0)))] | length == 0)' "$report"
+    ([.Results[]?.Vulnerabilities[]? | select(.Severity=="CRITICAL" or .Severity=="HIGH")] | length == 0)' "$report"
 done
 jq -e 'any(.Results[]?; .Class=="os-pkgs")' "$temp/image.json"
 jq -e 'any(.Results[]?; .Type=="cargo")' "$temp/deps.json"

@@ -1,5 +1,5 @@
 # This context is an allowlist assembled by scripts/build-photo-image.sh.
-FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd
+FROM cgr.dev/chainguard/glibc-dynamic@sha256:8d154854285799e1f29d173513103a977f92d5445dd67477cda6d81c63f6042d
 LABEL org.opencontainers.image.title="Tintype Photo API" \
       org.opencontainers.image.description="Local image detection with bundled noncommercial v0.6.0 weights" \
       org.opencontainers.image.source="https://github.com/cheesejaguar/tintype" \

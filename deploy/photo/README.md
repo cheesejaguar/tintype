@@ -101,7 +101,7 @@ supplied filename, so the example uses a generic one.
 
 ```sh
 printf 'Authorization: Bearer %s\n' "$(cat "$TINTYPE_TOKEN_PATH")" | \
-  curl --fail-with-body --max-time 120 -H @- \
+  curl -q --noproxy '*' --fail-with-body --max-time 120 -H @- \
     -F 'file=@photo.jpg;filename=photo.jpg' http://127.0.0.1:8080/v1/detect
 ```
 

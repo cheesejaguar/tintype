@@ -101,8 +101,10 @@ jobs:
             test "$(docker inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "photo:$arch")" = "$GITHUB_SHA"
             ref="$IMAGE:$VERSION-$arch"
             docker tag "photo:$arch" "$ref"
-            docker push "$ref"
-            refs+=("$(docker inspect -f '{{index .RepoDigests 0}}' "$ref")")
+            docker push "$ref" | tee push.txt
+            pushed=$(awk '/digest: sha256:/ {print $3}' push.txt)
+            [[ "$pushed" =~ ^sha256:[a-f0-9]{64}$ ]]
+            refs+=("$IMAGE@$pushed")
           done
           docker buildx imagetools create --tag "$IMAGE:$VERSION" --metadata-file index.json "${refs[@]}"
           digest=$(jq -er '."containerimage.descriptor".digest' index.json)

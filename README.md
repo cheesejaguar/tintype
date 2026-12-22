@@ -79,14 +79,14 @@ Start it with Docker, then check a file from the same shell. The example
 binds the host port to loopback and generates a fresh bearer token.
 
 ```sh
-export TINTYPE_API_TOKEN="$(openssl rand -hex 32)"
+TINTYPE_API_TOKEN="$(openssl rand -hex 32)" && export TINTYPE_API_TOKEN && \
 docker run -d --rm --init --name tintype-photo --read-only --cap-drop=ALL \
   --security-opt=no-new-privileges:true --cpus=2 --memory=1g --pids-limit=128 \
   -p 127.0.0.1:8080:8080 -e TINTYPE_API_TOKEN -e RAYON_NUM_THREADS=2 \
-  ghcr.io/cheesejaguar/tintype-bundled:v0.6.0-photo.1
-curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/health
+  ghcr.io/cheesejaguar/tintype-bundled:v0.6.0-photo.1 && \
+curl -q --noproxy '*' -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/health && \
 printf 'Authorization: Bearer %s\n' "$TINTYPE_API_TOKEN" | \
-  curl --fail-with-body -H @- -F 'file=@photo.jpg' http://127.0.0.1:8080/v1/detect
+  curl -q --noproxy '*' --fail-with-body -H @- -F 'file=@photo.jpg' http://127.0.0.1:8080/v1/detect
 ```
 
 Read `verdict` and `score` from the JSON response. Stop with
