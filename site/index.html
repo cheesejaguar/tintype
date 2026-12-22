@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#ffebc3">
-  <title>Tintype — Open-source AI detection for everyone</title>
-  <meta name="description" content="Tintype is a nonprofit project building free, open-source tools to detect AI-generated photos and video. Check a photo, explore the research or help fund development.">
+  <title>Tintype — Free, open-source AI image detector</title>
+  <meta name="description" content="Check a photo for signs of AI generation. Tintype is a free, open-source AI image detector with no sign-up, an offline iPhone app and public test results.">
   <link rel="canonical" href="https://tintype.ai/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Tintype — Open-source AI detection for everyone">
-  <meta property="og:description" content="Tintype is a nonprofit project building free, open-source tools to detect AI-generated photos and video. Check a photo, explore the research or help fund development.">
+  <meta property="og:title" content="Tintype — Free, open-source AI image detector">
+  <meta property="og:description" content="Check a photo for signs of AI generation. Tintype is a free, open-source AI image detector with no sign-up, an offline iPhone app and public test results.">
   <meta property="og:url" content="https://tintype.ai/">
   <meta property="og:image" content="https://tintype.ai/assets/kingfisher-share.jpg">
   <meta property="og:image:width" content="1200">
@@ -20,10 +20,29 @@
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "Tintype",
-      "alternateName": "Tintype AI Image Detector",
-      "url": "https://tintype.ai/"
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "Tintype",
+          "alternateName": "Tintype AI Image Detector",
+          "url": "https://tintype.ai/"
+        },
+        {
+          "@type": "WebApplication",
+          "name": "Tintype AI Image Detector",
+          "url": "https://tintype.ai/",
+          "description": "A free, open-source tool that checks photos for signs of AI generation.",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "Any",
+          "browserRequirements": "Requires JavaScript",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "sameAs": [
+            "https://github.com/cheesejaguar/tintype",
+            "https://apps.apple.com/app/id6846359587"
+          ]
+        }
+      ]
     }
   </script>
   <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon.png">
@@ -237,7 +256,7 @@
           </div>
         </div>
 
-        <p class="demo-status" id="demo-status" role="status">The checker is not available on this copy of the page. <a href="#install">Install Tintype</a> to run it yourself.</p>
+        <p class="demo-status" id="demo-status" role="status">The checker needs JavaScript. If it doesn’t start here, <a href="#install">install Tintype</a> to run it yourself.</p>
 
         <form class="feedback" id="feedback" aria-labelledby="feedback-title" autocomplete="off" hidden>
           <h3 class="feedback-title" id="feedback-title" tabindex="-1">Help improve Tintype</h3>
