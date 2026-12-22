@@ -27,8 +27,8 @@ if (context) {
     x = clamp(x, left, width - size / 2);
     y = clamp(y, top, height - size / 2);
     point = [x / width, y / height];
-    lens.style.left = point[0] * 100 + '%';
-    lens.style.top = point[1] * 100 + '%';
+    // Move with a transform. Safari leaves slices of the rim behind when left and top change.
+    lens.style.transform = `translate(${x - size / 2}px, ${y - size / 2}px)`;
     // Downsample the patch into a small mosaic, then let CSS enlarge each cell.
     const scaleX = painting.naturalWidth / width;
     const scaleY = painting.naturalHeight / height;
