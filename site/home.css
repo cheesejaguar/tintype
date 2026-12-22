@@ -112,13 +112,16 @@
 /* The lens moves relative to the artwork, never the viewport. */
 .lens {
   position: absolute;
+  top: 0;
+  left: 0;
   width: 15.5%;
   aspect-ratio: 1;
   padding: 0;
   border: 0;
   background: none;
   border-radius: 50%;
-  transform: translate(-50%, -50%);
+  /* A layer of its own, so a drag never repaints the painting. */
+  will-change: transform;
   touch-action: none;
   cursor: grab;
   filter: drop-shadow(.18em .4em .32em #33230954);
