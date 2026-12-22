@@ -36,8 +36,8 @@ Tintype’s demo is an original ImageGen illustration. [Download the untouched, 
 
 | File | Credential with C2PA trust bundles | Default CPU detection score |
 |---|---|---:|
-| Original ImageGen PNG | Trusted | 0.874, flagged |
-| Original pixels with the credential chunk removed | Absent | 0.874, flagged |
+| Original ImageGen PNG | Trusted | 0.998, flagged |
+| Original pixels with the credential chunk removed | Absent | 0.998, flagged |
 | Resized 880 × 660 demo PNG | Absent | 0.420, missed |
 | Original PNG with a signed byte altered | Invalid, `assertion.dataHash.mismatch` | — |
 

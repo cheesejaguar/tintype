@@ -311,18 +311,42 @@ if (endpoint) {
     again.hidden = state !== 'result';
     input.disabled = state === 'scoring';
   };
-  const send = async (file) => {
+  const post = async (file) => {
     const body = new FormData();
     body.append('file', file, 'photo');
-    const response = await fetch(endpoint, { ...request, method: 'POST', body });
-    showRemaining(response.headers);
-    const data = await response.json().catch(() => null);
-    return { response, data };
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 60000);
+    try {
+      const response = await fetch(endpoint, { ...request, method: 'POST', body, signal: controller.signal });
+      const data = await response.json().catch(() => null);
+      return { response, data };
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  // The checker scores one photo at a time and says 503 when its short queue
+  // is full. Its host may refuse without CORS headers, which fetch reports as
+  // a failure. Wait and try twice more before telling the visitor.
+  const send = async (file) => {
+    for (const wait of [1200, 2400, 0]) {
+      try {
+        const sent = await post(file);
+        if (sent.response.status !== 503 || !wait) {
+          showRemaining(sent.response.headers);
+          return sent;
+        }
+      } catch (error) {
+        if (!wait || error.name === 'AbortError' || navigator.onLine === false) throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
   };
   const explainFailure = (response, data) => {
     if (response.status === 429 && data?.error?.limit === 'global_daily') {
       const seconds = Number(response.headers.get('Retry-After')) || 0;
       say(`The checker is at capacity for today. It runs on a fixed hosting budget, so it scores a fixed number of photos per day across all visitors, and today's are used up. It starts again at midnight UTC (${localTime(seconds)} your time). To keep going,`, 'install Tintype and run it on your own computer.');
+    } else if (response.status === 503) {
+      say('The checker is busy. Try again in a minute, or', 'install Tintype to run it yourself.');
     } else if (data?.error?.message) {
       say(data.error.message.charAt(0).toUpperCase() + data.error.message.slice(1).replace(/([^.])$/, '$1.'));
     } else {
@@ -365,7 +389,7 @@ if (endpoint) {
     const caution = flagged
       ? 'Resized, re-saved or screenshotted copies are harder to judge.'
       : 'Tintype can miss AI-generated images, especially after resizing or compression. This result doesn’t prove the image is real.';
-    $('demo-explain').textContent = `${caution} On its ninth photo batch, Tintype flagged 1.2% of real photos and missed 6.6% of AI-generated ones.`;
+    $('demo-explain').textContent = `${caution} In a blind test of 23,843 photos, Tintype flagged 1.2% of the real ones and missed 7.0% of the AI-generated ones.`;
     current = { file, data, prediction: flagged ? 'ai' : 'real', model: data.model_version ?? version };
     toggle.hidden = !misses;
     reportResponse.textContent = '';

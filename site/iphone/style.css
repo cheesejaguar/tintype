@@ -29,7 +29,7 @@ footer { border-top: 1px solid var(--rule); color: var(--muted); }
 h1, h2, h3 { font-family: Georgia, serif; font-weight: 500; line-height: 1.03; letter-spacing: -.045em; text-wrap: balance; }
 h1 { font-size: clamp(2.6rem, 7vw, 5.2rem); margin: 0 0 1.4rem; }
 h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); margin: 2rem 0 .55rem; }
-p { margin: .7rem 0 1.15rem; }
+p { margin: .7rem 0 1.15rem; text-wrap: pretty; }
 em { color: var(--red); }
 .hero { display: grid; grid-template-columns: 1.02fr 1fr; align-items: center; gap: 3rem; padding: clamp(3rem, 9vw, 6rem) 0; }
 .hero p { color: var(--muted); max-width: 31rem; font-size: 1.13rem; }
@@ -70,7 +70,9 @@ li::marker { color: var(--red); font-weight: 600; }
 .demo { border-top: 1px solid var(--rule); display: grid; grid-template-columns: 1fr 1.25fr; align-items: center; gap: 2.6rem; padding: 3.4rem 0; }
 .demo h2 { margin: 0; }
 .demo p { color: var(--muted); }
+.demo div > a { display: inline-flex; align-items: center; gap: .35em; min-height: 44px; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.demo .pair > a { display: block; }
 .pair img { display: block; width: 100%; height: auto; border-radius: 10% / 4.6%; border: 1px solid var(--rule); box-shadow: 0 .5rem 1.4rem #0001; }
 @media (max-width: 46rem) { .demo { grid-template-columns: auto; } }
 

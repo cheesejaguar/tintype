@@ -256,7 +256,8 @@ code { font-family: var(--mono); }
 
 .site-footer .wordmark { font-size: 1.7rem; }
 .site-footer p { grid-column: 1 / -1; grid-row: 2; font-size: .8rem; }
-.site-footer nav { color: var(--ink); gap: .45rem 1.4rem; justify-content: end; }
+.site-footer nav { color: var(--ink); gap: .1rem 1.4rem; justify-content: end; }
+.site-footer nav a { padding-block: .3rem; }
 
 .command {
   display: flex;
@@ -341,9 +342,11 @@ code { font-family: var(--mono); }
 }
 
 .install-meta a, .text-link { color: var(--accent); }
+.install-meta a { padding-block: .15rem; }
 
 .install-note {
-  max-width: 44ch;
+  max-width: 62ch;
+  text-wrap: pretty;
   margin-top: .75rem;
   color: var(--secondary);
   font-size: .84rem;
@@ -352,6 +355,7 @@ code { font-family: var(--mono); }
 .section-rule { border-top: 1px solid var(--rule); }
 
 .quickstart, .benchmark { padding-block: clamp(3.5rem, 7vw, 7rem); }
+.benchmark { padding-bottom: clamp(2.5rem, 4.5vw, 4.5rem); }
 
 .benchmark-grid, .quickstart {
   display: grid;
@@ -699,11 +703,15 @@ code { font-family: var(--mono); }
 /* The photo comes up as a print does: dark and warm, then itself. */
 .frame-photo {
   display: block;
-  width: 100%;
+  /* Sized to the picture, so its corners are the ones that round. */
+  width: auto;
+  max-width: 100%;
+  min-height: 9rem;
   max-height: min(38vh, 22rem);
   max-height: min(38svh, 22rem);
+  margin-inline: auto;
   object-fit: contain;
-  border-radius: .21rem;
+  border-radius: .35rem;
   filter: sepia(.85) brightness(.32) contrast(1.15);
   transition: filter 1.6s var(--ease-out);
 }
@@ -718,8 +726,9 @@ code { font-family: var(--mono); }
   text-wrap: balance;
 }
 
-.frame-title:focus { outline: none; }
-.frame-title:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+/* Focus moves to these headings so a screen reader reads them. They are not
+   controls, so they show no ring. The next Tab lands on one that does. */
+.frame-title:focus, .feedback-title:focus { outline: none; }
 
 .frame a { color: var(--light-ink); }
 
