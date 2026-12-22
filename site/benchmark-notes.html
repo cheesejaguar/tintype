@@ -61,6 +61,7 @@
     <p><a href="leaderboard.html?view=speed">Sort timings and see all three rounds</a></p>
     <p>In the original comparison, Tintype v0.6.0’s default photo detector was faster than seven of eight published detectors under the registered rule. Those seven took 1.8 to 37 times as long per photo at the median.</p>
     <p>The December 5, 2026 run used the same 2,000-photo sample on a RAM disk on one Apple M6. Each detector ran three timed rounds after warm-up. Times include startup, model loading and decoding.</p>
+    <p>We divided the time for each batch by 2,000 to get milliseconds per photo. The web checker handles a single upload on a different machine. Its response time also depends on file size, connection speed and whether the server needs to start up.</p>
     <table class="benchmark-table" aria-labelledby="photo-speed">
       <thead>
         <tr>

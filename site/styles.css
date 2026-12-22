@@ -699,8 +699,6 @@ code { font-family: var(--mono); }
   cursor: pointer;
 }
 
-
-/* The photo comes up as a print does: dark and warm, then itself. */
 .frame-photo {
   display: block;
   /* Sized to the picture, so its corners are the ones that round. */
@@ -712,11 +710,7 @@ code { font-family: var(--mono); }
   margin-inline: auto;
   object-fit: contain;
   border-radius: .35rem;
-  filter: sepia(.85) brightness(.32) contrast(1.15);
-  transition: filter 1.6s var(--ease-out);
 }
-
-.frame[data-state="result"] .frame-photo { filter: none; }
 
 .frame-panel { padding: 1.05rem .35rem .4rem; }
 
@@ -759,7 +753,6 @@ code { font-family: var(--mono); }
   height: 1.25rem;
   margin-left: -1.5px;
   background: var(--light-ink);
-  transition: left 1.4s var(--ease-out);
 }
 
 .flagged ~ .gauge .gauge-mark { background: var(--flag); }
@@ -900,7 +893,9 @@ code { font-family: var(--mono); }
   .check { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; padding-top: 1.6rem; }
   /* The frame follows the question; the small print follows the frame. */
   .check-intro { display: contents; }
-  .check-facts { order: 3; margin-top: .6rem; }
+  /* This follows the photo visually but comes first in the DOM. Anchoring
+     to it would scroll the verdict away when the result expands. */
+  .check-facts { order: 3; margin-top: .6rem; overflow-anchor: none; }
   h1 { font-size: clamp(3rem, 13vw, 4.4rem); }
   .lede { max-width: 40ch; margin-top: -.3rem; font-size: 1.1rem; }
   .drop { min-height: clamp(15rem, 44vh, 22rem); min-height: clamp(15rem, 44svh, 22rem); }
@@ -915,7 +910,7 @@ code { font-family: var(--mono); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .action, .frame-photo, .gauge-mark, .drop, .drop-corners span, .drop-title, .button, .command button { transition: none; }
+  .action, .drop, .drop-corners span, .drop-title, .button, .command button { transition: none; }
   .button:active, .drop:not(:has(input:disabled)):active .drop-title { transform: none !important; }
   .frame-progress { animation: none; background: var(--matte-rule); }
 }

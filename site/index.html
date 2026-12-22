@@ -31,11 +31,11 @@
   <link rel="apple-touch-icon" href="assets/touch-icon.png">
   <link rel="preload" href="assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=launch-20261222">
+  <link rel="stylesheet" href="styles.css?v=checker-20261222">
   <link rel="stylesheet" href="home.css?v=lens-layer">
+  <link rel="preload" as="script" fetchpriority="high" href="site.js?v=checker-20261222">
   <script defer blocking="render" src="navigation.js?v=leaderboard-nav"></script>
   <script defer src="lens.js?v=lens-layer"></script>
-  <script defer src="site.js?v=launch-20261222"></script>
 </head>
 <body class="home">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -110,7 +110,7 @@
       <div class="section-intro">
         <h2 id="reading-heading">First among 20 detectors.</h2>
         <p>Tintype earned the highest F1 score on our open benchmark of 24,961 photos. It found <strong>93.37%</strong> of the AI-generated images. Of the photos it flagged, <strong>98.95%</strong> were AI-generated.</p>
-        <p>You can check a single photo <a href="iphone/">offline on your iPhone</a> or scan an entire archive. In a separate <a href="leaderboard.html?view=speed">speed test</a>, Tintype processed a median of <strong>600 photos per second</strong> on an Apple M6.</p>
+        <p>Check a single photo <a href="iphone/">offline on your iPhone</a> or scan an entire archive. In a <a href="leaderboard.html?view=speed">local batch test</a> with 2,000 photos on an Apple M6, Tintype processed a median of <strong>600 photos per second</strong>.</p>
         <a class="action" href="leaderboard.html">View the full leaderboard</a>
       </div>
       <div class="leaders">
@@ -162,7 +162,7 @@
     <section class="check page-width" id="try" aria-labelledby="try-heading">
       <div class="check-intro">
         <h2 id="try-heading">Check a photo</h2>
-        <p class="lede">Get a free score in seconds. The checker reads your photo in memory and discards it after the check.</p>
+        <p class="lede">Upload a photo for a free check. Our server scores it in memory, then discards it. Larger files can take longer.</p>
         <dl class="check-facts">
           <div>
             <dt>Accepts</dt>
@@ -211,7 +211,7 @@
             </div>
 
             <div class="frame-panel frame-wait" id="demo-wait" hidden>
-              <p class="frame-title">Developing…</p>
+              <p class="frame-title">Checking photo…</p>
               <span class="frame-progress" aria-hidden="true"></span>
             </div>
 
@@ -378,7 +378,7 @@
           </div>
           <div>
             <dt>600/s</dt>
-            <dd>photos at the median on an Apple M6. Tintype beat seven of eight detectors. The comparison with BSF was inconclusive. <a href="leaderboard.html?view=speed">Compare speeds <span aria-hidden="true">→</span></a></dd>
+            <dd>photos at the median in a local batch test on an Apple M6. Tintype beat seven of eight detectors. The comparison with BSF was inconclusive. <a href="leaderboard.html?view=speed">Compare speeds <span aria-hidden="true">→</span></a></dd>
           </div>
         </dl>
         <p class="benchmark-followup">Use flags to prioritize review and corroborate them with other evidence. <a class="text-link" href="benchmark-notes.html">Read the benchmark notes and limitations <span aria-hidden="true">→</span></a></p>
@@ -543,5 +543,7 @@ target/release/tintype provenance provenance-original.png \
   </footer>
 
   <p class="copy-status visually-hidden" role="status" id="copy-status"></p>
+  <!-- All controls now exist. Start the checker without waiting for styles or the lens. -->
+  <script async fetchpriority="high" src="site.js?v=checker-20261222"></script>
 </body>
 </html>
