@@ -179,7 +179,7 @@
   margin: 1.5rem auto 0;
   font-size: clamp(1.1rem, 1.55vw, 1.32rem);
   line-height: 1.55;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 .mission .text-link { margin-top: 1.5rem; font-size: 1.05rem; }
 .standings {
@@ -280,6 +280,7 @@ summary::-webkit-details-marker { display: none; }
 .contribute-body { max-width: 54rem; }
 .benchmark-grid { padding-top: 1rem; }
 .benchmark-grid .section-intro p { font-size: 1rem; }
+.benchmark-grid .section-intro p + h3 { margin-top: 1.6rem; }
 .quickstart .disclosure summary { font-size: 1rem; }
 .quickstart .disclosure:first-of-type { margin-top: 1rem; }
 

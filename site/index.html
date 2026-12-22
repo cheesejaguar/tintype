@@ -26,13 +26,15 @@
       "url": "https://tintype.ai/"
     }
   </script>
+  <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon.png">
   <link rel="icon" type="image/svg+xml" href="assets/aperture.svg">
+  <link rel="apple-touch-icon" href="assets/touch-icon.png">
   <link rel="preload" href="assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=leaderboard-nav">
-  <link rel="stylesheet" href="home.css?v=app-store">
+  <link rel="stylesheet" href="styles.css?v=launch-20261222">
+  <link rel="stylesheet" href="home.css?v=launch-20261222">
   <script defer src="lens.js"></script>
-  <script defer src="site.js?v=verdict162"></script>
+  <script defer src="site.js?v=launch-20261222"></script>
   <script defer src="navigation.js?v=leaderboard-nav"></script>
 </head>
 <body class="home">
@@ -176,7 +178,7 @@
           </div>
           <div>
             <dt>Daily game</dt>
-            <dd>Can you spot the AI images in five pictures? <a href="https://tintype.ai/play">Play Beat Tintype</a></dd>
+            <dd>Can you spot the AI images in five pictures? <a class="nowrap" href="https://tintype.ai/play">Play Beat Tintype</a></dd>
           </div>
         </dl>
       </div>
@@ -323,6 +325,7 @@
           <div class="section-intro">
             <h3>Photo batch 9</h3>
             <p>24,961 photos across 27 sets in Tintype’s ninth photo batch. The table shows each detector at its shipped threshold. The batch was read in research before the current weights were calibrated, so it is not a blind test of them. GPTTrace’s training data cannot be checked against these photos, so it is not shown to be blind for GPTTrace either.</p>
+            <h3>At a stricter cutoff</h3>
             <p>On a third blind draw of 41,699 photos, with scores above 0.99 flagged instead of 0.5, Tintype beat GPTTrace on both precision (99.6% against 99.3%) and recall (82.0% against 73.1%), with 95% intervals above zero. The stricter cutoff gives up 12 points of recall, and it was chosen after an earlier read of the same draw had tied on precision. On a fourth draw of 11,568 photos, read once with that cutoff fixed beforehand (now <code>--precise</code>), Tintype again beat GPTTrace on both: 99.5% against 99.0% precision and 72.7% against 67.0% recall.</p>
             <a class="text-link" href="leaderboard.html">Compare detectors on the leaderboard <span aria-hidden="true">→</span></a>
           </div>
@@ -384,7 +387,7 @@
 
     <section class="quickstart section-rule page-width" id="quickstart" aria-labelledby="quickstart-heading">
       <div class="section-intro">
-        <h2 id="quickstart-heading">Get Tintype.</h2>
+        <h2 id="quickstart-heading">Get Tintype</h2>
         <p>Check photos offline with <a href="iphone/">Tintype for iPhone</a>. It’s free, with no account or daily limit. Requires iOS 18 or later.</p>
         <a class="text-link" href="https://apps.apple.com/app/id6846359587">View on the App Store <span aria-hidden="true">↗</span></a>
       </div>
@@ -427,13 +430,12 @@
               </div>
             </div>
             <p class="install-meta">
-              <span>macOS · Linux · Windows</span>
               <a href="https://github.com/cheesejaguar/tintype/blob/main/scripts/install.sh">install.sh</a>
               <a href="https://github.com/cheesejaguar/tintype/blob/main/scripts/install.ps1">install.ps1</a>
               <a href="https://github.com/cheesejaguar/tintype/releases/latest">Downloads</a>
               <a id="agent-skill" href="https://github.com/cheesejaguar/tintype#agent-skill">Agent skill guide</a>
             </p>
-            <p class="install-note">Apple silicon macOS · x86-64, x86 and ARM64 glibc Linux · x86-64 and x86 Windows 10 or later. Bundled weights are <a href="https://github.com/cheesejaguar/tintype/blob/main/models/LICENSE.md">noncommercial</a>.</p>
+            <p class="install-note">Runs on Macs with Apple silicon, Linux with glibc (<span class="nowrap">x86-64</span>, x86 or ARM64) and Windows 10 or later (<span class="nowrap">x86-64</span> or x86). The bundled weights are for <a href="https://github.com/cheesejaguar/tintype/blob/main/models/LICENSE.md">noncommercial use</a>.</p>
             <a class="text-link" href="https://github.com/cheesejaguar/tintype/blob/main/docs/DISTRIBUTION.md">Installation and containers <span aria-hidden="true">↗</span></a>
           </div>
         </div>
@@ -442,7 +444,7 @@
           <div class="workflow" id="sample">
             <div>
               <h3>Try the sample</h3>
-              <p>Save the <a href="https://raw.githubusercontent.com/cheesejaguar/tintype/main/docs/assets/provenance-original.png">original PNG</a> as <code>provenance-original.png</code>. Compare its score (0.874) with the built-in resized copy (0.420). The last command checks the copy in sensitive mode (0.974), which also flags more real photos.</p>
+              <p>Save the <a href="https://raw.githubusercontent.com/cheesejaguar/tintype/main/docs/assets/provenance-original.png">original PNG</a> as <code>provenance-original.png</code>. Compare its score (0.998) with the built-in resized copy (0.420). The last command checks the copy in sensitive mode (0.974), which also flags more real photos.</p>
               <p>If your shell can’t find Tintype, run <code>export PATH="$HOME/.local/bin:$PATH"</code> first. On Windows, open a new terminal after installing.</p>
             </div>
             <div class="command">

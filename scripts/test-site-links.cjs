@@ -18,6 +18,9 @@ async function test(browser) {
   const traffic = [];
   const positive = { score: .87, verdict: 'ai-generated', views: 6 };
   let detection = positive;
+  let scanFailure;
+  let delayedScan;
+  await page.clock.install();
   page.setDefaultTimeout(5000);
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => {
@@ -47,7 +50,22 @@ async function test(browser) {
     if (request.headers().referer || request.headers().cookie) errors.push('Leaked cross-site state');
     const json = (value, status = 200) => route.fulfill({ headers, status, json: value });
     if (url.pathname === '/health') return json({ version: '0.6.0' });
-    if (url.pathname === '/v1/detect') return json(detection);
+    if (url.pathname === '/v1/detect') {
+      if (request.method() !== 'POST' || !request.postDataBuffer()?.includes(photo.buffer)) {
+        errors.push('Expected a photo upload');
+      }
+      if (scanFailure === 'reset') return route.abort('connectionreset');
+      if (scanFailure === 'timeout') {
+        delayedScan = () => json(detection);
+        return;
+      }
+      if (scanFailure === 503) return json({ error: { code: 'busy' } }, 503);
+      if (scanFailure === 429) return json({ error: { limit: 'global_daily' } }, 429);
+      headers['Access-Control-Expose-Headers'] = 'RateLimit, RateLimit-Policy';
+      headers.RateLimit = '"ip-short";r=4;t=600, "ip-daily";r=10;t=3600';
+      headers['RateLimit-Policy'] = '"ip-short";q=30;w=600, "ip-daily";q=200;w=86400';
+      return json(detection);
+    }
     if (url.pathname === '/v1/misses/config') return json({
       feedback_enabled: true, images_enabled: true, consent_version: '2026-12-12',
       max_bytes: 10000000, max_pixels: 50000000,
@@ -135,6 +153,37 @@ async function test(browser) {
     assert.match(await $('#demo-score').textContent(), /just above 0\.500/);
     assert.equal(await $('#demo-status').textContent(), '');
     detection = positive;
+
+    // A lost response or even a 503 can follow a counted scan. Only a new
+    // selection should resend the bytes, including when it is the same file.
+    for (const [failure, message] of [
+      ['reset', /result/i], [503, /busy/i], [429, /capacity/i], ['timeout', /result/i],
+    ]) {
+      const before = traffic.length;
+      scanFailure = failure;
+      const posted = page.waitForRequest(scan);
+      await $('#demo-file').setInputFiles(photo);
+      await posted;
+      if (failure === 'timeout') await page.clock.fastForward(60001);
+      await $('#demo-form').waitFor();
+      if (failure === 'timeout') await delayedScan();
+      await page.clock.fastForward(5000);
+      assert.deepEqual(traffic.slice(before), [scan], 'unexpected retry after ' + failure);
+      assert.match(await $('#demo-status').textContent(), message);
+      assert.equal(await $('#demo-remaining').textContent(), '');
+      assert.equal(await $('#demo-file').isEnabled(), true);
+      assert.equal(await $('#demo-announce').textContent(), '');
+      assert.equal(await $('#demo-result').isVisible(), false);
+      assert.equal(await $('#report-toggle').isVisible(), false);
+
+      scanFailure = null;
+      await $('#demo-file').setInputFiles(photo);
+      await $('#demo-result').waitFor();
+      assert.deepEqual(traffic.slice(before), [scan, scan]);
+      assert.equal(await $('#demo-status').textContent(), '');
+      assert.match(await $('#demo-remaining').textContent(), /4 of 30 photos left/);
+      assert.equal(await $('#demo-verdict').textContent(), 'Flagged: likely AI-generated');
+    }
   }
 
   const old = { id: '20261201-' + 'a'.repeat(32), day: '2026-12-01', token: 'b'.repeat(32) };
@@ -158,7 +207,7 @@ async function test(browser) {
   await $('#demo-file').setInputFiles(photo);
   await $('#demo-result').waitFor();
   assert.deepEqual(errors, []);
-  console.log('Branded and legacy routing, share privacy, cancellation, copy fallback, image-free feedback and original receipt access passed.');
+  console.log('Branded and legacy routing, single uploads, explicit retries, share privacy, cancellation, copy fallback, image-free feedback and original receipt access passed.');
 }
 
 (async () => {

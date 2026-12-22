@@ -83,14 +83,14 @@ Count only detectors with a score.
 The [resizing example](../site/benchmark-notes.html#resizing) uses the
 landscape with the red door.
 [Recorded default CPU scores](PROVENANCE.md#same-image-different-files)
-are 0.874 for the original and 0.420 for the resized file. The
+are 0.998 for the original and 0.420 for the resized file. The
 [sample commands](LAUNCH.md#release-page-and-demo) compare both files and try the resized copy again in sensitive mode. Sensitive mode gives 0.974 on that copy.
 Keep the two comparisons and the iPhone's own measurements distinct.
 
 The [benchmark notes](../site/benchmark-notes.html) document the
-preregistered blind test of 23,843 files. The expanded table and checker
-error rates refer to photo batch 9, a separate 24,961-photo comparison
-which the project had already seen during research. Quote only registered
+preregistered blind test of 23,843 files. The checker quotes that test's error
+rates. The expanded table refers to photo batch 9, a separate 24,961-photo
+comparison which the project had already seen during research. Quote only registered
 [benchmark results](PREREGISTRATION.md) and keep their caveats visible.
 
 ## Checker and consent

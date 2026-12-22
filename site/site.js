@@ -311,18 +311,19 @@ if (endpoint) {
     again.hidden = state !== 'result';
     input.disabled = state === 'scoring';
   };
+  // A lost response or a 503 can follow a counted scan. Only another
+  // explicit photo selection should send the file again.
   const send = async (file) => {
     const body = new FormData();
     body.append('file', file, 'photo');
-    const response = await fetch(endpoint, { ...request, method: 'POST', body });
-    showRemaining(response.headers);
-    const data = await response.json().catch(() => null);
-    return { response, data };
+    return fetchTimed(endpoint, { method: 'POST', body }, 60000);
   };
   const explainFailure = (response, data) => {
     if (response.status === 429 && data?.error?.limit === 'global_daily') {
       const seconds = Number(response.headers.get('Retry-After')) || 0;
       say(`The checker is at capacity for today. It runs on a fixed hosting budget, so it scores a fixed number of photos per day across all visitors, and today's are used up. It starts again at midnight UTC (${localTime(seconds)} your time). To keep going,`, 'install Tintype and run it on your own computer.');
+    } else if (response.status === 503) {
+      say('The checker is busy. Choose the photo again in a minute, or', 'install Tintype to run it yourself.');
     } else if (data?.error?.message) {
       say(data.error.message.charAt(0).toUpperCase() + data.error.message.slice(1).replace(/([^.])$/, '$1.'));
     } else {
@@ -333,16 +334,18 @@ if (endpoint) {
   const check = async (file) => {
     show('scoring');
     announce.textContent = '';
+    remaining.textContent = '';
     say('');
     let response;
     let data;
     try {
       ({ response, data } = await send(file));
     } catch {
-      say('The checker is busy or could not be reached. Try again in a minute, or', 'install Tintype to run it yourself.');
+      say('We couldn’t get a result. This scan may still count toward your limit. Choose the photo again to retry, or', 'install Tintype to run it yourself.');
       show('empty');
       return;
     }
+    showRemaining(response.headers);
     if (!response.ok) {
       explainFailure(response, data);
       show('empty');
@@ -365,7 +368,7 @@ if (endpoint) {
     const caution = flagged
       ? 'Resized, re-saved or screenshotted copies are harder to judge.'
       : 'Tintype can miss AI-generated images, especially after resizing or compression. This result doesn’t prove the image is real.';
-    $('demo-explain').textContent = `${caution} On its ninth photo batch, Tintype flagged 1.2% of real photos and missed 6.6% of AI-generated ones.`;
+    $('demo-explain').textContent = `${caution} In a blind test of 23,843 photos, Tintype flagged 1.2% of the real ones and missed 7.0% of the AI-generated ones.`;
     current = { file, data, prediction: flagged ? 'ai' : 'real', model: data.model_version ?? version };
     toggle.hidden = !misses;
     reportResponse.textContent = '';
