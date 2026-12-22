@@ -72,6 +72,29 @@ The recursive scanner streams JSON Lines and keeps its models loaded across
 chunks. The server keeps models loaded across requests. See the
 [HTTP API](docs/API.md), [Linux container images](docs/DISTRIBUTION.md#published-images), and [hosting on Cloud Run](docs/HOSTING.md).
 
+### Run a local photo API
+
+The [photo container](deploy/photo/README.md) bundles both photo models.
+Start it with Docker, then check a file from the same shell. The example
+binds the host port to loopback and generates a fresh bearer token.
+
+```sh
+TINTYPE_API_TOKEN="$(openssl rand -hex 32)" && export TINTYPE_API_TOKEN && \
+docker run -d --rm --init --name tintype-photo --read-only --cap-drop=ALL \
+  --security-opt=no-new-privileges:true --cpus=2 --memory=1g --pids-limit=128 \
+  -p 127.0.0.1:8080:8080 -e TINTYPE_API_TOKEN -e RAYON_NUM_THREADS=2 \
+  ghcr.io/cheesejaguar/tintype-bundled:v0.6.0-photo.1 && \
+curl -q --noproxy '*' -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/health && \
+printf 'Authorization: Bearer %s\n' "$TINTYPE_API_TOKEN" | \
+  curl -q --noproxy '*' --fail-with-body -H @- -F 'file=@photo.jpg' http://127.0.0.1:8080/v1/detect
+```
+
+Read `verdict` and `score` from the JSON response. Stop with
+`docker stop tintype-photo` and `unset TINTYPE_API_TOKEN`. For a persistent
+service use [Compose](deploy/photo/README.md#docker-compose) or
+[Unraid](deploy/photo/README.md#unraid) with a token file. The
+[bundled Tintype weights](models/LICENSE.md) are for noncommercial use.
+
 ### Agent skill
 
 Install the Tintype CLI above, then run this in a terminal to add the

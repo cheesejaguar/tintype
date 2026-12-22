@@ -1,6 +1,28 @@
 # Self-hosted HTTP API
 
-`tintype serve` loads the photo and video models once, then processes uploads on the host. It uses the same default photo and video profiles as `tintype detect`. For a media library already on the host, `tintype batch --json ./media` streams results without HTTP or uploads.
+`tintype serve` loads models once, then processes uploads on the host. For a media library already on the host, `tintype batch --json ./media` streams results without HTTP or uploads.
+
+## Photo container
+
+For a private image detector, start the [Docker, Compose or Unraid service](../deploy/photo/README.md). The `v0.6.0-photo.1` image starts with `serve --photos-only`, loads the photo models and skips video. It keeps the standard image scoring path, including the second opinion. The general `v0.6.0` images handle photos and videos.
+
+| Request | Credentials | Behavior |
+| --- | --- | --- |
+| `GET /health` | None | Wait for HTTP 200 and `status: ok` before sending a file |
+| `POST /v1/detect` | Bearer token | Send one multipart `file` and read the JSON result |
+| `POST /v1/batch` | Bearer token | Repeat `file` up to 16 times. Inspect each entry in `results` for an error |
+
+Set exactly one of `TINTYPE_API_TOKEN` and `TINTYPE_API_TOKEN_FILE` for the photo container. The latter names a file **inside the container** containing one line with the token. Recreate the container to rotate it. The general `v0.6.0` images use `TINTYPE_API_TOKEN`. Keep credentials on your server and send the original bytes with a generic filename when the file's name is private.
+
+For example, this request uses the host token file from the Compose guide.
+
+```sh
+printf 'Authorization: Bearer %s\n' "$(cat "$TINTYPE_TOKEN_PATH")" | \
+  curl -q --noproxy '*' --fail-with-body -H @- -F 'file=@first.jpg;filename=1.jpg' \
+  -F 'file=@second.png;filename=2.png' http://127.0.0.1:8080/v1/batch
+```
+
+The examples below use the general server on loopback. Include the bearer header for any authenticated deployment.
 
 ## Start the server
 

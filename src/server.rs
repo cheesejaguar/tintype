@@ -32,6 +32,9 @@ pub struct ServeArgs {
     weights: Option<PathBuf>,
     #[arg(long)]
     video_weights: Option<PathBuf>,
+    /// Serve authenticated photo requests without loading video weights or writing uploads to disk.
+    #[arg(long, conflicts_with = "video_weights")]
+    photos_only: bool,
     #[arg(long, default_value = "auto")]
     device: String,
     /// Score photos with Tintype's own network only, even when the bundled
@@ -354,9 +357,64 @@ impl Photos {
     }
 }
 
+// Concurrent loading needs headroom for both models' temporary buffers.
+// Leave the low-memory path and all nonstandard engines sequential.
+fn parallel_photo_load(setting: Option<&str>, device: Device, turbo: bool, has_second: bool) -> bool {
+    cfg!(all(target_os = "linux", target_pointer_width = "64"))
+        && setting == Some("1")
+        && device == Device::Cpu
+        && !turbo
+        && has_second
+}
+
+// On macOS a Detector may own thread-bound MPS objects. Keep the Send
+// requirement confined to the platforms that actually move a detector.
+#[cfg(any(test, all(target_os = "linux", target_pointer_width = "64")))]
+fn load_concurrently<A, B: Send>(
+    primary: impl FnOnce() -> Result<A>,
+    secondary: impl FnOnce() -> Result<B> + Send,
+) -> Result<(A, B)> {
+    std::thread::scope(|scope| {
+        let handle = std::thread::Builder::new()
+            .spawn_scoped(scope, secondary)
+            .context("starting second photo model loader")?;
+        let first = primary();
+        // Join even if the primary failed. Never signal readiness with only
+        // one of the two configured models.
+        let second = handle.join().map_err(|_| anyhow::anyhow!("second photo model loader panicked"))??;
+        Ok((first?, second))
+    })
+}
+
 struct Upload {
     name: String,
     bytes: Vec<u8>,
+}
+
+fn api_token(token: Option<String>, file: Option<PathBuf>) -> Result<Option<String>> {
+    use std::io::Read;
+    let Some(path) = file else { return Ok(token) };
+    ensure!(token.is_none(), "set only one of TINTYPE_API_TOKEN and TINTYPE_API_TOKEN_FILE");
+    let reader = std::fs::File::open(path).context("opening API token file")?;
+    ensure!(reader.metadata()?.is_file(), "API token must be a regular file");
+    let mut text = String::new();
+    reader.take(515).read_to_string(&mut text).context("reading API token file")?;
+    if text.ends_with('\n') {
+        text.pop();
+        if text.ends_with('\r') {
+            text.pop();
+        }
+    }
+    ensure!(!text.is_empty() && text.len() <= 512 && !text.contains(['\r', '\n']),
+            "API token file must contain one nonempty bearer token");
+    Ok(Some(text))
+}
+
+/// The standalone photo service always omits the video model.
+pub fn run_photo_service(mut args: ServeArgs) -> Result<()> {
+    ensure!(args.video_weights.is_none(), "this image serves photos only");
+    args.photos_only = true;
+    run(args, |weights| Ok(weights.unwrap_or_else(|| PathBuf::from("/models/tintype.safetensors"))))
 }
 
 pub fn run(
@@ -368,6 +426,7 @@ pub fn run(
         Err(std::env::VarError::NotPresent) => None,
         Err(error) => return Err(error).context("reading TINTYPE_API_TOKEN"),
     };
+    let token = api_token(token, std::env::var_os("TINTYPE_API_TOKEN_FILE").map(PathBuf::from))?;
     if let Some(token) = &token {
         ensure!(
             !token.is_empty()
@@ -409,7 +468,8 @@ pub fn run(
         .unwrap_or_else(|| crate::detector::video_weights_for(&photo));
     // A response has nowhere to carry a warning: experimental weights whose
     // calibration was never fitted are not served at all.
-    for weights in [&photo, &clip] {
+    let photos_only = args.photos_only || demo.is_some();
+    for weights in std::iter::once(&photo).chain((!photos_only).then_some(&clip)) {
         let unfitted = crate::detector::ModelSpec::load_for(weights)
             .ok()
             .and_then(|spec| spec.uncalibrated_warning(weights));
@@ -427,22 +487,47 @@ pub fn run(
     let no_photo_second = args.no_photo_second_opinion;
     // The demo takes photos only: its video model is never loaded, so the
     // video path, which writes the upload to a temporary file, cannot run.
-    let photos_only = demo.is_some();
     // Videos stay on the standard engine in turbo mode, so `--turbo` keeps
     // the best engine here for clips and loads the eight-bit one for photos.
     let worker = std::thread::spawn(move || {
         let setup = (|| -> Result<_> {
             // The photo second opinion: the bundled network beside the photo
             // weights, loaded once for the life of the server.
-            let second = match crate::detector::ModelSpec::load_for(&photo)
+            let started = Instant::now();
+            let second_path = crate::detector::ModelSpec::load_for(&photo)
                 .ok()
                 .and_then(|spec| crate::detector::bundled_photo_second(&photo, &spec))
-                .filter(|_| !no_photo_second)
-            {
-                Some(path) => Some(crate::detector::load_photo_second(&path, 32, device)?),
-                None => None,
+                .filter(|_| !no_photo_second);
+            let parallel = parallel_photo_load(
+                std::env::var("TINTYPE_PARALLEL_LOAD").ok().as_deref(),
+                device,
+                turbo_default,
+                second_path.is_some(),
+            );
+            let load_primary = || -> Result<_> {
+                let start = Instant::now();
+                let photos = Photos::new(photo, device, turbo_default)?;
+                Ok((photos, start.elapsed()))
             };
-            let photos = Photos::new(photo, device, turbo_default)?;
+            let load_secondary = || -> Result<_> {
+                let start = Instant::now();
+                let second = second_path.as_deref()
+                    .map(|path| crate::detector::load_photo_second(path, 32, device))
+                    .transpose()?;
+                Ok((second, start.elapsed()))
+            };
+            let ((photos, primary_time), (second, secondary_time)) = (|| -> Result<_> {
+                #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
+                if parallel {
+                    return load_concurrently(load_primary, load_secondary);
+                }
+                let second = load_secondary()?;
+                Ok((load_primary()?, second))
+            })()?;
+            eprintln!(
+                "photo startup: parallel={parallel} primary_ms={} secondary_ms={} wall_ms={}",
+                primary_time.as_millis(), secondary_time.as_millis(), started.elapsed().as_millis()
+            );
             let photo = &photos.standard;
             ensure!(!photo.spec.views.is_empty(), "model must declare at least one view");
             let (clip, frames) = if photos_only {
@@ -1061,7 +1146,7 @@ fn score_uploads(
             .unwrap_or("")
             .to_ascii_lowercase();
         if matches!(ext.as_str(), "mp4" | "mov" | "m4v") {
-            // Without a video model (the demo), a video stays unreadable.
+            // A photo-only deployment never calls the temporary-file video path.
             if let Some(Ok(value)) = clip.map(|clip| score_video(clip, frames, bands.clip, &file, &ext)) {
                 results[i] = value;
             }
@@ -1359,6 +1444,56 @@ mod tests {
     use axum::body::{to_bytes, Body};
     use std::io::Cursor;
     use tower::ServiceExt;
+
+    #[test]
+    fn token_file_is_bounded_and_unambiguous() {
+        let f = tempfile::NamedTempFile::new().unwrap();
+        let path = || Some(f.path().to_owned());
+        for value in ["", "\n", "one\ntwo", "one\n\n", &"x".repeat(513)] {
+            std::fs::write(f.path(), value).unwrap();
+            assert!(api_token(None, path()).is_err());
+        }
+        for value in ["fixture", "fixture\n", "fixture\r\n"] {
+            std::fs::write(f.path(), value).unwrap();
+            assert_eq!(api_token(None, path()).unwrap().as_deref(), Some("fixture"));
+        }
+        assert!(api_token(Some("fixture".to_string()), path()).is_err());
+        assert!(api_token(None, None).unwrap().is_none());
+    }
+
+    #[test]
+    fn concurrent_photo_loading_requires_explicit_standard_cpu_pair() {
+        for setting in [None, Some(""), Some("0"), Some("true"), Some(" 1")] {
+            assert!(!parallel_photo_load(setting, Device::Cpu, false, true));
+        }
+        for device in [Device::Gpu, Device::GpuF32, Device::CpuInt8] {
+            assert!(!parallel_photo_load(Some("1"), device, false, true));
+        }
+        assert!(!parallel_photo_load(Some("1"), Device::Cpu, true, true));
+        assert!(!parallel_photo_load(Some("1"), Device::Cpu, false, false));
+        assert_eq!(
+            parallel_photo_load(Some("1"), Device::Cpu, false, true),
+            cfg!(all(target_os = "linux", target_pointer_width = "64"))
+        );
+    }
+
+    #[test]
+    fn concurrent_load_keeps_primary_local_and_propagates_either_failure() {
+        let caller = std::thread::current().id();
+        let thread_id = || Ok(std::thread::current().id());
+        let (primary, secondary) = load_concurrently(thread_id, thread_id).unwrap();
+        assert_eq!(primary, caller);
+        assert_ne!(secondary, caller);
+        let mut completed = false;
+        let error = load_concurrently(
+            || -> Result<()> { bail!("failed primary") },
+            || { completed = true; Ok(()) },
+        ).unwrap_err();
+        assert!(completed);
+        assert_eq!(error.to_string(), "failed primary");
+        let error = load_concurrently(|| Ok(()), || -> Result<()> { bail!("failed secondary") }).unwrap_err();
+        assert_eq!(error.to_string(), "failed secondary");
+    }
 
     fn request(method: &str, uri: &str, auth: Option<&str>, files: &[(&str, &[u8])]) -> Request {
         let mut request = Request::builder().method(method).uri(uri);
