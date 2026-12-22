@@ -123,10 +123,10 @@ or use `-Agent claude-code`.
 
 ### MCP server
 
-`tintype mcp` lets an AI assistant that supports the Model Context Protocol
-check files on your computer. It runs locally over stdin and stdout, opens no
-port and uploads nothing. Install the Tintype CLI above, then add it to your
-assistant.
+`tintype mcp` requires Tintype **v0.6.1 or later**. It lets an AI assistant
+that supports the Model Context Protocol check files on your computer.
+Install or upgrade the CLI above, check `tintype --version`, then add it
+to your assistant.
 
 ```sh
 claude mcp add --scope user tintype -- tintype mcp   # Claude Code
@@ -144,6 +144,11 @@ The server has one read-only tool, `check_image_or_video`. It takes a file's
 absolute path and returns the same result as `tintype detect --json`. Your
 assistant may ask before running it. A photo attached to a chat has to be
 saved as a file first.
+
+Tintype runs over stdin and stdout, opens no port and uploads no media.
+Only connect a trusted assistant. It can request checks of files Tintype
+can read, and it receives the file path and result. Its own privacy
+settings govern what it sends to its provider.
 
 ### Inspect an embedded Content Credential
 
