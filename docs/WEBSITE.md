@@ -184,6 +184,10 @@ for public aggregates only. Never upload individual predictions or media.
   unranked. A measured zero stays zero. F1 is derived from pooled counts.
   Ranks use displayed F1 or median time, with ties sharing a rank.
 
+The page's `Dataset` structured data describes the published results, not the
+photos, which Tintype does not distribute. Update its `version` with the
+benchmark's. Keep scores out of it, so they cannot go stale.
+
 Regenerate the marked tables in `site/leaderboard.html` from the repository
 root. Commit the JSON, generated page and supporting report together.
 
