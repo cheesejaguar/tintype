@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fff9ea">
+  <title>How to Tell if an Image Is AI-Generated — Tintype</title>
+  <meta name="description" content="Five checks for telling whether an image is AI-generated, what each one can and can’t show, and why looking closely isn’t enough.">
+  <link rel="canonical" href="https://tintype.ai/how-to-tell-if-an-image-is-ai.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How to Tell if an Image Is AI-Generated — Tintype">
+  <meta property="og:description" content="Five checks for telling whether an image is AI-generated, what each one can and can’t show, and why looking closely isn’t enough.">
+  <meta property="og:url" content="https://tintype.ai/how-to-tell-if-an-image-is-ai.html">
+  <meta property="og:image" content="https://tintype.ai/assets/kingfisher-share.jpg">
+  <meta property="og:image:alt" content="Tintype. An illustrated kingfisher flies above a riverside town.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "How to tell if an image is AI-generated",
+      "description": "Five checks for telling whether an image is AI-generated, what each one can and can’t show, and why looking closely isn’t enough.",
+      "url": "https://tintype.ai/how-to-tell-if-an-image-is-ai.html",
+      "image": "https://tintype.ai/assets/kingfisher-share.jpg",
+      "datePublished": "2026-12-24",
+      "dateModified": "2026-12-24",
+      "author": { "@type": "Organization", "name": "Tintype", "url": "https://tintype.ai/" },
+      "publisher": { "@type": "Organization", "name": "Tintype", "url": "https://tintype.ai/" }
+    }
+  </script>
+  <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon.png">
+  <link rel="icon" type="image/svg+xml" href="assets/aperture.svg">
+  <link rel="apple-touch-icon" href="assets/touch-icon.png">
+  <link rel="preload" href="assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=launch-20261222">
+  <script defer src="navigation.js?v=leaderboard-nav"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header page-width">
+    <a class="wordmark" href="./" aria-label="Tintype home">Tintype</a>
+    <a class="action support-link" href="./#support">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 21C10 19 2 13.7 2 8.4a5.4 5.4 0 0 1 10-2.9 5.4 5.4 0 0 1 10 2.9C22 13.7 14 19 12 21Z"/></svg>
+      Support us
+    </a>
+    <button type="button" class="menu-toggle" aria-controls="navigation" aria-expanded="false" aria-label="Open menu" hidden>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="bars" d="M3 8h18M3 16h18"/><path class="cross" d="M5 5l14 14M5 19 19 5"/></svg>
+    </button>
+    <nav id="navigation" aria-label="Main navigation">
+      <a href="ai-image-detector.html">Check a photo</a>
+      <a href="./#benchmark">Research</a>
+      <a href="leaderboard.html">Leaderboard</a>
+      <a href="./#quickstart">Get Tintype</a>
+      <a href="https://github.com/cheesejaguar/tintype">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main class="page-width benchmark-notes" id="main">
+    <h1>How to tell if an image is AI-generated</h1>
+    <p><strong>No single check can prove it.</strong> Find where the image came from, look for a signed record or watermark, run the original file through a detector, then look closely at the details. Trust a conclusion more when several checks agree.</p>
+    <p>Don’t rely on your eyes alone. In a <a href="https://epoch.ai/data-insights/ai-image-detection-accuracy">December 2026 Epoch AI study</a> of 761 US adults, people judged images correctly 55% of the time. Their average confidence was 80%.</p>
+
+    <h2 id="source">1. Find where it came from</h2>
+    <p>Search for the image with Google Lens, TinEye or Bing Visual Search. Look for the earliest copy, the photographer’s name, and other photos of the same event from different angles. An older copy can also show that a real photo is being used with a false story.</p>
+    <p><strong>What it can’t show:</strong> finding no matches doesn’t mean an image is fake. It may simply be new or private.</p>
+
+    <h2 id="credentials">2. Look for a signed record</h2>
+    <p>Some cameras, editing apps and AI tools attach Content Credentials, a signed record of how a file was made. Open the original file in the <a href="https://contentcredentials.org/verify">Content Credentials checker</a> to read it. Tintype’s command-line tool can also <a href="https://github.com/cheesejaguar/tintype/blob/main/docs/PROVENANCE.md">check credentials offline</a> when built with that option.</p>
+    <p><strong>What it can’t show:</strong> a missing record tells you nothing. Screenshots and many websites remove it.</p>
+
+    <h2 id="watermarks">3. Check for a hidden watermark</h2>
+    <p>Google and OpenAI add an invisible watermark called SynthID to images their tools make. Each company offers a free check for its own images:</p>
+    <ul>
+      <li><strong>Google:</strong> upload the image to <a href="https://support.google.com/gemini/answer/16722517">the Gemini app</a> and ask whether it was made with Google AI. You need to sign in.</li>
+      <li><strong>OpenAI:</strong> upload it to <a href="https://openai.com/research/verify/">OpenAI’s verification page</a>.</li>
+    </ul>
+    <p><strong>What it can’t show:</strong> these checks look for that company’s own images. If they find nothing, another AI tool may still have made the image.</p>
+
+    <h2 id="detector">4. Run it through a detector</h2>
+    <p>A detector looks for patterns that image generators leave in the pixels, so it can work without a record or watermark. Tintype’s <a href="ai-image-detector.html">free AI image detector</a> needs no account. In a blind test of 23,843 photos, Tintype v0.6.0 detected 93.05% of the AI-generated ones and wrongly flagged 1.22% of the real ones. You can also <a href="leaderboard.html">compare 20 detectors</a> on the same photos.</p>
+    <p><strong>Use the original file.</strong> Resizing, screenshots and reposting change the pixels a detector reads. We made the image below with AI. Tintype scored the original 0.998 and flagged it. After resizing, the same picture scored 0.420, below the 0.5 cutoff, and was missed.</p>
+    <figure class="sample-photo">
+      <img src="assets/demo.png" width="880" height="660" loading="lazy" decoding="async" alt="A white building with an orange door beside a road through volcanic hills">
+      <figcaption>AI-generated. Tintype catches the original and misses this resized copy.</figcaption>
+    </figure>
+    <p><strong>What it can’t show:</strong> a score isn’t proof or a probability. Tintype often misses face swaps and small edits. False alarms also matter most when AI images are rare: if 1 in 100 of the photos you check is AI-generated, about 45% of Tintype’s flags would be right. <a href="benchmark-notes.html#interpretation">How to read a result</a></p>
+
+    <h2 id="look">5. Look closely</h2>
+    <p>Zoom in and check whether the scene makes sense:</p>
+    <ul>
+      <li><strong>Text:</strong> misspelled signs, or letters that change shape within a word.</li>
+      <li><strong>Hands and bodies:</strong> extra fingers, or limbs that join in the wrong place. Check people in the background too.</li>
+      <li><strong>Light:</strong> shadows that point in different directions, or reflections that don’t match the scene.</li>
+      <li><strong>Joins:</strong> glasses, jewelry, straps or railings that merge into something else.</li>
+      <li><strong>Repeats:</strong> the same face, window or leaf copied across the picture.</li>
+    </ul>
+    <p><strong>What it can’t show:</strong> a clean image may still be AI-generated. Newer generators make fewer of these mistakes, and real photos can look odd because of blur, filters or compression.</p>
+
+    <h2 id="unsure">What if the checks disagree?</h2>
+    <p>Treat the image as unverified. Ask whoever sent it for the original file and where it came from. Don’t accuse someone, publish the image or send money because of one result. A score alone should never decide how someone is treated.</p>
+
+    <p><a class="text-link" href="ai-image-detector.html">Check a photo with Tintype <span aria-hidden="true">→</span></a></p>
+  </main>
+
+  <footer class="site-footer page-width">
+    <a class="wordmark" href="./" aria-label="Tintype home">Tintype</a>
+    <p>Rust code under MIT or Apache-2.0. Bundled weights under CC BY-NC-SA 4.0.</p>
+    <nav aria-label="Project links">
+      <a href="ai-image-detector.html">Check a photo</a>
+      <a href="iphone/">iPhone</a>
+      <a href="https://tintype.ai/play">Beat Tintype</a>
+      <a href="leaderboard.html">Leaderboard</a>
+      <a href="./#support">Support us</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="https://github.com/cheesejaguar/tintype">GitHub <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/cheesejaguar/tintype/issues">Issues <span aria-hidden="true">↗</span></a>
+    </nav>
+  </footer>
+</body>
+</html>
