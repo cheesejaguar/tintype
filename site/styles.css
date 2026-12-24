@@ -320,14 +320,14 @@ code { font-family: var(--mono); }
   color: var(--ink);
 }
 
-.install-label, .install-skill-label {
+.install-label, .install-alt-label, .install-skill-label {
   margin-bottom: .4rem;
   color: var(--secondary);
   font-size: .84rem;
   line-height: 1.5;
 }
 
-.install-skill-label { margin-top: .85rem; }
+.install-alt-label, .install-skill-label { margin-top: .85rem; }
 .install-panel + .install-panel { margin-top: .9rem; }
 .install.tabbed .install-label { display: none; }
 .install.tabbed .install-panel + .install-panel { margin-top: 0; }

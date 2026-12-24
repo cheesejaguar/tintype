@@ -48,6 +48,13 @@ tintype demo
 tintype detect photo.jpg clip.mp4
 ```
 
+Or install it with [Homebrew](https://brew.sh/) on Apple silicon macOS or
+64-bit Linux.
+
+```bash
+brew install cheesejaguar/tap/tintype
+```
+
 On Windows, run this in PowerShell instead.
 
 ```powershell

@@ -35,6 +35,24 @@ The installer retains previous versions under `~/.local/bin/.tintype/`.
 Remove the `tintype` symlink and that directory to uninstall, substituting
 your installation path when customized.
 
+### Homebrew
+
+On Apple silicon macOS or on Linux (x86-64 or ARM64), Homebrew installs the
+same release executable and model weights from the
+[project's tap](https://github.com/cheesejaguar/homebrew-tap/blob/main/tintype.rb).
+
+```sh
+brew install cheesejaguar/tap/tintype
+tintype demo
+```
+
+Homebrew checks both downloads against the SHA-256 values in the formula.
+Upgrade with `brew upgrade tintype` and remove it with
+`brew uninstall tintype`. The tap looks for a new release every six hours
+and tests it before updating, so it can trail the installer by a few hours.
+If you switch from the installer to Homebrew, remove the installer's copy as
+described above. Otherwise your shell may keep running the older one.
+
 ### Windows
 
 Run the installer from PowerShell on Windows 10 or later, x86-64 or 32-bit

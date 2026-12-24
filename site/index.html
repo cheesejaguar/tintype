@@ -50,7 +50,7 @@
   <link rel="apple-touch-icon" href="assets/touch-icon.png">
   <link rel="preload" href="assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=checker-20261222">
+  <link rel="stylesheet" href="styles.css?v=homebrew-20261223">
   <link rel="stylesheet" href="home.css?v=lens-layer">
   <link rel="preload" as="script" fetchpriority="high" href="site.js?v=checker-20261222">
   <script defer src="navigation.js?v=leaderboard-nav"></script>
@@ -429,6 +429,11 @@
                   <code id="install-command">curl -fsSL https://tintype.ai/install.sh | sh</code>
                   <button type="button" data-copy="install-command" aria-label="Copy macOS and Linux install command" hidden>Copy</button>
                 </div>
+                <p class="install-alt-label">Or with <a href="https://brew.sh/">Homebrew</a></p>
+                <div class="command command-install">
+                  <code id="install-command-homebrew">brew install cheesejaguar/tap/tintype</code>
+                  <button type="button" data-copy="install-command-homebrew" aria-label="Copy Homebrew install command" hidden>Copy</button>
+                </div>
                 <p class="install-skill-label">Optional Claude Code and Codex skill · install after the CLI</p>
                 <div class="command command-install">
                   <code id="skill-command">curl -fsSL https://tintype.ai/install-skill.sh | sh</code>
@@ -451,6 +456,7 @@
             <p class="install-meta">
               <a href="https://github.com/cheesejaguar/tintype/blob/main/scripts/install.sh">install.sh</a>
               <a href="https://github.com/cheesejaguar/tintype/blob/main/scripts/install.ps1">install.ps1</a>
+              <a href="https://github.com/cheesejaguar/homebrew-tap/blob/main/tintype.rb">Homebrew formula</a>
               <a href="https://github.com/cheesejaguar/tintype/releases/latest">Downloads</a>
               <a id="agent-skill" href="https://github.com/cheesejaguar/tintype#agent-skill">Agent skill guide</a>
             </p>
