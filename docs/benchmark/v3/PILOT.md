@@ -145,6 +145,16 @@ stored in a file's metadata. Some terms speak to that:
   ([code of conduct](https://learn.microsoft.com/en-us/legal/ai-code-of-conduct)).
   The versions are ordinary saved copies, made the same way for photos.
 
+> **Note, 2026-12-24: the user chose to include both.** The first four files
+> from Seedream 5.5 and from FLUX 3 Image Klein each carry a signed label
+> saying they are AI-made, so both stopped as registered. Told what the two
+> companies' terms say, the user decided to continue with both. No gate had
+> been read, and no version of either generator's files had been made.
+> - Both go on to 100 images, and the gates use **all six generators, 600
+>   images per class**.
+> - Their originals keep their labels. Their three versions stay in the
+>   pilot's private folder and are not published or shown as real photos.
+
 For every generator, the original is kept with its label, `meta.jsonl`
 records which labels it carried, and no version without a label is published
 or shown as a real photo.
