@@ -1,0 +1,21 @@
+shipped              best mean accuracy 82.63 (F1 78.15) at cutoff -1.689, authentic flagged 12 of 165
+V-B6                 best mean accuracy 87.73 (F1 85.79) at cutoff -4.340, authentic flagged 11 of 165
+V-M11                best mean accuracy 84.57 (F1 82.76) at cutoff -7.488, authentic flagged 20 of 165
+fused V6 (a,b)       best mean accuracy 85.72 (F1 82.35) at cutoff -1.227, authentic flagged 10 of 165
+fused V11 (a,b,c)    best mean accuracy 88.95 (F1 87.66) at cutoff -1.700, authentic flagged 13 of 165
+b,c only             best mean accuracy 90.92 (F1 89.47) at cutoff -1.443, authentic flagged 6 of 165
+cutoff -1.443
+  old calibration 950                    n    950 above     95 (10.00%)
+  new calibration (all 11,611 scored)    n  11611 above   1071 (9.22%)
+  GenVideo authentic                     n  10000 above    911 (9.11%)
+  GenVideo generated                     n   8585 above   8395 (97.79%)
+cutoff -1.0
+  old calibration 950                    n    950 above     40 (4.21%)
+  new calibration (all 11,611 scored)    n  11611 above    362 (3.12%)
+  GenVideo authentic                     n  10000 above    296 (2.96%)
+  GenVideo generated                     n   8585 above   8169 (95.15%)
+cutoff -0.5
+  old calibration 950                    n    950 above     14 (1.47%)
+  new calibration (all 11,611 scored)    n  11611 above     92 (0.79%)
+  GenVideo authentic                     n  10000 above     68 (0.68%)
+  GenVideo generated                     n   8585 above   7732 (90.06%)

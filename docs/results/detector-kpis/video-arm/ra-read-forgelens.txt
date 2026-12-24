@@ -1,0 +1,15 @@
+manifest rows with media 17375 | prediction rows with a score 17375
+
+== ForgeLens as run here (training_setting_1), original files ==
+Wan2.2             pairs  1319 AUC  88.27 T@5%  50.72 FakeR  37.15 anchors flagged  1.67 BAcc  67.74
+Wan2.2-Lightning   pairs  1319 AUC  92.81 T@5%  65.81 FakeR  50.19 anchors flagged  1.67 BAcc  74.26
+LTX                pairs  1319 AUC  71.36 T@5%  10.01 FakeR   3.87 anchors flagged  1.67 BAcc  51.10
+OmniWeaving        pairs  1319 AUC  69.81 T@5%  21.38 FakeR  12.74 anchors flagged  1.67 BAcc  55.53
+HappyHorse         pairs  1277 AUC  74.82 T@5%  23.96 FakeR  13.31 anchors flagged  1.72 BAcc  55.79
+Runway             pairs  1307 AUC  75.97 T@5%  20.35 FakeR  10.56 anchors flagged  1.68 BAcc  54.44
+Kling              pairs  1290 AUC  68.63 T@5%  17.13 FakeR   9.92 anchors flagged  1.71 BAcc  54.11
+Seedance2.0        pairs  1110 AUC  50.82 T@5%   5.41 FakeR   2.43 anchors flagged  1.80 BAcc  50.32
+Hailuo             pairs  1319 AUC  73.26 T@5%  21.68 FakeR  12.96 anchors flagged  1.67 BAcc  55.65
+NINE-SOURCE MEAN: AUC 73.97 T@5% 26.27 FakeR 17.01 BAcc 57.66
+pairs without a score {}
+95% interval (pairs resampled within source): AUC 73.44 to 74.47; T@5% 25.42 to 27.19; BAcc 57.34 to 57.98

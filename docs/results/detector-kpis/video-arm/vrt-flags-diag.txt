@@ -1,0 +1,86 @@
+real clips 148 flagged 18 | by difficulty {'hard': 2, 'easy': 16}
+
+== flagged real clips: terms, fused value, leave-one-out fused values ==
+clip	difficulty	a/sa	b/sb	c/sc	fused	largest	without_a	without_b	without_c	WxH	fps	dur_s	packets	kbps	vcodec/profile	brand	audio
+Real_ASMR_easy/videos/23.mp4	easy	-0.265	+0.762	-0.165	+0.111	b	+0.298	-0.215	+0.248	1332x720	24.00	4.7	112	3570	h264/High	qt  	aac
+Real_ASMR_easy/videos/11.mp4	easy	-0.978	+1.344	-0.262	+0.034	b	+0.541	-0.620*	+0.183	1332x720	24.00	3.0	72	3527	h264/High	qt  	aac
+Real_ASMR_easy/videos/30.mp4	easy	-0.902	+1.012	-0.204	-0.031	b	+0.404	-0.553*	+0.055	1332x720	24.00	5.0	120	4002	h264/High	qt  	aac
+Real_ASMR_easy/videos/20.mp4	easy	-0.716	+0.872	-0.303	-0.049	b	+0.285	-0.510	+0.078	1332x720	24.00	4.8	114	3453	h264/High	qt  	aac
+Real_ASMR_easy/videos/26.mp4	easy	-0.765	+1.048	-0.481	-0.066	b	+0.284	-0.623*	+0.142	1332x720	24.00	4.8	116	3683	h264/High	qt  	aac
+Real_ASMR_easy/videos/19.mp4	easy	-1.511	+1.584	-0.361	-0.096	b	+0.612	-0.936*	+0.037	1332x720	24.00	4.5	109	3725	h264/High	qt  	aac
+Real_ASMR_easy/videos/38.mp4	easy	-1.155	+1.240	-0.546	-0.154	b	+0.347	-0.851*	+0.043	1280x1100	24.00	4.8	114	6139	h264/High	qt  	aac
+Real_ASMR_easy/videos/31.mp4	easy	-1.377	+1.127	-0.215	-0.155	b	+0.456	-0.796*	-0.125	1332x720	24.00	5.0	119	4076	h264/High	qt  	aac
+Real_ASMR_easy/videos/32.mp4	easy	-1.500	+1.198	-0.198	-0.167	b	+0.500	-0.849*	-0.151	1332x720	24.00	4.7	112	3630	h264/High	qt  	aac
+Real_ASMR_easy/videos/33.mp4	easy	-1.420	+1.045	-0.131	-0.168	b	+0.457	-0.775*	-0.187	1332x720	24.00	2.8	66	3528	h264/High	qt  	aac
+Real_ASMR_easy/videos/10.mp4	easy	-1.631	+1.285	-0.346	-0.231	b	+0.469	-0.989*	-0.173	1332x720	24.00	4.7	112	3903	h264/High	qt  	aac
+Real_ASMR_easy/videos/24.mp4	easy	-1.697	+1.352	-0.439	-0.261	b	+0.457	-1.068*	-0.172	1332x720	24.00	3.8	91	3637	h264/High	qt  	aac
+Real_ASMR_easy/videos/22.mp4	easy	-0.733	+0.509	-0.645	-0.290	b	-0.068	-0.689*	-0.112	1332x720	24.00	4.6	110	3602	h264/High	qt  	aac
+Real_ASMR_easy/videos/12.mp4	easy	-1.651	+1.289	-0.532	-0.298	b	+0.379	-1.092*	-0.181	1332x720	24.00	4.7	112	3852	h264/High	qt  	aac
+Real_ASMR/videos/34.mp4	hard	-2.156	+0.878	+0.027	-0.417	b	+0.453	-1.064*	-0.639*	706x720	60.00	7.0	420	1164	h264/High	isom	aac
+Real_ASMR_easy/videos/37.mp4	easy	-1.441	+0.519	-0.349	-0.424	b	+0.085	-0.895*	-0.461	1280x1100	24.00	3.0	71	4489	h264/High	qt  	aac
+Real_ASMR_easy/videos/27.mp4	easy	-1.767	+0.579	-0.224	-0.471	b	+0.177	-0.995*	-0.594*	1332x720	24.00	4.8	114	3518	h264/High	qt  	aac
+Real_ASMR/videos/20.mp4	hard	-1.518	+1.109	-1.068	-0.492	b	+0.021	-1.293*	-0.205	706x720	60.00	8.8	525	1412	h264/High	isom	aac
+(* = that leave-one-out value is at or under the cutoff, so the clip is no longer flagged)
+
+terms positive (own cutoff exceeded) among flagged reals: {'a': 0, 'b': 18, 'c': 1}
+largest term among flagged reals: {'b': 18}
+
+== term means: flagged vs unflagged reals, by difficulty ==
+hard flagged n 2 {'a': -1.837, 'b': 0.993, 'c': -0.52}
+hard unflagged n 98 {'a': -2.814, 'b': -2.404, 'c': -1.348}
+easy flagged n 16 {'a': -1.219, 'b': 1.048, 'c': -0.338}
+easy unflagged n 32 {'a': -2.037, 'b': -1.318, 'c': -2.144}
+
+== properties: flagged vs unflagged reals ==
+hard flagged n 2: median long side 720 short side 706 fps 60.0 dur 7.9s packets 472 kbps 1288 | <16 frames 0 <96 frames 0 | shipped frames<expected 1
+    vcodec {'h264': 2}
+    profile {'High': 2}
+    pix {'yuv420p': 2}
+    brand {'isom': 2}
+    acodec {'aac': 2}
+    size {'706x720': 2} fps {60.0: 2}
+hard unflagged n 98: median long side 720 short side 634 fps 60.0 dur 12.4s packets 744 kbps 1844 | <16 frames 0 <96 frames 0 | shipped frames<expected 75
+    vcodec {'h264': 98}
+    profile {'High': 98}
+    pix {'yuv420p': 98}
+    brand {'isom': 88, 'mp42': 10}
+    acodec {'aac': 98}
+    size {'706x720': 31, '554x720': 5, '626x720': 5, '562x720': 5, '612x720': 4, '546x720': 3} fps {60.0: 89, 59.8: 2, 59.99: 1, 59.81: 1, 59.94: 1}
+easy flagged n 16: median long side 1332 short side 720 fps 24.0 dur 4.7s packets 112 kbps 3660 | <16 frames 0 <96 frames 4 | shipped frames<expected 0
+    vcodec {'h264': 16}
+    profile {'High': 16}
+    pix {'yuv420p': 16}
+    brand {'qt  ': 16}
+    acodec {'aac': 16}
+    size {'1332x720': 14, '1280x1100': 2} fps {24.0: 16}
+easy unflagged n 32: median long side 1332 short side 720 fps 24.0 dur 4.7s packets 112 kbps 5110 | <16 frames 0 <96 frames 6 | shipped frames<expected 16
+    vcodec {'h264': 32}
+    profile {'Constrained Baseline': 9, 'High': 23}
+    pix {'yuv420p': 32}
+    brand {'mp42': 9, 'qt  ': 23}
+    acodec {'aac': 32}
+    size {'1440x720': 13, '360x640': 9, '1280x1100': 5, '1332x720': 4, '1280x1180': 1} fps {24.0: 23, 30.0: 6, 29.97: 2, 29.84: 1}
+all flagged n 18: median long side 1332 short side 720 fps 24.0 dur 4.7s packets 112 kbps 3634 | <16 frames 0 <96 frames 4 | shipped frames<expected 1
+    vcodec {'h264': 18}
+    profile {'High': 18}
+    pix {'yuv420p': 18}
+    brand {'isom': 2, 'qt  ': 16}
+    acodec {'aac': 18}
+    size {'1332x720': 14, '706x720': 2, '1280x1100': 2} fps {24.0: 16, 60.0: 2}
+all unflagged n 130: median long side 720 short side 666 fps 60.0 dur 9.9s packets 580 kbps 1901 | <16 frames 0 <96 frames 6 | shipped frames<expected 91
+    vcodec {'h264': 130}
+    profile {'High': 121, 'Constrained Baseline': 9}
+    pix {'yuv420p': 130}
+    brand {'isom': 88, 'mp42': 19, 'qt  ': 23}
+    acodec {'aac': 130}
+    size {'706x720': 31, '1440x720': 13, '360x640': 9, '554x720': 5, '626x720': 5, '562x720': 5} fps {60.0: 89, 24.0: 23, 30.0: 6, 59.8: 2, 29.97: 2}
+
+== dropping one term (same cutoff, mean of the remaining two; not a registered rule) ==
+drop None: real flagged hard 2/100 easy 16/48, generated found 1008/1480 (68.1%)
+drop a: real flagged hard 5/100 easy 21/48, generated found 968/1480 (65.4%)
+drop b: real flagged hard 1/100 easy 2/48, generated found 937/1480 (63.3%)
+drop c: real flagged hard 1/100 easy 16/48, generated found 1101/1480 (74.4%)
+single terms at their own cutoffs (term > 0):
+  a alone: real flagged hard 0/100 easy 0/48, generated found 956/1480
+  b alone: real flagged hard 5/100 easy 22/48, generated found 987/1480
+  c alone: real flagged hard 3/100 easy 0/48, generated found 162/1480

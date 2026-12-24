@@ -1,0 +1,90 @@
+clips 3160 missing {} frames judged by shipped [(16, 1578), (2, 1003), (4, 518), (8, 61)]
+authentic 165 {'Kinetics-400': 30, 'Panda-70M': 70, 'HD-VILA': 65}
+
+== Shipped Tintype v0.3.0, default decision ==
+CogVideoX1.5-5B-T          fake  165 found  104 real  165 flagged   6 acc  79.70 R  63.03 F1  75.64 AUROC 0.9520 AP 0.9541
+HunyuanVideo               fake  164 found  146 real  164 flagged   6 acc  92.68 R  89.02 F1  92.41 AUROC 0.9852 AP 0.9862
+HunyuanVideo-I2V           fake  165 found   21 real  165 flagged   6 acc  54.55 R  12.73 F1  21.87 AUROC 0.7773 AP 0.7555
+LTX-Video-13B-I            fake  165 found   77 real  163 flagged   6 acc  71.49 R  46.67 F1  62.08 AUROC 0.8853 AP 0.8957
+LTX-Video-13B-T            fake  165 found  133 real  160 flagged   6 acc  88.43 R  80.61 F1  87.45 AUROC 0.9358 AP 0.9560
+SkyReels-V2                fake  165 found  144 real  165 flagged   6 acc  91.82 R  87.27 F1  91.43 AUROC 0.9829 AP 0.9855
+SkyReels-V2-I2V-14B-540P   fake  164 found   29 real  164 flagged   6 acc  57.01 R  17.68 F1  29.15 AUROC 0.6181 AP 0.6803
+Wan2.1-T2V-1.3B            fake  165 found  138 real  165 flagged   6 acc  90.00 R  83.64 F1  89.32 AUROC 0.9813 AP 0.9829
+Wan2.1-VACE-1.3B-T         fake  165 found   66 real  165 flagged   6 acc  68.18 R  40.00 F1  55.70 AUROC 0.7728 AP 0.8220
+Wan2.2-I2V-14B             fake  165 found   18 real  165 flagged   6 acc  53.64 R  10.91 F1  19.05 AUROC 0.6293 AP 0.6538
+Wan2.2-T2V-14B             fake  165 found  125 real  165 flagged   6 acc  86.06 R  75.76 F1  84.46 AUROC 0.9617 AP 0.9663
+Wan2.2-TI2V-5B-I           fake  165 found   22 real  165 flagged   6 acc  54.85 R  13.33 F1  22.80 AUROC 0.6624 AP 0.6870
+Wan2.2-TI2V-5B-T           fake  165 found  141 real  165 flagged   6 acc  90.91 R  85.45 F1  90.38 AUROC 0.9802 AP 0.9816
+gen4-turbo                 fake  121 found   27 real  112 flagged   4 acc  59.37 R  22.31 F1  35.45 AUROC 0.7170 AP 0.7590
+hailuo                     fake  137 found   80 real  137 flagged   5 acc  77.37 R  58.39 F1  72.07 AUROC 0.9077 AP 0.9222
+kling-v1                   fake  141 found   99 real  141 flagged   6 acc  82.98 R  70.21 F1  80.49 AUROC 0.9401 AP 0.9470
+pika-v2                    fake  151 found  136 real  151 flagged   6 acc  93.05 R  90.07 F1  92.83 AUROC 0.9900 AP 0.9905
+pixverse-v4-5              fake  152 found  151 real  152 flagged   4 acc  98.36 R  99.34 F1  98.37 AUROC 0.9990 AP 0.9990
+sora-2                     fake  150 found   43 real  150 flagged   5 acc  62.67 R  28.67 F1  43.43 AUROC 0.7562 AP 0.7920
+MEAN over generators: acc 76.48 R 56.58 F1 65.49 | authentic flagged 6 of 165 | pooled AUROC 0.8664 AP 0.9918
+
+== Candidate (fused, RESULT-V5) ==
+CogVideoX1.5-5B-T          fake  165 found  114 real  165 flagged   2 acc  83.94 R  69.09 F1  81.14 AUROC 0.9648 AP 0.9659
+HunyuanVideo               fake  164 found  153 real  164 flagged   2 acc  96.04 R  93.29 F1  95.92 AUROC 0.9916 AP 0.9925
+HunyuanVideo-I2V           fake  165 found   16 real  165 flagged   2 acc  54.24 R   9.70 F1  17.49 AUROC 0.7639 AP 0.7535
+LTX-Video-13B-I            fake  165 found   93 real  163 flagged   2 acc  77.57 R  56.36 F1  71.53 AUROC 0.9227 AP 0.9306
+LTX-Video-13B-T            fake  165 found  137 real  160 flagged   2 acc  90.89 R  83.03 F1  90.11 AUROC 0.9688 AP 0.9753
+SkyReels-V2                fake  165 found  149 real  165 flagged   2 acc  94.55 R  90.30 F1  94.30 AUROC 0.9898 AP 0.9906
+SkyReels-V2-I2V-14B-540P   fake  164 found   37 real  164 flagged   2 acc  60.67 R  22.56 F1  36.45 AUROC 0.7116 AP 0.7502
+Wan2.1-T2V-1.3B            fake  165 found  140 real  165 flagged   2 acc  91.82 R  84.85 F1  91.21 AUROC 0.9874 AP 0.9878
+Wan2.1-VACE-1.3B-T         fake  165 found   57 real  165 flagged   2 acc  66.67 R  34.55 F1  50.89 AUROC 0.7652 AP 0.8053
+Wan2.2-I2V-14B             fake  165 found   23 real  165 flagged   2 acc  56.36 R  13.94 F1  24.21 AUROC 0.7009 AP 0.7084
+Wan2.2-T2V-14B             fake  165 found  129 real  165 flagged   2 acc  88.48 R  78.18 F1  87.16 AUROC 0.9717 AP 0.9747
+Wan2.2-TI2V-5B-I           fake  165 found   27 real  165 flagged   2 acc  57.58 R  16.36 F1  27.84 AUROC 0.7297 AP 0.7342
+Wan2.2-TI2V-5B-T           fake  165 found  152 real  165 flagged   2 acc  95.45 R  92.12 F1  95.30 AUROC 0.9918 AP 0.9922
+gen4-turbo                 fake  121 found   38 real  112 flagged   2 acc  64.81 R  31.40 F1  47.16 AUROC 0.7822 AP 0.8124
+hailuo                     fake  137 found   87 real  137 flagged   1 acc  81.39 R  63.50 F1  77.33 AUROC 0.9426 AP 0.9475
+kling-v1                   fake  141 found  110 real  141 flagged   2 acc  88.30 R  78.01 F1  86.96 AUROC 0.9699 AP 0.9721
+pika-v2                    fake  151 found  142 real  151 flagged   2 acc  96.36 R  94.04 F1  96.27 AUROC 0.9937 AP 0.9942
+pixverse-v4-5              fake  152 found  152 real  152 flagged   2 acc  99.34 R 100.00 F1  99.35 AUROC 0.9997 AP 0.9997
+sora-2                     fake  150 found   47 real  150 flagged   1 acc  65.33 R  31.33 F1  47.47 AUROC 0.7877 AP 0.8182
+MEAN over generators: acc 79.46 R 60.14 F1 69.37 | authentic flagged 2 of 165 | pooled AUROC 0.8923 AP 0.9935
+
+== Shipped, without Kinetics-400 pairs ==
+CogVideoX1.5-5B-T          fake  135 found   83 real  135 flagged   5 acc  78.89 R  61.48 F1  74.44 AUROC 0.9439 AP 0.9475
+HunyuanVideo               fake  134 found  119 real  134 flagged   5 acc  92.54 R  88.81 F1  92.25 AUROC 0.9833 AP 0.9850
+HunyuanVideo-I2V           fake  135 found   14 real  135 flagged   5 acc  53.33 R  10.37 F1  18.18 AUROC 0.7587 AP 0.7332
+LTX-Video-13B-I            fake  135 found   61 real  133 flagged   5 acc  70.71 R  45.19 F1  60.67 AUROC 0.8724 AP 0.8874
+LTX-Video-13B-T            fake  135 found  111 real  131 flagged   5 acc  89.20 R  82.22 F1  88.39 AUROC 0.9381 AP 0.9574
+SkyReels-V2                fake  135 found  120 real  135 flagged   5 acc  92.59 R  88.89 F1  92.31 AUROC 0.9805 AP 0.9843
+SkyReels-V2-I2V-14B-540P   fake  134 found   21 real  134 flagged   5 acc  55.97 R  15.67 F1  26.25 AUROC 0.6010 AP 0.6665
+Wan2.1-T2V-1.3B            fake  135 found  113 real  135 flagged   5 acc  90.00 R  83.70 F1  89.33 AUROC 0.9781 AP 0.9808
+Wan2.1-VACE-1.3B-T         fake  135 found   47 real  135 flagged   5 acc  65.56 R  34.81 F1  50.27 AUROC 0.7310 AP 0.7892
+Wan2.2-I2V-14B             fake  135 found   13 real  135 flagged   5 acc  52.96 R   9.63 F1  16.99 AUROC 0.6155 AP 0.6383
+Wan2.2-T2V-14B             fake  135 found  102 real  135 flagged   5 acc  85.93 R  75.56 F1  84.30 AUROC 0.9527 AP 0.9601
+Wan2.2-TI2V-5B-I           fake  135 found   19 real  135 flagged   5 acc  55.19 R  14.07 F1  23.90 AUROC 0.6497 AP 0.6778
+Wan2.2-TI2V-5B-T           fake  135 found  115 real  135 flagged   5 acc  90.74 R  85.19 F1  90.20 AUROC 0.9758 AP 0.9783
+gen4-turbo                 fake   93 found   19 real   87 flagged   3 acc  58.49 R  20.43 F1  32.98 AUROC 0.6787 AP 0.7311
+hailuo                     fake  111 found   64 real  111 flagged   5 acc  76.58 R  57.66 F1  71.11 AUROC 0.9046 AP 0.9171
+kling-v1                   fake  111 found   80 real  111 flagged   5 acc  83.78 R  72.07 F1  81.63 AUROC 0.9395 AP 0.9470
+pika-v2                    fake  121 found  107 real  121 flagged   5 acc  92.15 R  88.43 F1  91.85 AUROC 0.9871 AP 0.9879
+pixverse-v4-5              fake  122 found  121 real  122 flagged   3 acc  98.36 R  99.18 F1  98.37 AUROC 0.9989 AP 0.9989
+sora-2                     fake  122 found   33 real  122 flagged   5 acc  61.48 R  27.05 F1  41.25 AUROC 0.7486 AP 0.7757
+MEAN over generators: acc 76.02 R 55.81 F1 64.46 | authentic flagged 5 of 135 | pooled AUROC 0.8576 AP 0.9911
+
+== Candidate, without Kinetics-400 pairs ==
+CogVideoX1.5-5B-T          fake  135 found   91 real  135 flagged   1 acc  83.33 R  67.41 F1  80.18 AUROC 0.9564 AP 0.9592
+HunyuanVideo               fake  134 found  125 real  134 flagged   1 acc  96.27 R  93.28 F1  96.15 AUROC 0.9904 AP 0.9917
+HunyuanVideo-I2V           fake  135 found   12 real  135 flagged   1 acc  54.07 R   8.89 F1  16.22 AUROC 0.7371 AP 0.7314
+LTX-Video-13B-I            fake  135 found   77 real  133 flagged   1 acc  78.14 R  57.04 F1  72.30 AUROC 0.9138 AP 0.9261
+LTX-Video-13B-T            fake  135 found  114 real  131 flagged   1 acc  91.84 R  84.44 F1  91.19 AUROC 0.9726 AP 0.9775
+SkyReels-V2                fake  135 found  122 real  135 flagged   1 acc  94.81 R  90.37 F1  94.57 AUROC 0.9883 AP 0.9896
+SkyReels-V2-I2V-14B-540P   fake  134 found   28 real  134 flagged   1 acc  60.07 R  20.90 F1  34.36 AUROC 0.6828 AP 0.7307
+Wan2.1-T2V-1.3B            fake  135 found  113 real  135 flagged   1 acc  91.48 R  83.70 F1  90.76 AUROC 0.9846 AP 0.9856
+Wan2.1-VACE-1.3B-T         fake  135 found   40 real  135 flagged   1 acc  64.44 R  29.63 F1  45.45 AUROC 0.7179 AP 0.7704
+Wan2.2-I2V-14B             fake  135 found   18 real  135 flagged   1 acc  56.30 R  13.33 F1  23.38 AUROC 0.6782 AP 0.6916
+Wan2.2-T2V-14B             fake  135 found  104 real  135 flagged   1 acc  88.15 R  77.04 F1  86.67 AUROC 0.9643 AP 0.9691
+Wan2.2-TI2V-5B-I           fake  135 found   23 real  135 flagged   1 acc  58.15 R  17.04 F1  28.93 AUROC 0.7131 AP 0.7234
+Wan2.2-TI2V-5B-T           fake  135 found  123 real  135 flagged   1 acc  95.19 R  91.11 F1  94.98 AUROC 0.9896 AP 0.9903
+gen4-turbo                 fake   93 found   27 real   87 flagged   1 acc  63.94 R  29.03 F1  44.60 AUROC 0.7519 AP 0.7914
+hailuo                     fake  111 found   69 real  111 flagged   1 acc  80.63 R  62.16 F1  76.24 AUROC 0.9419 AP 0.9453
+kling-v1                   fake  111 found   91 real  111 flagged   1 acc  90.54 R  81.98 F1  89.66 AUROC 0.9707 AP 0.9735
+pika-v2                    fake  121 found  113 real  121 flagged   1 acc  96.28 R  93.39 F1  96.17 AUROC 0.9920 AP 0.9929
+pixverse-v4-5              fake  122 found  122 real  122 flagged   1 acc  99.59 R 100.00 F1  99.59 AUROC 0.9995 AP 0.9995
+sora-2                     fake  122 found   37 real  122 flagged   1 acc  64.75 R  30.33 F1  46.25 AUROC 0.7845 AP 0.8095
+MEAN over generators: acc 79.37 R 59.53 F1 68.82 | authentic flagged 1 of 135 | pooled AUROC 0.8824 AP 0.9928

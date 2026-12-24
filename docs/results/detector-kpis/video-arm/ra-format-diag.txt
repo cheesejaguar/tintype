@@ -1,0 +1,68 @@
+clips with format info 17375 of 17375
+anchor formats: [('1920x1080@30', 549), ('1920x1080@60', 161), ('640x360@30', 161), ('1920x1080@24', 85), ('1280x720@30', 58), ('1920x1080@25', 45), ('3840x2160@24', 40), ('3840x2160@60', 26)]
+anchor frames: median 324 | anchors at or above 720 lines 1091
+
+== Wan2.2: 1319 pairs; generated formats [('832x464@16', 1319)]; generated frames median 85
+1. format-only AUC 99.94 | all-pairs AUC: shipped 94.25, V6 96.30, V11 95.54
+2. same-format pairs 0: too few
+3. aspect-matched pairs 0: too few
+4. anchor >=720 pairs 1091: shipped 93.81
+4. anchor <720 pairs 228: shipped 96.50
+
+== Wan2.2-Lightning: 1319 pairs; generated formats [('1280x720@16', 1319)]; generated frames median 85
+1. format-only AUC 99.96 | all-pairs AUC: shipped 94.09, V6 96.14, V11 95.82
+2. same-format pairs 0: too few
+3. aspect-matched pairs 0: too few
+4. anchor >=720 pairs 1091: shipped 93.12
+4. anchor <720 pairs 228: shipped 98.55
+
+== LTX: 1319 pairs; generated formats [('1536x1024@24', 1319)]; generated frames median 129
+1. format-only AUC 100.00 | all-pairs AUC: shipped 92.06, V6 91.03, V11 88.42
+2. same-format pairs 0: too few
+3. aspect-matched pairs 0: too few
+4. anchor >=720 pairs 1091: shipped 92.43
+4. anchor <720 pairs 228: shipped 91.10
+
+== OmniWeaving: 1319 pairs; generated formats [('848x480@16', 1319)]; generated frames median 85
+1. format-only AUC 99.98 | all-pairs AUC: shipped 97.19, V6 97.74, V11 97.32
+2. same-format pairs 0: too few
+3. aspect-matched pairs 0: too few
+4. anchor >=720 pairs 1091: shipped 96.92
+4. anchor <720 pairs 228: shipped 98.41
+
+== HappyHorse: 1277 pairs; generated formats [('1264x730@24', 1277)]; generated frames median 121
+1. format-only AUC 99.96 | all-pairs AUC: shipped 82.33, V6 84.99, V11 84.54
+2. same-format pairs 0: too few
+3. aspect-matched pairs 0: too few
+4. anchor >=720 pairs 1072: shipped 82.12
+4. anchor <720 pairs 205: shipped 83.66
+
+== Runway: 1307 pairs; generated formats [('1280x720@24', 1307)]; generated frames median 121
+1. format-only AUC 99.97 | all-pairs AUC: shipped 90.06, V6 95.12, V11 95.25
+2. same-format pairs 1: too few
+3. aspect-matched pairs 192: shipped 88.45, V6 90.73, V11 90.32
+4. anchor >=720 pairs 1083: shipped 88.30
+4. anchor <720 pairs 224: shipped 98.29
+
+== Kling: 1290 pairs; generated formats [('1264x728@24', 1290)]; generated frames median 121
+1. format-only AUC 99.98 | all-pairs AUC: shipped 94.24, V6 96.01, V11 94.79
+2. same-format pairs 0: too few
+3. aspect-matched pairs 0: too few
+4. anchor >=720 pairs 1066: shipped 93.26
+4. anchor <720 pairs 224: shipped 98.50
+
+== Seedance2.0: 1110 pairs; generated formats [('1280x720@24', 1040), ('960x960@24', 39), ('720x1280@24', 31)]; generated frames median 121
+1. format-only AUC 100.00 | all-pairs AUC: shipped 66.20, V6 77.50, V11 74.26
+2. same-format pairs 1: too few
+3. aspect-matched pairs 153: shipped 58.55, V6 69.20, V11 66.31
+4. anchor >=720 pairs 934: shipped 63.47
+4. anchor <720 pairs 176: shipped 81.19
+
+== Hailuo: 1319 pairs; generated formats [('1330x768@24', 1319)]; generated frames median 141
+1. format-only AUC 100.00 | all-pairs AUC: shipped 91.20, V6 93.90, V11 91.90
+2. same-format pairs 0: too few
+3. aspect-matched pairs 0: too few
+4. anchor >=720 pairs 1091: shipped 91.32
+4. anchor <720 pairs 228: shipped 91.46
+
+MEANS over sources with a figure: {'format-only': (99.97, 9), '3. aspect-matched': (73.5, 2)}

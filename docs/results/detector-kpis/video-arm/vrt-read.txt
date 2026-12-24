@@ -1,0 +1,56 @@
+clips 1628 | missing: shipped v0.4.0 logit 0 v0.3.0 logit 0 V-B6 0 V-M11 0
+shipped v0.4.0 verdicts: {'likely-real': 672, 'ai-generated': 956}
+
+== Shipped v0.4.0, built-in decision ==
+real hard: 100 clips, flagged 0
+real easy: 48 clips, flagged 0
+easy opensora      i2v              n   49 found   33 ( 67.3%) AUROC 0.9511 balanced accuracy  83.7
+easy opensora      it2v             n   49 found   44 ( 89.8%) AUROC 0.9906 balanced accuracy  94.9
+easy wan           i2v              n   49 found   49 (100.0%) AUROC 1.0000 balanced accuracy 100.0
+easy wan           it2v             n   49 found   48 ( 98.0%) AUROC 0.9987 balanced accuracy  99.0
+hard HunyuanVideo  i2v              n  100 found   80 ( 80.0%) AUROC 0.9698 balanced accuracy  90.0
+hard HunyuanVideo  t2v              n  100 found   95 ( 95.0%) AUROC 0.9956 balanced accuracy  97.5
+hard OpensoraV2    i2v              n  100 found   65 ( 65.0%) AUROC 0.9244 balanced accuracy  82.5
+hard OpensoraV2    t2i2v            n  100 found   99 ( 99.0%) AUROC 1.0000 balanced accuracy  99.5
+hard OpensoraV2    t2v              n  100 found   96 ( 96.0%) AUROC 1.0000 balanced accuracy  98.0
+hard Sora2         it2v    with     n   97 found    4 (  4.1%) AUROC 0.6892 balanced accuracy  52.1
+hard Sora2         it2v    without  n   97 found    0 (  0.0%) AUROC 0.4344 balanced accuracy  50.0
+hard Sora2         t2v     unstated n  100 found   27 ( 27.0%) AUROC 0.8689 balanced accuracy  63.5
+hard StepVideo     t2v              n  100 found   57 ( 57.0%) AUROC 0.9947 balanced accuracy  78.5
+hard Veo3.1-fast   unknown          n  100 found    5 (  5.0%) AUROC 0.6435 balanced accuracy  52.5
+hard Wan2.2-5B     it2v             n  100 found   82 ( 82.0%) AUROC 0.9673 balanced accuracy  91.0
+hard Wan2.2-A14B   i2v              n   90 found   73 ( 81.1%) AUROC 0.9567 balanced accuracy  90.6
+hard Wan2.2-A14B   t2v              n  100 found   99 ( 99.0%) AUROC 1.0000 balanced accuracy  99.5
+MEAN easy image-conditioned: arms 4 AUROC 0.9851 found 88.8% balanced accuracy 94.4
+MEAN hard image-conditioned: arms 7 AUROC 0.8488 found 58.7% balanced accuracy 79.4
+MEAN hard text-only: arms 5 AUROC 0.9718 found 74.8% balanced accuracy 87.4
+MEAN hard unstated: arms 1 AUROC 0.6435 found 5.0% balanced accuracy 52.5
+MEAN over all 17 arms: AUROC 0.9050 found 67.4% balanced accuracy 83.7
+POOLED: generated 1480 found 956 (64.6%), real 148 flagged 0 (0.0%), precision 100.0%, AUROC 0.8720
+
+== V11 candidate (shipped v0.3.0 logit + V-B6 + V-M11), registered cutoff ==
+real hard: 100 clips, flagged 2
+real easy: 48 clips, flagged 16
+easy opensora      i2v              n   49 found   36 ( 73.5%) AUROC 0.8185 balanced accuracy  70.1
+easy opensora      it2v             n   49 found   43 ( 87.8%) AUROC 0.9392 balanced accuracy  77.2
+easy wan           i2v              n   49 found   49 (100.0%) AUROC 1.0000 balanced accuracy  83.3
+easy wan           it2v             n   49 found   48 ( 98.0%) AUROC 0.9915 balanced accuracy  82.3
+hard HunyuanVideo  i2v              n  100 found   82 ( 82.0%) AUROC 0.9697 balanced accuracy  90.0
+hard HunyuanVideo  t2v              n  100 found   98 ( 98.0%) AUROC 0.9991 balanced accuracy  98.0
+hard OpensoraV2    i2v              n  100 found   69 ( 69.0%) AUROC 0.9529 balanced accuracy  83.5
+hard OpensoraV2    t2i2v            n  100 found  100 (100.0%) AUROC 1.0000 balanced accuracy  99.0
+hard OpensoraV2    t2v              n  100 found  100 (100.0%) AUROC 1.0000 balanced accuracy  99.0
+hard Sora2         it2v    with     n   97 found   16 ( 16.5%) AUROC 0.8335 balanced accuracy  57.2
+hard Sora2         it2v    without  n   97 found    3 (  3.1%) AUROC 0.5744 balanced accuracy  50.5
+hard Sora2         t2v     unstated n  100 found   49 ( 49.0%) AUROC 0.9116 balanced accuracy  73.5
+hard StepVideo     t2v              n  100 found   30 ( 30.0%) AUROC 0.9476 balanced accuracy  64.0
+hard Veo3.1-fast   unknown          n  100 found   33 ( 33.0%) AUROC 0.8842 balanced accuracy  65.5
+hard Wan2.2-5B     it2v             n  100 found   74 ( 74.0%) AUROC 0.9496 balanced accuracy  86.0
+hard Wan2.2-A14B   i2v              n   90 found   78 ( 86.7%) AUROC 0.9749 balanced accuracy  92.3
+hard Wan2.2-A14B   t2v              n  100 found  100 (100.0%) AUROC 0.9999 balanced accuracy  99.0
+MEAN easy image-conditioned: arms 4 AUROC 0.9373 found 89.8% balanced accuracy 78.2
+MEAN hard image-conditioned: arms 7 AUROC 0.8936 found 61.6% balanced accuracy 79.8
+MEAN hard text-only: arms 5 AUROC 0.9716 found 75.4% balanced accuracy 86.7
+MEAN hard unstated: arms 1 AUROC 0.8842 found 33.0% balanced accuracy 65.5
+MEAN over all 17 arms: AUROC 0.9263 found 70.6% balanced accuracy 80.6
+POOLED: generated 1480 found 1008 (68.1%), real 148 flagged 18 (12.2%), precision 98.2%, AUROC 0.8890
