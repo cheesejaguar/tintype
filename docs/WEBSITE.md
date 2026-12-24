@@ -31,6 +31,10 @@ available at the domain root and check their bytes before publicizing them.
   with `python3 scripts/build-checker-page.py` after editing the homepage's
   `#try` or `#contribute` section, and run the script with `--check` before
   a release. Its figures must match the benchmark notes.
+- [How to tell if an image is AI-generated](https://tintype.ai/how-to-tell-if-an-image-is-ai.html)
+  is a guide for people who don't yet have a tool in mind. Its figures must
+  match the benchmark notes and the [provenance record](PROVENANCE.md).
+  Recheck the Google and OpenAI steps when either company changes its tool.
 - [Beat Tintype](https://tintype.ai/play) opens the daily game.
   `https://tintype.ai/g/{id}` identifies a public round. Keep the legacy
   game host available for invitations from older versions.
