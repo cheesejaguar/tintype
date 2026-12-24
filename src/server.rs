@@ -2,7 +2,7 @@ use crate::contribute;
 use crate::demo::{self, ClientAddress, Limiter, Origin};
 use crate::detector::{Detector, Device};
 use crate::review::{self, Review, ReviewArgs};
-use crate::{image_io, video};
+use crate::{heif, image_io, video};
 use anyhow::{bail, ensure, Context, Result};
 use axum::{
     extract::{multipart::MultipartRejection, rejection::JsonRejection, ConnectInfo, DefaultBodyLimit, Multipart, Path as UrlPath, Request, State},
@@ -1133,7 +1133,7 @@ fn score_uploads(
     }
     let mut results: Vec<_> = files
         .iter()
-        .map(|f| json!({"name": f.name, "error": {"code": "unreadable_media", "message": "media is unsupported, exceeds decode limits, or could not be decoded"}}))
+        .map(|f| json!({"name": f.name, "error": {"code": "unreadable_media", "message": unreadable(&f.bytes)}}))
         .collect();
     let mut images = Vec::new();
     for (i, file) in files.into_iter().enumerate() {
@@ -1344,7 +1344,30 @@ fn score_uploads(
     Some(results)
 }
 
+/// What a file that could not be read is answered with.
+fn unreadable(bytes: &[u8]) -> &'static str {
+    if !heif::SUPPORTED && heif::is_heif(bytes) {
+        return heif::NO_DECODER;
+    }
+    "media is unsupported, exceeds decode limits, or could not be decoded"
+}
+
 fn decode_image(bytes: &[u8]) -> Result<image_io::Rgb> {
+    let fits = |w: u32, h: u32| {
+        ensure!(
+            w > 0 && h > 0 && w.max(h) <= MAX_SIDE && u64::from(w) * u64::from(h) <= MAX_PIXELS,
+            "image too large"
+        );
+        ensure!(w.max(h) <= w.min(h) * 32, "image aspect ratio too large");
+        Ok(())
+    };
+    // The public demo refuses these before it gets here (see `demo_detect`).
+    if heif::is_heif(bytes) {
+        let start = Instant::now();
+        let image = heif::decode(bytes, fits)?;
+        crate::stats::DECODE_TIME.since(start);
+        return Ok(image);
+    }
     let reader = || {
         let mut reader =
             image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format()?;
@@ -1358,11 +1381,7 @@ fn decode_image(bytes: &[u8]) -> Result<image_io::Rgb> {
         Ok::<_, std::io::Error>(reader)
     };
     let (w, h) = reader()?.into_dimensions()?;
-    ensure!(
-        w > 0 && h > 0 && u64::from(w) * u64::from(h) <= MAX_PIXELS,
-        "image too large"
-    );
-    ensure!(w.max(h) <= w.min(h) * 32, "image aspect ratio too large");
+    fits(w, h)?;
     let start = Instant::now();
     let image = reader()?.decode()?.into_rgb8();
     crate::stats::DECODE_TIME.since(start);
@@ -1876,6 +1895,32 @@ mod tests {
         assert!(format!("{refused:#}").contains("too large"), "{refused:#}");
     }
 
+    /// Made by `tests/fixtures/README.md`: 96 by 64 pixels.
+    const HEIC: &[u8] = include_bytes!("../tests/fixtures/heic/upright.heic");
+
+    #[test]
+    fn heic_uploads_are_decoded_on_macos_within_the_same_limits_and_explained_elsewhere() {
+        let generic = unreadable(&png_header(9000, 6000));
+        if !heif::SUPPORTED {
+            assert!(decode_image(HEIC).is_err());
+            assert_eq!(unreadable(HEIC), heif::NO_DECODER);
+            return;
+        }
+        let image = decode_image(HEIC).unwrap();
+        assert_eq!((image.w, image.h), (96, 64));
+        assert_eq!(unreadable(HEIC), generic);
+        // The size its image properties claim, changed: 54 megapixels, then
+        // a side over the limit, then too long a strip.
+        let at = HEIC.windows(4).position(|w| w == b"ispe").unwrap() + 8;
+        for (w, h, why) in [(9000u32, 6000u32, "too large"), (16_400, 1000, "too large"), (3300, 100, "aspect ratio")] {
+            let mut claims = HEIC.to_vec();
+            claims[at..at + 4].copy_from_slice(&w.to_be_bytes());
+            claims[at + 4..at + 8].copy_from_slice(&h.to_be_bytes());
+            let refused = format!("{:#}", decode_image(&claims).err().expect("over the limits"));
+            assert!(refused.contains(why), "{w} by {h}: {refused}");
+        }
+    }
+
     fn png() -> Vec<u8> {
         let photo = image::RgbImage::from_pixel(64, 48, image::Rgb([47, 127, 211]));
         let mut png = Vec::new();
@@ -2087,7 +2132,7 @@ mod tests {
             declared.headers_mut().insert(header::CONTENT_LENGTH, (demo.body_limit() + 1).to_string().parse().unwrap());
             assert_eq!(app.clone().oneshot(declared).await.unwrap().status(), StatusCode::PAYLOAD_TOO_LARGE);
             let mp4 = include_bytes!("../tests/fixtures/video.mp4").to_vec();
-            for (name, bytes) in [("clip.mp4", mp4.clone()), ("photo.jpg", mp4), ("notes.txt", b"hello".to_vec()), ("photo.gif", b"GIF89a....".to_vec())] {
+            for (name, bytes) in [("clip.mp4", mp4.clone()), ("photo.jpg", mp4), ("notes.txt", b"hello".to_vec()), ("photo.gif", b"GIF89a....".to_vec()), ("photo.heic", HEIC.to_vec()), ("photo.jpg", HEIC.to_vec())] {
                 let refused = send(SITE, "203.0.113.3", vec![(name, bytes)]).await;
                 assert_eq!(refused.status(), StatusCode::UNSUPPORTED_MEDIA_TYPE, "{name}");
                 assert_eq!(header(&refused, "ratelimit-remaining"), short.to_string());

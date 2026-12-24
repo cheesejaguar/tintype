@@ -609,6 +609,7 @@ from the checkout to verify their hashes.
 | | macOS on Apple Silicon | Linux and Windows |
 |---|---|---|
 | `detect`, photos and video | ✅ GPU and CPU | ✅ CPU |
+| HEIC and HEIF photos (the iPhone's own format) | ✅ | ❌ convert them to JPEG or PNG first |
 | Second opinions | ✅ | ✅ photos · ❌ video |
 | Training and evaluation commands | ✅ | ❌ |
 
@@ -826,6 +827,12 @@ tintype evaluate confirm4 --baselines
   WhatsApp and Instagram, the default profile finds 31–36% of the AI images
   (flagging 0.21% of real ones); `--sensitive` finds 61–62% while flagging
   2.3–3.7%. Copies saved from the apps themselves haven't been tested.
+- AI images saved as HEIC are found less often. Of 2,649 AI images from the
+  training sets' validation parts, 85.5% were found as delivered, 84.3% as
+  high-quality JPEG copies, and 76.3% as HEIC copies at a setting close to an
+  iPhone's. The network may have seen some of them, so the drop matters more
+  than the levels. Real photos were not flagged more often
+  ([result](docs/research/heic/RESULT.md)).
 - Older generators are a relative weak spot of the default profile: on
   several GAN sets it finds 84–89% where a detector trained on thousands of
   such generators finds nearly all. Those figures are the network's alone; the
@@ -835,6 +842,13 @@ tintype evaluate confirm4 --baselines
   ([result](docs/benchmark/v2/read-a/RESULT.md)).
 - The GPU engine, training, the evaluation commands and the video second
   opinion are Apple-only.
+- Photo formats: JPEG, PNG, WebP, GIF, BMP and TIFF everywhere, and HEIC and
+  HEIF on macOS, where the system's own decoder reads them. Tintype scores the
+  file's main picture at full size, turned the way the file says and converted
+  to sRGB. It does not look at the short clip of a Live Photo, at depth maps or
+  at HDR data. On Linux and Windows, `detect` reports a HEIC photo as
+  unreadable and says to convert it, and `batch` skips HEIC files in a folder
+  and says how many it skipped. AVIF does not work anywhere.
 - Video containers and codecs: on macOS the system decoder reads MP4 and MOV
   with H.264, HEVC or MPEG-4 Part 2, and the pure-Rust reader takes over for
   what it cannot read. That reader, the only one on Linux and Windows, takes

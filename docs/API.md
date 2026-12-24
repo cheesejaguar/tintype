@@ -210,7 +210,7 @@ curl --fail-with-body \
 | --- | --- |
 | Request body | 64 MiB including multipart metadata |
 | Filename | 1–255 UTF-8 bytes |
-| Images | JPEG, PNG, WebP, GIF, BMP, TIFF. Up to 50 million pixels, 16,384 pixels per side, and a 32:1 aspect ratio. Images are scored at full resolution, never downscaled |
+| Images | JPEG, PNG, WebP, GIF, BMP, TIFF, and on macOS [HEIC and HEIF](#heic-and-heif-photos). Up to 50 million pixels, 16,384 pixels per side, and a 32:1 aspect ratio. Images are scored at full resolution, never downscaled |
 | Videos | Progressive MP4/MOV/M4V with one H.264 or HEVC video track in 4:2:0. Up to 2.2 million pixels per frame, 4,096 pixels per side, and a 32:1 aspect ratio. Container index up to 4 MiB, with up to 8,192 samples of up to 8 MiB each. VP9 and WebM, which the local commands read, are not accepted as uploads |
 | Concurrent inference requests | Four across uploading, waiting, and scoring. One model worker processes jobs sequentially and batches work within each request |
 | Deadlines | 20 seconds for upload and 90 seconds for queueing plus inference |
@@ -231,6 +231,18 @@ Inference errors use an `error` object with `code` and `message`. For HTTP 422 o
 Images are decoded from memory. Videos are written to a randomly named temporary file while they are scored. The server removes the file on normal completion. Mount a writable temporary directory in read-only deployments and size it for uploads. Uploaded contents are never sent to a model provider.
 
 Media decoding runs in-process. When an HTTP request times out or disconnects, the worker stops taking on remaining files as it reaches the next cancellation check. Decoder and inference calls already in progress can finish. For deployments that accept external uploads, run the service with OS or container CPU and memory limits and use a process supervisor. The [distribution guide](DISTRIBUTION.md) includes a non-root container setup.
+
+### HEIC and HEIF photos
+
+iPhones save photos as HEIC unless told otherwise. A server running on macOS accepts them, judged by the file's bytes, with the same limits as other images. The system's own decoder (ImageIO) reads the file's main picture at full size, turns it the way the file says, and converts it to sRGB. The result has the same fields as any photo, with `jpeg_quality` set to `null`, because the file is not a JPEG.
+
+On Linux and Windows there is no decoder for these files. They get the usual `unreadable_media` error, with a message that says what to do:
+
+```json
+{"name":"IMG_0001.HEIC","error":{"code":"unreadable_media","message":"HEIC and HEIF photos can only be read on macOS. Convert them to JPEG or PNG first"}}
+```
+
+The [public demo](#public-demo-mode) does not accept HEIC on any system.
 
 ## Public demo mode
 
