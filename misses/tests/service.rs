@@ -362,6 +362,34 @@ fn declared_reports_and_comparisons_have_their_own_counts() {
 }
 
 #[test]
+fn installed_and_new_detector_versions_are_counted_apart() {
+    let fake = Fake::start();
+    let app = public(&fake, true);
+    for model in ["0.6.0", "0.6.1"] {
+        for (path, report) in [
+            (BASE, flag(json!({ "platform": "ios", "model": model }))),
+            (COMPARISONS, flip(json!({ "model": model }))),
+        ] {
+            assert_eq!(post(&app, path, &report).status, 202, "{model}");
+        }
+    }
+    for model in ["0.5.0", "0.6.2", "0.6.10", "v0.6.1", "0.6.1 "] {
+        let report = flag(json!({ "platform": "ios", "model": model }));
+        assert_eq!(post(&app, BASE, &report).status, 400, "{model}");
+    }
+    let stats = stats(&fake);
+    for model in ["0.6.0", "0.6.1"] {
+        let counts = &stats["models"][model];
+        assert_eq!(
+            (&counts["reports"], &counts["flips"]),
+            (&json!(1), &json!(1)),
+            "{model}"
+        );
+    }
+    assert_eq!(stats["models"].as_object().unwrap().len(), 2);
+}
+
+#[test]
 fn bad_reports_change_nothing() {
     let fake = Fake::start();
     let app = public(&fake, true);
