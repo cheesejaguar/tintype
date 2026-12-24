@@ -275,6 +275,12 @@ pub fn frames_uniform_range(path: &Path, n: usize, max_seconds: f64, from: usize
     with_deadline(path, move |p| yuv::uniform_range(&mut open(p, None)?, n, max_seconds, from, to, p))
 }
 
+/// As [`frames_uniform_range`], each frame with its presentation time in
+/// seconds after the clip's first frame.
+pub fn frames_uniform_range_timed(path: &Path, n: usize, max_seconds: f64, from: usize, to: usize) -> Result<Vec<(f64, Rgb)>> {
+    with_deadline(path, move |p| yuv::uniform_range_timed(&mut open(p, None)?, n, max_seconds, from, to, p, Yuv::to_rgb))
+}
+
 /// As [`frames_uniform`], with each frame's presentation time and position
 /// in the stream and a trace of every frame read (see [`yuv::uniform_timed`]).
 pub fn frames_uniform_timed(path: &Path, n: usize, max_seconds: f64, follow: usize, blur: usize) -> Result<(Vec<yuv::Timed>, yuv::Trace)> {
@@ -294,9 +300,9 @@ pub fn cut_times(path: &Path) -> Result<Vec<f64>> {
     with_deadline(path, |p| Ok(yuv::cuts(&mut open(p, None)?)))
 }
 
-/// As [`frames_uniform_range`], with the frames left as decoded.
-pub fn frames_uniform_range_unconverted(path: &Path, n: usize, max_seconds: f64, from: usize, to: usize) -> Result<Vec<Yuv>> {
-    with_deadline(path, move |p| yuv::uniform_range_with(&mut open(p, None)?, n, max_seconds, from, to, p, Yuv::clone))
+/// As [`frames_uniform_range_timed`], with the frames left as decoded.
+pub fn frames_uniform_range_unconverted(path: &Path, n: usize, max_seconds: f64, from: usize, to: usize) -> Result<Vec<(f64, Yuv)>> {
+    with_deadline(path, move |p| yuv::uniform_range_timed(&mut open(p, None)?, n, max_seconds, from, to, p, Yuv::clone))
 }
 
 /// The first `n` frames in presentation order, with the colour conversion

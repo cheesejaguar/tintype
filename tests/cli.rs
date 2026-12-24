@@ -186,6 +186,68 @@ fn detect_rejects_invalid_sampling_parameters_before_inference() {
     }
 }
 
+/// `assessed` holds the logits the score was made of, and only those: the
+/// mean of the scored views (photos) or frames (clips) is the row's logit,
+/// and every planned view or frame is either scored or missed with a reason.
+#[test]
+fn detect_says_what_it_assessed() {
+    let dir = common::scratch("cli-assessed");
+    let (png, broken) = (dir.join("fixture.png"), dir.join("broken.png"));
+    common::write_fixture(&png);
+    std::fs::write(&broken, b"\x89PNG\r\n\x1a\n not an image").unwrap();
+    let video = common::repo().join("tests/fixtures/video.mp4");
+    let webm = common::repo().join("tests/fixtures/vp9.webm");
+    let o = detect(&[&png, &video, &webm, &broken], &["--json"]);
+    let rows = json_lines(&o);
+    assert_eq!(rows.len(), 4, "{}", stdout(&o));
+    let mean = |xs: &[f64]| xs.iter().sum::<f64>() / xs.len() as f64;
+
+    let a = &rows[0]["assessed"];
+    assert_eq!((a["kind"].as_str(), a["scored"].as_bool()), (Some("image"), Some(true)), "{a}");
+    assert_eq!(a["input"], serde_json::json!({"format": "png", "width": 320, "height": 256, "jpeg_quality": null}));
+    let views = a["views"].as_array().unwrap();
+    assert_eq!(views.len(), 6);
+    let used: Vec<f64> = views.iter().filter(|v| v["scored"] == true).map(|v| v["logit"].as_f64().unwrap()).collect();
+    assert_eq!(used.len() as u64, rows[0]["views"].as_u64().unwrap());
+    assert!((mean(&used) - rows[0]["logit"].as_f64().unwrap()).abs() < 1e-5, "{a}");
+    assert_eq!(a["missed"].as_array().unwrap().len(), 6 - used.len());
+    assert!(views.iter().all(|v| v["scored"] == true || v["reason"] == "early-exit"));
+    assert_eq!(a["second_opinion"], "off");
+    assert!(a["limits"].as_array().unwrap().iter().any(|l| l.as_str().unwrap().starts_with("orientation metadata ignored")));
+
+    for row in &rows[1..3] {
+        let a = &row["assessed"];
+        assert_eq!((a["kind"].as_str(), a["scored"].as_bool()), (Some("video"), Some(true)), "{a}");
+        let frames = a["frames"].as_array().unwrap();
+        assert_eq!(frames.len() as u64, row["frames_expected"].as_u64().unwrap());
+        let scored: Vec<&serde_json::Value> = frames.iter().filter(|f| f["scored"] == true).collect();
+        assert_eq!(scored.len() as u64, row["frames"].as_u64().unwrap(), "{a}");
+        assert!(scored.iter().all(|f| f["views"] == 6 && f["decoded"] == true && f["time_s"].is_number()), "{a}");
+        let logits: Vec<f64> = scored.iter().map(|f| f["logit"].as_f64().unwrap()).collect();
+        assert!((mean(&logits) - row["logit"].as_f64().unwrap()).abs() < 1e-5, "{a}");
+        // Frame times ascend with the targets, and lie within the clip.
+        let times: Vec<f64> = frames.iter().filter_map(|f| f["time_s"].as_f64()).collect();
+        assert!(times.windows(2).all(|t| t[0] <= t[1]) && times.iter().all(|&t| t <= row["duration_s"].as_f64().unwrap()), "{a}");
+        let missed = a["missed"].as_array().unwrap();
+        assert_eq!(missed.len(), frames.len() - scored.len());
+        assert!(missed.iter().all(|m| ["early-exit", "past-end"].contains(&m["reason"].as_str().unwrap())), "{a}");
+        assert_eq!(a["coverage"]["complete"], row["complete"]);
+        assert!(a["limits"].as_array().unwrap().contains(&serde_json::json!("audio not checked")));
+    }
+    assert_eq!(rows[1]["assessed"]["input"]["container"], "mp4");
+    assert_eq!(rows[2]["assessed"]["input"]["container"], "webm");
+
+    assert_eq!(rows[3]["assessed"], serde_json::json!({"kind": "image", "scored": false, "reason": rows[3]["error"]}));
+
+    // `--explain` adds indented lines and leaves each verdict line as it was.
+    let plain = stdout(&detect(&[&png, &video, &broken], &[]));
+    let explained = stdout(&detect(&[&png, &video, &broken], &["--explain"]));
+    let lines: Vec<&str> = explained.lines().filter(|l| !l.starts_with("    ")).collect();
+    assert_eq!(lines, plain.lines().collect::<Vec<_>>());
+    assert!(explained.contains("\n    looked at: ") && explained.contains("\n    limits: ") && explained.contains("\n    nothing assessed: "), "{explained}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn mixed_detection_preserves_input_order_and_describes_video_coverage() {
     let dir = common::scratch("cli-video");
@@ -1569,9 +1631,9 @@ fn face_check_needs_both_of_its_files_and_refuses_unreadable_ones() {
 
 /// Without `--face-check` nothing of the face check shows: a photo's JSON
 /// row has exactly the keys it had before the flag existed (and, from
-/// v0.6.0, its JPEG quality), the text line
-/// is the verdict, the score and the path, and `detect` and `batch` write
-/// the same row twice over.
+/// v0.6.0, its JPEG quality, and in `detect` its assessment record), the
+/// text line is the verdict, the score and the path, and `detect` and
+/// `batch` write the same row twice over.
 #[test]
 fn without_the_face_check_the_output_is_what_it_was() {
     let dir = common::scratch("face-check-off");
@@ -1580,7 +1642,10 @@ fn without_the_face_check_the_output_is_what_it_was() {
     let first = detect(&[&png], &["--json"]);
     assert!(first.status.success(), "{}", String::from_utf8_lossy(&first.stderr));
     assert_eq!(stdout(&first), stdout(&detect(&[&png], &["--json"])), "two runs differ");
-    let row = &json_lines(&first)[0];
+    let mut row = json_lines(&first).remove(0);
+    // `detect` adds what was assessed; `batch` does not.
+    assert!(row.as_object_mut().unwrap().remove("assessed").is_some(), "{row}");
+    let row = &row;
     let keys: Vec<&str> = row.as_object().unwrap().keys().map(String::as_str).collect();
     assert_eq!(keys, ["jpeg_quality", "kind", "logit", "path", "profile", "score", "second_opinion", "threshold_logit", "verdict", "views"]);
     assert!(row["jpeg_quality"].is_null(), "a PNG has no JPEG quality: {row}");
@@ -1591,7 +1656,7 @@ fn without_the_face_check_the_output_is_what_it_was() {
     let batch = tintype(&["batch", "--device", "cpu", "--no-photo-second-opinion", "--json", "--weights", weights.to_str().unwrap(), dir.to_str().unwrap()]);
     assert!(batch.status.success(), "{}", String::from_utf8_lossy(&batch.stderr));
     assert_eq!(&json_lines(&batch)[0], row);
-    assert!(!stdout(&batch).contains("face_check"));
+    assert!(!stdout(&batch).contains("face_check") && !stdout(&batch).contains("assessed"));
 }
 
 /// The face check end to end, on the CPU engine. The face model's weights

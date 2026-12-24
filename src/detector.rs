@@ -927,17 +927,32 @@ impl PixelFeed {
 pub struct ScoredVideo {
     pub frame_logits: Vec<Vec<f32>>,
     pub coverage: crate::video::Coverage,
+    /// What the container said about the clip, when it could be read.
+    pub info: Option<crate::video::VideoInfo>,
+    /// For each entry of `frame_logits`, which of the sampled frames it is
+    /// (an index into the `sampling.frames` targets).
+    pub planned: Vec<usize>,
+    /// For each sampled frame, the time in seconds after the clip's first
+    /// frame of the frame decoded for it; `None` if none was. Frames decoded
+    /// and then not looked at have a time too.
+    pub decoded: Vec<Option<f64>>,
+    /// Early exit ran over this clip's frames (`frame_logits` are in its
+    /// looking order), and `decided` says whether one of its stages stopped it.
+    pub early_exit: bool,
+    pub decided: bool,
 }
 
 struct VideoFrames {
     logits: Vec<Vec<f32>>,
     in_looking_order: bool,
     decided: bool,
+    /// Per sampled frame, the time of the frame decoded for it.
+    times: Vec<Option<f64>>,
 }
 
 impl VideoFrames {
-    fn plain(logits: Vec<Vec<f32>>) -> Self {
-        Self { logits, in_looking_order: false, decided: false }
+    fn plain(logits: Vec<Vec<f32>>, times: Vec<Option<f64>>) -> Self {
+        Self { logits, in_looking_order: false, decided: false, times }
     }
 }
 
@@ -1694,7 +1709,13 @@ impl Detector {
     /// Score image files with early exit: per file, the logits of the views
     /// that were looked at, in the order they were looked at.
     pub fn score_files_adaptive(&self, paths: &[PathBuf], threads: usize, exit: &EarlyExit) -> (Vec<Option<Vec<f32>>>, Timing) {
-        self.score_staged(paths.len(), threads, exit, 1, |i| image_io::load(&paths[i]).ok().map(|img| vec![img]))
+        self.score_files_adaptive_noting(paths, threads, exit, &image_io::DecodeNotes::none())
+    }
+
+    /// [`Detector::score_files_adaptive`], noting each photo's format and
+    /// size in `notes` as it is decoded.
+    pub fn score_files_adaptive_noting(&self, paths: &[PathBuf], threads: usize, exit: &EarlyExit, notes: &image_io::DecodeNotes) -> (Vec<Option<Vec<f32>>>, Timing) {
+        self.score_staged(paths.len(), threads, exit, 1, |i| notes.load(i, &paths[i]).ok().map(|img| vec![img]))
     }
 
     /// [`Detector::score_files_adaptive`] and the photo second opinion at
@@ -1714,6 +1735,14 @@ impl Detector {
     /// what it is run with, change.
     #[cfg(target_os = "macos")]
     pub fn score_files_adaptive_with_second(&self, paths: &[PathBuf], threads: usize, exit: &EarlyExit, second: &Detector, band: &PhotoSecondOpinion, second_threads: usize) -> (Vec<Option<Vec<f32>>>, Vec<(usize, f32)>) {
+        self.score_files_adaptive_with_second_noting(paths, threads, exit, second, band, second_threads, &image_io::DecodeNotes::none())
+    }
+
+    /// [`Detector::score_files_adaptive_with_second`], noting each photo's
+    /// format and size in `notes` as the first stage decodes it.
+    #[cfg(target_os = "macos")]
+    #[allow(clippy::too_many_arguments)]
+    pub fn score_files_adaptive_with_second_noting(&self, paths: &[PathBuf], threads: usize, exit: &EarlyExit, second: &Detector, band: &PhotoSecondOpinion, second_threads: usize, notes: &image_io::DecodeNotes) -> (Vec<Option<Vec<f32>>>, Vec<(usize, f32)>) {
         assert!(
             matches!(self.engine, Engine::Mps { .. }) && matches!(second.engine, Engine::Mps { .. }),
             "the second opinion runs beside the first stage on the GPU engine only"
@@ -1735,7 +1764,7 @@ impl Detector {
                 let queue = 2 * second.0.batch.max(1);
                 second.0.score_stream_from(paths.len(), second_threads, || asked.recv().ok(), queue, |i| kept.take_or_load(i, &paths[i]).map(|img| vec![img])).0
             });
-            let frames = |i: usize| Some(vec![kept.keep_shared(i, image_io::load(&paths[i]).ok()?)]);
+            let frames = |i: usize| Some(vec![kept.keep_shared(i, notes.load(i, &paths[i]).ok()?)]);
             let (first, _) = self.score_staged_frames_then(paths.len(), threads, exit, 1, frames, &mut |i, seen| {
                 if band.wanted(self.calibrated_logit(seen)) {
                     ask.send(i).expect("the second-opinion thread takes photos until the first stage is done");
@@ -1883,7 +1912,11 @@ impl Detector {
                 let info = crate::video::probe(path).ok();
                 let order = exit.filter(|_| r.in_looking_order).map(|e| e.order.as_slice());
                 let coverage = crate::video::coverage(r.logits.len(), sampling, info, order, r.decided);
-                ScoredVideo { frame_logits: r.logits, coverage }
+                let planned = match order {
+                    Some(o) => o.iter().take(r.logits.len()).copied().collect(),
+                    None => (0..r.logits.len()).collect(),
+                };
+                ScoredVideo { frame_logits: r.logits, coverage, info, planned, decoded: r.times, early_exit: order.is_some(), decided: r.decided }
             })
         }).collect();
         (scores, timing)
@@ -1892,8 +1925,8 @@ impl Detector {
     fn score_video_frames(&self, paths: &[PathBuf], sampling: crate::video::Sampling, threads: usize, exit: Option<&EarlyExit>) -> (Vec<Option<VideoFrames>>, Timing) {
         let (nv, nf) = (self.spec.views.len(), sampling.frames);
         let Some(exit) = exit.filter(|exit| exit.covers(nf)) else {
-            let (plain, t) = self.score_videos(paths, sampling, threads);
-            return (plain.into_iter().map(|r| r.map(VideoFrames::plain)).collect(), t);
+            let (plain, t) = self.score_videos_timed(paths, sampling, threads);
+            return (plain.into_iter().map(|r| r.map(|(l, times)| VideoFrames::plain(l, times))).collect(), t);
         };
         let thr = self.threshold_logit();
         let order = &exit.order;
@@ -1907,13 +1940,19 @@ impl Detector {
         };
         // Clips that do not yield the usual number of frames go the plain way.
         let odd = std::sync::Mutex::new(Vec::new());
+        // Per clip and sampled frame, the time of the frame decoded for it.
+        let times: Vec<std::sync::Mutex<Vec<Option<f64>>>> = (0..paths.len()).map(|_| std::sync::Mutex::new(vec![None; nf])).collect();
         let (res, mut t) = self.score_staged_frames(paths.len(), threads, &by_view, first, |i| {
             let frames = crate::video::sample_frames_range_unconverted(&paths[i], sampling, 0, first).ok()?;
             if frames.len() != first {
                 odd.lock().unwrap().push(i);
                 return None;
             }
-            Some(frames)
+            let mut at = times[i].lock().unwrap();
+            Some(frames.into_iter().enumerate().map(|(k, (time, frame))| {
+                at[k] = Some(time);
+                frame
+            }).collect())
         });
         // Clips that saw the whole first half and are still undecided.
         let more: Vec<usize> = (0..paths.len()).filter(|&i| halves && res[i].as_ref().is_some_and(|l| l.len() == first * nv && !by_view.decided(l, thr))).collect();
@@ -1921,11 +1960,21 @@ impl Detector {
             decided: by_view.decided(&l, thr),
             logits: l.chunks(nv).map(|c| c.to_vec()).collect(),
             in_looking_order: true,
+            times: Vec::new(),
         })).collect();
         let mut odd = odd.into_inner().unwrap();
         if !more.is_empty() {
             crate::stats::REOPENED_CLIPS.add(more.len());
-            let (rest, t2) = self.score_stream(more.len(), threads, |j| crate::video::sample_frames_range(&paths[more[j]], sampling, half, nf).ok());
+            let (rest, t2) = self.score_stream(more.len(), threads, |j| {
+                let frames = crate::video::sample_frames_range(&paths[more[j]], sampling, half, nf).ok()?;
+                if frames.len() == nf - half {
+                    let mut at = times[more[j]].lock().unwrap();
+                    for (k, (time, _)) in frames.iter().enumerate() {
+                        at[half + k] = Some(*time);
+                    }
+                }
+                Some(frames.into_iter().map(|(_, frame)| frame).collect::<Vec<_>>())
+            });
             for (&i, r) in more.iter().zip(rest) {
                 // Second-half frames arrive in clip order; file them in looking order.
                 let (Some(seen), Some(r)) = (out[i].as_mut(), r) else { continue };
@@ -1938,11 +1987,16 @@ impl Detector {
             t.wall_s += t2.wall_s;
             t.model_s += t2.model_s;
         }
+        for (o, at) in out.iter_mut().zip(times) {
+            if let Some(o) = o {
+                o.times = at.into_inner().unwrap();
+            }
+        }
         if !odd.is_empty() {
-            let (plain, t2) = self.score_videos(&odd.iter().map(|&i| paths[i].clone()).collect::<Vec<_>>(), sampling, threads);
+            let (plain, t2) = self.score_videos_timed(&odd.iter().map(|&i| paths[i].clone()).collect::<Vec<_>>(), sampling, threads);
             for (&i, r) in odd.iter().zip(plain) {
-                if let Some(r) = r {
-                    out[i] = Some(VideoFrames::plain(r));
+                if let Some((r, times)) = r {
+                    out[i] = Some(VideoFrames::plain(r, times));
                 }
             }
             t.wall_s += t2.wall_s;
@@ -2327,8 +2381,14 @@ impl Detector {
     /// [`Detector::score_files`], keeping each decoded photo in `kept` (if it
     /// fits) for a second opinion.
     pub fn score_files_keeping(&self, paths: &[PathBuf], threads: usize, kept: &KeptPhotos) -> (Vec<Option<Vec<f32>>>, Timing) {
+        self.score_files_keeping_noting(paths, threads, kept, &image_io::DecodeNotes::none())
+    }
+
+    /// [`Detector::score_files_keeping`], noting each photo's format and
+    /// size in `notes` as it is decoded.
+    pub fn score_files_keeping_noting(&self, paths: &[PathBuf], threads: usize, kept: &KeptPhotos, notes: &image_io::DecodeNotes) -> (Vec<Option<Vec<f32>>>, Timing) {
         let (res, t) = self.score_stream(paths.len(), threads, |i| {
-            let image = image_io::load(&paths[i]).ok()?;
+            let image = notes.load(i, &paths[i]).ok()?;
             kept.keep(i, &image);
             Some(vec![image])
         });
@@ -2339,6 +2399,25 @@ impl Detector {
     /// Returns per-clip, per-frame, per-view logits.
     pub fn score_videos(&self, paths: &[PathBuf], sampling: crate::video::Sampling, threads: usize) -> (Vec<Option<Vec<Vec<f32>>>>, Timing) {
         self.score_stream(paths.len(), threads, |i| crate::video::sample_frames(&paths[i], sampling).ok())
+    }
+
+    /// [`Detector::score_videos`], with the time of the frame decoded for
+    /// each sampled frame (none for consecutive sampling).
+    fn score_videos_timed(&self, paths: &[PathBuf], sampling: crate::video::Sampling, threads: usize) -> (Vec<Option<(Vec<Vec<f32>>, Vec<Option<f64>>)>>, Timing) {
+        if sampling.consecutive {
+            let (plain, t) = self.score_videos(paths, sampling, threads);
+            return (plain.into_iter().map(|r| r.map(|l| (l, Vec::new()))).collect(), t);
+        }
+        let times: Vec<std::sync::Mutex<Vec<Option<f64>>>> = (0..paths.len()).map(|_| std::sync::Mutex::new(vec![None; sampling.frames])).collect();
+        let (res, t) = self.score_stream(paths.len(), threads, |i| {
+            let frames = crate::video::sample_frames_range(&paths[i], sampling, 0, sampling.frames).ok()?;
+            let mut at = times[i].lock().unwrap();
+            Some(frames.into_iter().enumerate().map(|(k, (time, frame))| {
+                at[k] = Some(time);
+                frame
+            }).collect())
+        });
+        (res.into_iter().zip(times).map(|(r, at)| r.map(|l| (l, at.into_inner().unwrap()))).collect(), t)
     }
 
     /// Generic pipeline: `load(i)` yields the images of item `i` (one for a

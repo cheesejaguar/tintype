@@ -40,6 +40,12 @@ enum Cmd {
         /// throughput, at the first stage's own threshold.
         #[arg(long, conflicts_with = "photo_second_opinion")]
         no_photo_second_opinion: bool,
+        /// Under each verdict line, say what was assessed: the input, the
+        /// views or frames looked at, the coverage, what was not looked at
+        /// and the limits. The verdict line itself is unchanged. `--json`
+        /// always carries this record as `assessed`.
+        #[arg(long)]
+        explain: bool,
     },
     /// Recursively scan directories with bounded memory and stream results.
     Batch {
@@ -1327,8 +1333,8 @@ fn load_manifests(ms: &[PathBuf]) -> Result<Vec<ingest::Item>> {
 
 fn main() -> Result<()> {
     match Cli::parse().cmd {
-        Cmd::Detect { paths, options, second_opinion, photo_second_opinion, no_photo_second_opinion } => {
-            scan::detect(paths, options, photo_second_opinion, no_photo_second_opinion, second_opinion)
+        Cmd::Detect { paths, options, second_opinion, photo_second_opinion, no_photo_second_opinion, explain } => {
+            scan::detect(paths, options, photo_second_opinion, no_photo_second_opinion, second_opinion, explain)
         }
         Cmd::Batch { paths, options, no_photo_second_opinion } => scan::batch(paths, options, no_photo_second_opinion),
         Cmd::Demo(options) => scan::demo(options),

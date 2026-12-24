@@ -58,6 +58,63 @@ pub fn load(path: impl AsRef<Path>) -> Result<Rgb> {
     img
 }
 
+/// What decoding a photo found: its format, as its first bytes say (what
+/// [`decode`] goes by), and its size in pixels.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Decoded {
+    pub format: Option<&'static str>,
+    pub width: u32,
+    pub height: u32,
+}
+
+/// For each photo of a run, what decoding found, noted by the decode
+/// workers as they go: nothing is read or decoded for it. With
+/// [`DecodeNotes::none`] photos are loaded exactly as [`load`] loads them.
+pub struct DecodeNotes(Vec<std::sync::OnceLock<Decoded>>);
+
+impl DecodeNotes {
+    pub fn new(n: usize) -> Self {
+        Self((0..n).map(|_| std::sync::OnceLock::new()).collect())
+    }
+
+    /// Notes nothing.
+    pub fn none() -> Self {
+        Self(Vec::new())
+    }
+
+    pub fn get(&self, i: usize) -> Option<Decoded> {
+        self.0.get(i)?.get().copied()
+    }
+
+    /// Photo `i`, from `path`, decoded as [`load`] decodes it, with its
+    /// format and size noted.
+    pub fn load(&self, i: usize, path: &Path) -> Result<Rgb> {
+        let Some(slot) = self.0.get(i) else { return load(path) };
+        let start = std::time::Instant::now();
+        let bytes = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
+        let img = decode(&bytes).with_context(|| format!("decoding {}", path.display()));
+        crate::stats::DECODE_TIME.since(start);
+        if let Ok(img) = &img {
+            let format = image::guess_format(&bytes).ok().map(format_name);
+            let _ = slot.set(Decoded { format, width: img.w, height: img.h });
+        }
+        img
+    }
+}
+
+fn format_name(f: image::ImageFormat) -> &'static str {
+    use image::ImageFormat as F;
+    match f {
+        F::Jpeg => "jpeg",
+        F::Png => "png",
+        F::WebP => "webp",
+        F::Gif => "gif",
+        F::Bmp => "bmp",
+        F::Tiff => "tiff",
+        other => other.extensions_str().first().copied().unwrap_or("unknown"),
+    }
+}
+
 impl Rgb {
     pub fn new(w: u32, h: u32) -> Self {
         Self { w, h, data: vec![0; (w * h * 3) as usize] }
