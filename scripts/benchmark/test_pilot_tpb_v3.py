@@ -302,8 +302,13 @@ class WholeRun(unittest.TestCase):
                 run("adopt", generator="local")
                 shot = P.screenshot if os.environ.get("CHROME") else lambda c, im, m, s, out, tmp: im.save(out, "PNG")
                 with mock.patch.object(P, "screenshot", shot):
-                    run("versions", chrome=os.environ.get("CHROME"))
-                    run("versions", chrome=os.environ.get("CHROME"))
+                    chrome = os.environ.get("CHROME")
+                    self.assertIn("unknown", run("versions", chrome=chrome, hold=["nobody"]))
+                    run("versions", chrome=chrome, hold=["paid"])          # a held generator gets no copies
+                    self.assertEqual({r["slug"] for r in P.read_jsonl(d / "versions.jsonl")}, {"local"})
+                    self.assertEqual(len(list((d / "versions/clean/ai").iterdir())), 4)
+                    run("versions", chrome=chrome, hold=[])                # and gets them once released
+                    run("versions", chrome=chrome, hold=[])
                 rows = P.read_jsonl(d / "versions.jsonl")
                 self.assertEqual((len(rows), sum(len(r["files"]) for r in rows)), (8, 48))
                 self.assertEqual([p for p in d.iterdir() if p.name.startswith("tpb3-shot-")], [])

@@ -675,6 +675,9 @@ def cmd_versions(a):
     got, photos = current(a.root)
     twins = {(r["slug"], r["member"]): r for r in read_jsonl(a.root / "meta.jsonl") if r["outcome"] == "image"}
     done = {(r["slug"], r["member"]) for r in read_jsonl(a.root / "versions.jsonl")}
+    held = set(a.hold)  # generators whose labelled files must not be copied without their labels until the user decides
+    if held - {g["slug"] for g in config()["generators"]}:
+        sys.exit(f"unknown generator in --hold: {sorted(held)}")
     for v in VERSIONS:
         for c in ("real", "ai"):
             (a.root / "versions" / v / c).mkdir(parents=True, exist_ok=True)
@@ -699,7 +702,7 @@ def cmd_versions(a):
                     row["files"][f"{v}/{c}"] = {"path": str(out.relative_to(a.root)), "sha256": hashlib.sha256(out.read_bytes()).hexdigest()}
         append_jsonl(a.root / "versions.jsonl", row)
     try:
-        todo = [(s, m) for s, ms in got.items() for m in ms if (s, m) in twins and (s, m) not in done]
+        todo = [(s, m) for s, ms in got.items() for m in ms if s not in held and (s, m) in twins and (s, m) not in done]
         with ThreadPoolExecutor(a.workers) as ex:
             list(ex.map(one, todo))
     finally:
@@ -947,7 +950,9 @@ def main():
     p.add_argument("--count", type=int, choices=[4, PER_GENERATOR], required=True)
     for name in ("prompts", "adopt"):
         sub.add_parser(name).add_argument("--generator", required=True)
-    sub.add_parser("versions").add_argument("--chrome", required=True, help="a Chromium or headless shell binary")
+    p = sub.add_parser("versions")
+    p.add_argument("--chrome", required=True, help="a Chromium or headless shell binary")
+    p.add_argument("--hold", nargs="*", default=[], metavar="SLUG", help="generators to leave out for now")
     sub.add_parser("embed").add_argument("--device", default="cpu")
     a = ap.parse_args()
     globals()[f"cmd_{a.cmd}"](a)
