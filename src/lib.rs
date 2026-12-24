@@ -23,6 +23,7 @@ pub mod cpu_vit;
 pub mod embed;
 pub mod temporal;
 pub mod temporal_head;
+pub mod live;
 pub mod fetch;
 pub mod integrity;
 pub mod interpolate;

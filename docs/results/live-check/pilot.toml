@@ -1,0 +1,39 @@
+# Live-check replay, the pipeline check (docs/runbooks/live-check.md): manifests, then ~90 development clips on the
+# CPU engine, then the report on them. Not a result: it shows that the harness and the report run end to end.
+[pipeline]
+name = "live-replay-pilot"
+description = "Live-check replay: manifests and a pipeline check on ~90 development clips (CPU engine)"
+
+[vars]
+R = "live-replay/docs/results/live-check/run.sh"
+
+[defaults]
+cwd = "~/Code/veracity-scratch"
+tags = ["live-check", "video", "exploratory"]
+
+[[stage]]
+name = "manifests"
+kind = "data"
+command = "{{R}} manifests"
+resources = { mac-cpu = 1, data-volume = 1 }
+priority = -10
+est_minutes = 3
+
+[[stage]]
+name = "pilot"
+kind = "score"
+needs = ["manifests"]
+command = "{{R}} pilot"
+resources = { mac-cpu = 2, data-volume = 1 }
+priority = -10
+est_minutes = 15
+timeout_minutes = 120
+
+[[stage]]
+name = "pilot-report"
+kind = "other"
+needs = ["pilot"]
+command = "{{R}} pilot-report"
+resources = { mac-cpu = 1 }
+priority = -10
+est_minutes = 2

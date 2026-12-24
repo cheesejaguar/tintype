@@ -874,6 +874,51 @@ enum Cmd {
         #[arg(long, default_value_t = 4)]
         threads: usize,
     },
+    /// Replay clips the way a causal live check beside a player sees them
+    /// (docs/runbooks/live-check.md): 16 looks at 2 Hz, each on the latest
+    /// frame at or before the player's position, with seeks and changes of
+    /// source resetting the check. Writes every look's logits, the prefix
+    /// and trailing means, gaps and measured latency. Research tooling.
+    LiveReplay {
+        /// The video checkpoint (its .json beside it).
+        #[arg(long)]
+        weights: PathBuf,
+        #[arg(long, required = true)]
+        manifest: Vec<PathBuf>,
+        /// Directory to write clips.tsv, looks.tsv.gz and meta.json to.
+        #[arg(long)]
+        out: PathBuf,
+        /// A viewing: `START[;seek@AT=TO][;switch@AT]`, in seconds. Repeatable.
+        #[arg(long, default_value = "0")]
+        session: Vec<String>,
+        /// Pairs of clips (two tab-separated manifest paths a line) that `switch` moves between.
+        #[arg(long)]
+        partners: Option<PathBuf>,
+        /// Views of the video profile to score, by index (default: all).
+        #[arg(long, value_delimiter = ',')]
+        views: Vec<usize>,
+        /// Trailing windows, in looks.
+        #[arg(long, value_delimiter = ',', default_value = "2,4,8")]
+        windows: Vec<usize>,
+        /// Looks per check.
+        #[arg(long, default_value_t = 16)]
+        looks: usize,
+        /// Seconds from the check's start to its first look.
+        #[arg(long, default_value_t = 0.25)]
+        first: f64,
+        /// Seconds between looks.
+        #[arg(long, default_value_t = 0.5)]
+        every: f64,
+        /// auto, gpu, gpu-f32, cpu or cpu-int8 (`auto`: the engine `detect` uses).
+        #[arg(long, default_value = "auto")]
+        device: String,
+        /// Decode threads.
+        #[arg(long, default_value_t = 4)]
+        threads: usize,
+        /// Only the first N clips of the manifests.
+        #[arg(long)]
+        limit: Option<usize>,
+    },
     /// Fit a shallow clip head to dumped frame features, on the CPU. Heads
     /// start as the frame mean and learn a correction to it.
     FitTemporalHead {
@@ -1993,6 +2038,13 @@ fn main() -> Result<()> {
             let grid: Vec<f32> = (0..=(margin_max / margin_step).round() as usize).map(|i| i as f32 * margin_step).collect();
             let args = tintype::pool::Args { fit, test, spec, pools: pool, orders: order, target_fpr, rule, refit: Refit { tolerance, grid, symmetric: !asymmetric_margins }, slice_by, write_scores, in_sample };
             tintype::pool::run(args, &mut std::io::stdout().lock())
+        }
+        Cmd::LiveReplay { weights, manifest, out, session, partners, views, windows, looks, first, every, device, threads, limit } => {
+            let sessions = session.iter().map(|s| tintype::live::Session::parse(s)).collect::<Result<Vec<_>>>()?;
+            anyhow::ensure!(windows.iter().all(|&w| w >= 1), "--windows are numbers of looks, at least 1");
+            let schedule = tintype::live::Schedule { looks, first, every };
+            let o = tintype::live::Options { weights, manifests: manifest, out, sessions, partners, views, windows, schedule, device: parse_device(&device)?, threads, limit };
+            tintype::live::run(&o)
         }
         Cmd::DumpVideoFeatures { weights, manifest, out, frames, max_seconds, grid, blocks, pairs, temporal_blur, fit_only, device, threads } => {
             anyhow::ensure!(max_seconds.is_finite() && max_seconds >= 0.0 && frames.is_none_or(|n| (1..=256).contains(&n)), "--frames is 1 to 256 and --max-seconds is not negative");

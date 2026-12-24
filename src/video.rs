@@ -297,6 +297,17 @@ pub fn sample_frames_at(path: &Path, targets: &[f64]) -> Result<Vec<Option<(f64,
     crate::swdec::frames_at(path, targets)
 }
 
+/// For a causal check (`live-replay`): the latest frame at or before each
+/// position (seconds from the first frame, ascending), never a later one.
+/// See [`crate::yuv::at_or_before`].
+pub fn sample_frames_at_or_before(path: &Path, positions: &[f64]) -> Result<crate::yuv::Causal> {
+    #[cfg(target_os = "macos")]
+    if !pure_rust() {
+        return decode_with_fallback(|| crate::avf::frames_at_or_before(path, positions), || crate::swdec::frames_at_or_before(path, positions));
+    }
+    crate::swdec::frames_at_or_before(path, positions)
+}
+
 /// Times of a clip's hard cuts, in seconds from its first frame. Reads
 /// every frame.
 pub fn cut_times(path: &Path) -> Result<Vec<f64>> {
