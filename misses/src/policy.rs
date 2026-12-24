@@ -22,7 +22,7 @@ pub const DAY: u64 = 86_400;
 
 /// Detector versions whose reports count. Add a release here before its
 /// clients ship, and keep the versions people still have installed.
-const MODELS: &[&str] = &["0.6.0"];
+const MODELS: &[&str] = &["0.6.0", "0.6.1"];
 const GENERATORS: &[&str] = &[
     "chatgpt",
     "gemini",
