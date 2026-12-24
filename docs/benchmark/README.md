@@ -88,6 +88,13 @@ Paths are matched to the manifest by their longest suffix.
   - Its protocol, [v2/PROTOCOL.md](v2/PROTOCOL.md), and source list,
     [v2/ADDENDUM-1.md](v2/ADDENDUM-1.md), were registered on 2026-12-01.
   - Draw A is being built. Nothing has been scored.
+- **v3** is being planned, for the kinds of image people actually check.
+  - Its collection protocol, [v3/PROTOCOL.md](v3/PROTOCOL.md), was
+    registered on 2026-12-23.
+  - [v3/SOURCING.md](v3/SOURCING.md) shows where its images can come from,
+    and how large it can honestly be.
+  - Its pilot, [v3/PILOT.md](v3/PILOT.md), has not run
+    ([status](v3/PILOT-RESULT.md)). Nothing has been collected or scored.
 - **Blind splits** are scored only under a protocol committed before the
   read. They are never used for training, calibration or threshold
   fitting.
