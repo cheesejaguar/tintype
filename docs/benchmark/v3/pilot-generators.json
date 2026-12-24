@@ -1,0 +1,23 @@
+{
+ "note": "Settings, cost estimates (US dollars per image) and spend ceilings (per request) registered with PILOT.md.",
+ "captions": {"id": "google/gemini-3.1-flash-lite", "estimate": 0.0005, "ceiling": 0.005},
+ "generators": [
+  {"slug": "gpt-image-2.6-flare", "name": "GPT Image 2.6 Flare, medium quality", "id": "openai/gpt-image-2.6-flare", "route": "openrouter",
+   "sizes": {"4:3": "1152x864", "3:4": "864x1152"}, "ratios": ["4:3", "3:4"],
+   "params": {"quality": "medium", "output_format": "png", "background": "opaque", "n": 1}, "estimate": 0.033, "ceiling": 0.07},
+  {"slug": "nano-banana-3", "name": "Nano Banana 3", "id": "google/gemini-nano-banana-3", "route": "openrouter",
+   "ratios": ["4:3", "3:4"],
+   "params": {"resolution": "1K", "background": "opaque", "n": 1, "provider": {"only": ["google-ai-studio"], "allow_fallbacks": false}}, "estimate": 0.036, "ceiling": 0.1},
+  {"slug": "seedream-5.5", "name": "Seedream 5.5", "id": "bytedance-seed/seedream-5-5", "route": "openrouter",
+   "ratios": ["4:3", "3:4"],
+   "params": {"resolution": "1K", "output_format": "png", "background": "opaque", "n": 1}, "estimate": 0.02, "ceiling": 0.079},
+  {"slug": "mai-image-2.7", "name": "MAI-Image-2.7", "id": "microsoft/mai-image-2.7", "route": "openrouter",
+   "ratios": ["4:3", "3:4"],
+   "params": {"background": "opaque", "n": 1, "provider": {"options": {"azure": {"web_grounding": false}}}}, "estimate": 0.03, "ceiling": 0.07},
+  {"slug": "flux-3-klein", "name": "FLUX 3 Image Klein, distilled", "id": "black-forest-labs/flux-3-image-klein", "route": "openrouter",
+   "ratios": ["4:3", "3:4"], "seeded": true,
+   "params": {"resolution": "1K", "output_format": "png", "n": 1}, "estimate": 0.009, "ceiling": 0.036},
+  {"slug": "sdxl-1.0-base", "name": "SDXL 1.0 base", "id": "stabilityai/stable-diffusion-xl-base-1.0", "revision": "462165984030d82259a11f4367a4eed129e94a7b", "route": "local",
+   "size": [1152, 864], "params": {"steps": 50, "guidance": 5.0}, "estimate": 0}
+ ]
+}
