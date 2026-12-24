@@ -14,8 +14,9 @@
   {"slug": "mai-image-2.7", "name": "MAI-Image-2.7", "id": "microsoft/mai-image-2.7", "route": "openrouter",
    "ratios": ["4:3", "3:4"],
    "params": {"background": "opaque", "n": 1, "provider": {"options": {"azure": {"web_grounding": false}}}}, "estimate": 0.03, "ceiling": 0.07},
-  {"slug": "flux-3-klein", "name": "FLUX 3 Image Klein, distilled", "id": "black-forest-labs/flux-3-image-klein", "revision": "3b767ff9b5261d71645e2ec49d87d298d955238d", "route": "waiting",
-   "ratios": ["4:3", "3:4"], "size": [1152, 864], "params": {"steps": 16, "guidance": null, "prompt_upsampler": true}, "estimate": 0.009, "ceiling": 0.036},
+  {"slug": "flux-3-klein", "name": "FLUX 3 Image Klein, distilled", "id": "black-forest-labs/flux-3-image-klein", "route": "openrouter",
+   "ratios": ["4:3", "3:4"], "seeded": true,
+   "params": {"resolution": "1K", "output_format": "png", "n": 1}, "estimate": 0.009, "ceiling": 0.036},
   {"slug": "sdxl-1.0-base", "name": "SDXL 1.0 base", "id": "stabilityai/stable-diffusion-xl-base-1.0", "revision": "462165984030d82259a11f4367a4eed129e94a7b", "route": "local",
    "size": [1152, 864], "params": {"steps": 50, "guidance": 5.0}, "estimate": 0}
  ]

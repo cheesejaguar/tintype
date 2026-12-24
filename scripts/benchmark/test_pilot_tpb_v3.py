@@ -164,6 +164,7 @@ class Money(unittest.TestCase):
 class Settings(unittest.TestCase):
     def test_registered_requests(self):
         gs = {g["slug"]: g for g in P.config()["generators"]}
+        self.assertEqual({s: g["route"] for s, g in gs.items() if g["route"] != "openrouter"}, {"sdxl-1.0-base": "local"})
         self.assertEqual(len(gs), 6)
         for g in gs.values():
             if g["route"] == "openrouter":
@@ -223,7 +224,7 @@ class WholeRun(unittest.TestCase):
 
     CONFIG = {"captions": {"id": "cap", "ceiling": 0.01}, "generators": [
         {"slug": "paid", "name": "Paid", "id": "x/paid", "route": "openrouter",
-         "ratios": ["4:3", "3:4"], "params": {}, "estimate": 0.04, "ceiling": 0.10},
+         "ratios": ["4:3", "3:4"], "seeded": True, "params": {}, "estimate": 0.04, "ceiling": 0.10},
         {"slug": "later", "name": "Later", "id": "x/later", "route": "waiting", "params": {}, "estimate": 0.009},
         {"slug": "local", "name": "Local", "id": "x/local", "revision": "r", "route": "local", "size": [1152, 896], "params": {"steps": 1}, "estimate": 0}]}
 
@@ -291,6 +292,8 @@ class WholeRun(unittest.TestCase):
                 self.assertEqual([r["outcome"] for r in meta].count("image"), 4)
                 self.assertEqual([r["outcome"] for r in meta].count("refusal"), 1)
                 self.assertTrue(all(r["prompt"] in self.prompts for r in meta))
+                self.assertEqual(len({r["seed"] for r in meta}), len(meta))
+                self.assertTrue(all(0 <= r["seed"] < 2**31 for r in meta))
                 run("prompts", generator="local")
                 for r in P.read_jsonl(d / "gen/local/prompts.jsonl"):
                     self.assertTrue(0 <= r["seed"] < 2**32)

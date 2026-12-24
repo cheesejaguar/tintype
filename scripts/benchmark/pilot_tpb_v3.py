@@ -496,6 +496,8 @@ def cmd_generate(a):
             im = upright_srgb(Image.open(io.BytesIO(photo_bytes(a.root, m)[1])))
             ratio = nearest(g["ratios"], *im.size)
             path, body = request_body(g, caps[m], ratio)
+            if g.get("seeded"):
+                body["seed"] = draw(f"seed:{g['slug']}", m, 2**31)
             for attempt in range(4):
                 if not budget.reserve(g["ceiling"]):
                     halt.append("spend guard")
@@ -511,7 +513,7 @@ def cmd_generate(a):
             resp.pop("user_id", None)
             row = {"slug": g["slug"], "generator": g["name"], "member": m, "scene": p["scene"], **SOURCE, "photo_sha256": p["sha256"],
                    "prompt": caps[m], "caption_model": config()["captions"]["id"], "model_requested": g["id"], "model": resp.get("model"),
-                   "provider": resp.get("provider"), "request": {x: y for x, y in body.items() if x != "prompt"}, "seed": None,
+                   "provider": resp.get("provider"), "request": {x: y for x, y in body.items() if x != "prompt"}, "seed": body.get("seed"),
                    "status": status, "outcome": outcome(status, resp, raw), "cost": cost, "seconds": round(time.time() - t0, 1), "date": now(),
                    "subject": re.split(r"(?<=[.!?])\s", caps[m])[0][:200]}
             if raw:

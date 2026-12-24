@@ -115,6 +115,23 @@ the user picks one, **the pilot runs without it**:
   names the route, and the gates use all 600. After that it is reported on
   its own.
 
+> **Note, 2026-12-23: the user chose the hosted route.** No pilot file
+> existed and no gate had been read. FLUX 3 Image Klein is made through
+> `black-forest-labs/flux-3-image-klein` on OpenRouter: resolution `1K`, 4:3
+> or 3:4, PNG, one image per request, and a seed drawn from the photo's name.
+> The estimate is the registered $0.009.
+> - **The gates use all six generators, 600 images per class.** Six hundred
+>   images, five of the six generators paid, should cost about **$14** with
+>   captions.
+> - **What is not known in advance:** the pixel size, and the steps and
+>   prompt upsampling, which the provider sets. The first four images settle
+>   the size.
+> - **Labels:** Black Forest Labs bars removing content credentials
+>   ([terms](https://bfl.ai/legal/developer-terms-of-service), 6(i)). The
+>   Seedream rule below applies to FLUX too: if its first four files carry a
+>   label, it stops there and the user decides.
+> - This replaces FLUX's row in the table above. Nothing else changes.
+
 ### AI labels inside the files
 
 The three versions carry no metadata, so making them also drops any AI label
