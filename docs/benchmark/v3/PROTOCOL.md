@@ -186,6 +186,11 @@ whose redistribution is barred are published as a recipe and a hash.
 - **Media** goes under `/Volumes/veracity-data/data/tpb-v3/`. Media is
   never committed. If that volume is unavailable, nothing is fetched or
   generated. Any other location needs a dated amendment and the user's yes.
+  - **Amendment, 2026-12-23: the pilot only.** The user approved keeping the
+    pilot's files on the GPU machine's data drive, in `A:\tpb-v3\pilot\`, a
+    folder used for nothing else. No v3 image had been downloaded or
+    generated when this was written. Later stages still use the data volume
+    unless they are amended too.
 - **Originals** are kept exactly as delivered, in `src/` (archives) and
   `orig/` (files). Processed copies go into `versions/`, separately.
 - **Keys** are never printed, logged or committed.

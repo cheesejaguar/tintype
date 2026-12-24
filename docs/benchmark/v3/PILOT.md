@@ -235,6 +235,11 @@ images. The content check is the one that can surprise us.
 - Files go under `/Volumes/veracity-data/data/tpb-v3/pilot/`. **On the day of
   registration that volume cannot be read**, so nothing starts until it can,
   or until the user approves another place in a dated amendment.
+  - **Amendment, 2026-12-23:** the user approved the GPU machine's data drive
+    instead. Everything the pilot downloads or makes goes under
+    `A:\tpb-v3\pilot\`, and every stage runs on that machine. The volume
+    still cannot be read, and no pilot file existed when this was written.
+    Steps, settings, order and gates are unchanged.
 - Local generators run on the GPU machine in an environment of their own,
   only while no other job is running there.
 - Code: [pilot_tpb_v3.py](../../../scripts/benchmark/pilot_tpb_v3.py) with
