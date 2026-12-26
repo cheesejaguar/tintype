@@ -162,6 +162,8 @@ Link to a cohort with `?split=blind`, or use `?view=speed` and `?view=models`.
 The static tables work without JavaScript. The browser adds sorting, a name
 filter and a results-only option. CSV includes the filtered rows in display
 order and every metric, including those hidden on small screens.
+`leaderboard.js` uses `blocking="render"`, so the controls are in place at
+first paint. Without it the tables jump as the page loads.
 
 See [Claude’s ML queue guide](benchmark/LEADERBOARD-QUEUE.md) before
 scheduling evaluations. Use [leaderboard.json](../site/leaderboard.json)
@@ -230,6 +232,8 @@ node --check site/leaderboard.js
 - [styles.css](../site/styles.css) supplies shared styles and local fonts.
   [home.css](../site/home.css) lays out the homepage. The shared
   [navigation script](../site/navigation.js) handles the menu.
+  Load it with `blocking="render"`, so phones fold the menu before first paint
+  and the page doesn't jump.
   Keep fonts, images and scripts on the site, with no analytics or cookies.
 - Preload the Latin display and body fonts and prioritise the opening
   image selected by `picture`. Load the measured example lazily.
